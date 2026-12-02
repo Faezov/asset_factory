@@ -1,0 +1,11 @@
+config_version=5
+
+[application]
+config/name="Asset Factory Character Review"
+
+[display]
+window/size/viewport_width=680
+window/size/viewport_height=680
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

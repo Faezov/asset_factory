@@ -26,8 +26,8 @@ def absolute(value):
     return Path(value).expanduser().resolve()
 
 
-def run(script, *args, capture=False):
-    cmd = [sys.executable, '-u', str(ROOT / script), *map(str, args)]
+def run(script, *args, capture=False, python=sys.executable):
+    cmd = [str(python), '-u', str(ROOT / script), *map(str, args)]
     print(f'\n=== {script} ===', flush=True)
     if not capture:
         subprocess.run(cmd, cwd=ROOT, check=True)
@@ -107,6 +107,13 @@ def main():
     p.add_argument('--pose', choices=('T-pose', 'A-pose', 'No'), default='T-pose')
     p.add_argument('--fingers', action='store_true')
     p.add_argument('--normals', action='store_true')
+    p.add_argument('--rig-repo', type=absolute, help='Make-It-Animatable checkout for rig3d.py')
+    p.add_argument('--preserve-source', action='store_true',
+                   help='Weld UV borders, recover source orientation and restore the Pixal3D PBR material')
+    repair = p.add_mutually_exclusive_group()
+    repair.add_argument('--corrected-albedo', type=absolute, help='Matching corrected PNG, implies --preserve-source')
+    repair.add_argument('--atlas-profile', type=absolute, help='Calibrated atlas repair JSON, implies --preserve-source')
+    p.add_argument('--reference', type=absolute, help='Reference image for --atlas-profile with a GLB source')
     p.add_argument('--preview', action='store_true', help='Render an optional 1024px preview of the final GLB')
     p.add_argument('--preview-blend', action='store_true', help='Save V2 verified Blender inspection scene beside GLB')
     p.add_argument('--blender', help='Blender executable for optimization and optional rendering (default: BLENDER_BIN or blender)')
@@ -119,6 +126,14 @@ def main():
         p.error('Animation must be an existing FBX.')
     if a.triangles < 4:
         p.error('--triangles must be at least 4.')
+    preserve = a.preserve_source or a.corrected_albedo or a.atlas_profile
+    if a.corrected_albedo and (a.source.suffix.lower() != '.glb' or not a.corrected_albedo.is_file()):
+        p.error('--corrected-albedo requires an existing PNG and its original source GLB.')
+    if a.reference and not a.atlas_profile:
+        p.error('--reference applies to --atlas-profile.')
+    reference = a.reference or (a.source if a.source.suffix.lower() in IMAGES else None)
+    if a.atlas_profile and (not a.atlas_profile.is_file() or not reference or not reference.is_file()):
+        p.error('--atlas-profile requires an existing profile and its reference image.')
     out = a.output or ROOT / 'generated' / f'{a.source.stem}_{a.animation.stem}_optimized.glb'
     out = out.resolve()
     if out.suffix.lower() != '.glb' or out == a.source:
@@ -160,7 +175,15 @@ def main():
         work = Path(d)
         rigged = work / 'rigged.fbx'
         final = work / 'character.glb'
+        albedo = a.corrected_albedo
+        if a.atlas_profile:
+            from rig3d import DEFAULT_ENV
+            albedo = work / 'corrected_albedo.png'
+            run('repair_character_atlas.py', '--source', mesh, '--reference', reference,
+                '--profile', a.atlas_profile, '--output', albedo, python=DEFAULT_ENV/'bin/python')
         flags = ['--pose', a.pose]
+        if a.rig_repo:
+            flags += ['--repo', a.rig_repo]
         if a.fingers:
             flags += ['--fingers']
         if a.normals:
@@ -168,12 +191,16 @@ def main():
         run('rig3d.py', mesh, '--animation', a.animation, '-o', rigged, *flags)
         if not rigged.is_file() or not rigged.stat().st_size:
             raise RuntimeError('Rigging did not produce an FBX.')
-        opt_args = [rigged, '--triangles', a.triangles, '-o', final]
-        if a.preview_blend:
-            opt_args += ['--preview-blend']
-        if a.blender:
-            opt_args += ['--blender', a.blender]
+        proxy = work / 'optimized.glb' if preserve else final
+        blender = ['--blender', a.blender] if a.blender else []
+        preview_args = ['--preview-blend'] if a.preview_blend else []
+        opt_args = [rigged, '--triangles', a.triangles, '-o', proxy, *blender]
+        opt_args += ['--weld-seams'] if preserve else preview_args
         run('optimized3d_v2.py', *opt_args)
+        if preserve:
+            correction = ['--albedo', albedo] if albedo else []
+            run('finish_character.py', proxy, '--source', mesh, '--rigged-fbx', rigged,
+                '-o', final, *correction, *blender, *preview_args)
         stats = verify(final, a.triangles)
         staged_blend = final.with_suffix('.blend')
         if a.preview_blend and (not staged_blend.is_file() or not staged_blend.stat().st_size):

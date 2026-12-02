@@ -19,6 +19,7 @@ def cli():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('model', type=Path, help='Animated FBX from rig3d.py')
     p.add_argument('--triangles', type=int, default=50000)
+    p.add_argument('--weld-seams', action='store_true', help='Reconnect coincident pairs of border edges before collapse; retain per-corner UVs')
     p.add_argument('--no-decimate', action='store_true', help='Only convert and verify')
     p.add_argument('-o', '--output', type=Path)
     p.add_argument('--preview-blend', action='store_true', help='Save clean Blender inspection scene')
@@ -47,7 +48,7 @@ def cli():
         cfg.write_text(json.dumps(dict(source=str(source), glb=str(staged),
             blend=str(staged_blend) if a.preview_blend else None,
             reference=str(work / 'reference.npz'), meta=str(work / 'meta.json'),
-            triangles=a.triangles, no_decimate=a.no_decimate)))
+            triangles=a.triangles, no_decimate=a.no_decimate, weld_seams=a.weld_seams)))
         for mode in ('build', 'verify'):
             print(f'\n=== {mode.upper()} ===', flush=True)
             cmd = [blender, '--background', '--factory-startup', '--python-exit-code', '1',
@@ -174,7 +175,76 @@ def weights(mesh, rig, normalize=False):
     return over
 
 
-def optimize(mesh, rig, budget):
+def weld_skin_seams(mesh):
+    """Reconnect paired geometric border edges on the proxy, averaging their seam weights."""
+    from collections import defaultdict
+    import bmesh
+    from mathutils.kdtree import KDTree
+
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(mesh)
+        border = [v for v in bm.verts if v.is_boundary]
+        if not border:
+            return
+        coords = [v.co for v in border]
+        span = max(max(p[i] for p in coords) - min(p[i] for p in coords) for i in range(3))
+        tolerance = span * 1e-6
+        weights = bm.verts.layers.deform.active
+        if weights is None or tolerance <= 0:
+            return
+        tree = KDTree(len(border))
+        for i, v in enumerate(border):
+            tree.insert(v.co, i)
+        tree.balance()
+        # Coincidence alone is ambiguous at touching fingertips. Require both
+        # endpoints of an open edge to coincide with another open edge.
+        cluster = {}
+        for i, v in enumerate(border):
+            if v not in cluster:
+                for _, j, _ in tree.find_range(v.co, tolerance):
+                    cluster.setdefault(border[j], i)
+        by_edge = defaultdict(list)
+        for edge in bm.edges:
+            if edge.is_boundary:
+                a, b = edge.verts
+                ia, ib = cluster[a], cluster[b]
+                if ia != ib:
+                    key = (min(ia, ib), max(ia, ib))
+                    by_edge[key].append((a, b) if ia < ib else (b, a))
+        parent = {}
+        def root(v):
+            while v in parent:
+                v = parent[v]
+            return v
+        for matches in by_edge.values():
+            if len(matches) == 2:
+                for a, b in zip(*matches):
+                    a, b = root(a), root(b)
+                    if a != b:
+                        parent[b] = a
+        targets = {v: root(v) for v in parent}
+        groups = defaultdict(list)
+        for v, keep in targets.items():
+            groups[keep].append(v)
+        for keep, others in groups.items():
+            totals = defaultdict(float)
+            for v in [keep, *others]:
+                for bone, value in v[weights].items():
+                    totals[bone] += value
+            total = sum(totals.values())
+            if total > 0:
+                for bone, value in totals.items():
+                    keep[weights][bone] = value / total
+        bmesh.ops.weld_verts(bm, targetmap=targets)
+        bm.to_mesh(mesh)
+        mesh.update()
+        print(f'Reconnected {len(targets):,} split border vertices', flush=True)
+    finally:
+        bm.free()
+
+
+def optimize(mesh, rig, budget, weld_seams=False):
     import bpy
     before = triangle_count(mesh)
     if before <= budget:
@@ -198,6 +268,8 @@ def optimize(mesh, rig, budget):
     bpy.ops.object.select_all(action='DESELECT')
     proxy.select_set(True)
     bpy.context.view_layer.objects.active = proxy
+    if weld_seams:
+        weld_skin_seams(proxy.data)
     mod = proxy.modifiers.new('RestMeshDecimate', 'DECIMATE')
     mod.decimate_type = 'COLLAPSE'
     mod.ratio = budget/before
@@ -233,10 +305,38 @@ def compare(reference, refbounds, poses, bounds, label):
         raise RuntimeError(f'{label}: geometry/pose differs too much from original FBX')
 
 
-def worker(mode, cfg):
+def save_inspection_scene(rig, mesh, bounds, lo, hi, output):
     import bpy
     import numpy as np
     from mathutils import Euler, Vector
+    scene = bpy.context.scene
+    scene.frame_start=math.floor(lo)
+    scene.frame_end=math.ceil(hi)
+    at_frame(scene,lo)
+    for bone in rig.pose.bones: bone.custom_shape=None
+    rig.show_in_front=False
+    bpy.ops.object.select_all(action='DESELECT')
+    mesh.select_set(True)
+    bpy.context.view_layer.objects.active=mesh
+    center=Vector((bounds[0,0]+bounds[0,1])/2)
+    diagonal=float(np.linalg.norm(bounds[0,1]-bounds[0,0]))
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type=='VIEW_3D':
+                space=area.spaces.active
+                space.overlay.show_overlays=False
+                space.shading.type='MATERIAL'
+                space.region_3d.view_location=center
+                space.region_3d.view_distance=max(diagonal*1.7,.01)
+                space.region_3d.view_rotation=Euler((math.pi/2,0,0)).to_quaternion()
+                space.region_3d.view_perspective='ORTHO'
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=str(output))
+
+
+def worker(mode, cfg):
+    import bpy
+    import numpy as np
     c = json.loads(Path(cfg).read_text())
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -261,7 +361,7 @@ def worker(mode, cfg):
         if not c['no_decimate']:
             rig.data.pose_position = 'REST'
             bpy.context.view_layer.update()
-            optimize(mesh,rig,c['triangles'])
+            optimize(mesh,rig,c['triangles'],c.get('weld_seams',False))
             weights(mesh,rig,normalize=True)
             rig.data.pose_position = 'POSE'
             bpy.context.view_layer.update()
@@ -302,28 +402,7 @@ def worker(mode, cfg):
         if not c['no_decimate'] and triangle_count(mesh)>c['triangles']*1.05:
             raise RuntimeError('GLB exceeds triangle budget by >5%')
         if c['blend']:
-            scene.frame_start=math.floor(lo)
-            scene.frame_end=math.ceil(hi)
-            at_frame(scene,lo)
-            for bone in rig.pose.bones: bone.custom_shape=None
-            rig.show_in_front=False
-            bpy.ops.object.select_all(action='DESELECT')
-            mesh.select_set(True)
-            bpy.context.view_layer.objects.active=mesh
-            center=Vector((bounds[0,0]+bounds[0,1])/2)
-            diagonal=float(np.linalg.norm(bounds[0,1]-bounds[0,0]))
-            for screen in bpy.data.screens:
-                for area in screen.areas:
-                    if area.type=='VIEW_3D':
-                        space=area.spaces.active
-                        space.overlay.show_overlays=False
-                        space.shading.type='MATERIAL'
-                        space.region_3d.view_location=center
-                        space.region_3d.view_distance=max(diagonal*1.7,.01)
-                        space.region_3d.view_rotation=Euler((math.pi/2,0,0)).to_quaternion()
-                        space.region_3d.view_perspective='ORTHO'
-            bpy.ops.file.pack_all()
-            bpy.ops.wm.save_as_mainfile(filepath=c['blend'])
+            save_inspection_scene(rig, mesh, bounds, lo, hi, c['blend'])
         print('PASS: binding, weights, duration and sampled world-space poses', flush=True)
 
 

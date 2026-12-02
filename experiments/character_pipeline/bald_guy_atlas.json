@@ -1,0 +1,22 @@
+{
+  "source_sha256": "71e517501832dce8b408cc1ab16f5c49f1229c30fff67974e2c71065cf3a56b9",
+  "reference_sha256": "941b8164ace57aab758dd1c7983c95073755c159404c1b1aa2e769e2f541cd71",
+  "reference_size": [1218, 1292],
+  "frontal_regions": [
+    {
+      "name": "eyes", "center": [0.016, 0.402], "radii": [0.0235, 0.0205],
+      "feather": 0.28, "min_z": 0.008,
+      "x_origin": 607, "x_anchor": 0, "x_offset": 0, "x_scale": 1340,
+      "y_origin": 82.5, "y_anchor": 0.399, "y_scale": 1185
+    },
+    {
+      "name": "chest", "center": [0.060, 0.230], "radii": [0.023, 0.026],
+      "feather": 0.26, "min_z": 0.028,
+      "x_origin": 607, "x_anchor": 0.060, "x_offset": 96, "x_scale": 1320,
+      "y_origin": 309, "y_anchor": 0.230, "y_scale": 1320
+    }
+  ],
+  "limb_regions": [{"min_abs_x": 0.11, "min_y": 0.23, "max_y": 0.30}, {"max_y": -0.385}],
+  "dark_red": 48, "clean_red": 83, "fill_distance": 0.006, "distance_floor": 0.0003,
+  "red_feather": 30, "padding_texels": 5
+}

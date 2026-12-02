@@ -1,0 +1,32 @@
+{
+  "walk_100k_seams.glb": {
+    "triangles": 100000,
+    "export_vertices": 64845,
+    "open_geometric_edges": 0,
+    "nonmanifold_edges": 0,
+    "clip": [
+      "Armature|Armature|Armature.001|mixamo.com|Layer0_IN_PLACE_remap"
+    ],
+    "sha256": "34ef7025e76fa1a410ee4acdc900a5aff67394599a47a52b3a6588f60354e46b"
+  },
+  "walk_25k_seams.glb": {
+    "triangles": 25000,
+    "export_vertices": 20055,
+    "open_geometric_edges": 0,
+    "nonmanifold_edges": 0,
+    "clip": [
+      "Armature|Armature|Armature.001|mixamo.com|Layer0_IN_PLACE_remap"
+    ],
+    "sha256": "54008f55323f0cd20ba1b85dee30fe1e429a536d5f9008e2f61d2da6546aedd4"
+  },
+  "walk_50k_seams.glb": {
+    "triangles": 50000,
+    "export_vertices": 35661,
+    "open_geometric_edges": 0,
+    "nonmanifold_edges": 0,
+    "clip": [
+      "Armature|Armature|Armature.001|mixamo.com|Layer0_IN_PLACE_remap"
+    ],
+    "sha256": "d1a04168aff1e7f989fab4479173516d1958b3eb8dd2e6115e9074c94a5c5ece"
+  }
+}

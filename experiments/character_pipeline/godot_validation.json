@@ -1,0 +1,12 @@
+{
+  "albedo_dimensions": "(4096.0, 4096.0)",
+  "bones": 22,
+  "clip": "Armature|Armature|Armature_001|mixamo_com|Layer0_IN_PLACE_remap",
+  "duration_seconds": 1.03333330154419,
+  "godot": "4.5-stable (official)",
+  "max_joint_motion_m": 0.59976601600647,
+  "mesh": "mesh",
+  "normal_dimensions": "(2048.0, 2048.0)",
+  "orm_dimensions": "(4096.0, 4096.0)",
+  "render": "godot_walk.png"
+}

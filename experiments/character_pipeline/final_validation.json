@@ -1,0 +1,52 @@
+{
+  "triangles": 50000,
+  "bones": 22,
+  "reimport_vertices": 35661,
+  "frames": [
+    0.0,
+    31.0
+  ],
+  "sampled_poses": 5,
+  "sample_vertices_per_pose": 12000,
+  "max_world_pose_error_m": 3.154294669563978e-07,
+  "max_rest_error_m": 1.714270266696565e-07,
+  "max_animated_displacement_m": 0.6246167693708671,
+  "rest_height_m": 1.8335078291308857,
+  "sha256": "ecd0f9ba489989a0f2c111bdacf201822a74cd483170fa2ed69555a571e9f8b4",
+  "alignment": {
+    "matched_uvs": 387392,
+    "source_unique_uvs": 387392,
+    "rig_unique_uvs": 387392,
+    "scale_rig_to_source": 0.4922963207302844,
+    "rotation_degrees": 18.620722033991495,
+    "p95_rest_error_pct_height": 9.002385436466667e-06,
+    "max_rest_error_pct_height": 1.8725294438409378e-05,
+    "glb_root_matrix": [
+      0.9998546346463597,
+      0.012787431713541521,
+      0.01127790611620534,
+      0.0,
+      -0.008523541593704881,
+      0.9477400605982386,
+      -0.3189296580375463,
+      0.0,
+      -0.014766814649571997,
+      0.3187871690131477,
+      0.947711286235258,
+      0.0,
+      -0.005744592951027527,
+      1.0325961046714724,
+      -0.021759820381897166,
+      1.0
+    ],
+    "input_motion_mean_trunk_lean_deg": [
+      1.182279136031866,
+      1.182279136031866
+    ],
+    "mia_mean_trunk_lean_deg": [
+      19.43003499507904,
+      0.83151672394276
+    ]
+  },
+  "albedo_sha256": "e1e653c3d277b0faa4a1e5ba755f5a826b8ee7a590689b940a44015fe53d5a09"
+}
