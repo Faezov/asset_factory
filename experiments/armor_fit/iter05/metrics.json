@@ -1,0 +1,482 @@
+{
+  "sample_count": 4500,
+  "frames": {
+    "idle": {
+      "1": {
+        "intersect_pairs": 1218,
+        "crossing_rest_area_pct": 1.512467384338379,
+        "inside_1mm_pct": 1.3111111111111111,
+        "p01_gap_mm": -3.4119289019145067,
+        "median_gap_mm": 14.290145132690668,
+        "p95_gap_mm": 31.041635014116764,
+        "min_gap_mm": -17.006590962409973,
+        "p99_abs_strain_pct": 9.49104118347168,
+        "p99_extension_pct": 8.162121772766113,
+        "max_extension_pct": 12.13686466217041,
+        "visible_intersect_pairs": 1218,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 0.06666666666666667,
+          "clavicle": 0.0,
+          "upper_arm": 1.2444444444444445,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "16": {
+        "intersect_pairs": 1004,
+        "crossing_rest_area_pct": 1.2892951965332031,
+        "inside_1mm_pct": 1.0666666666666667,
+        "p01_gap_mm": -1.3048472942318763,
+        "median_gap_mm": 14.423563610762358,
+        "p95_gap_mm": 30.79982474446297,
+        "min_gap_mm": -19.326038658618927,
+        "p99_abs_strain_pct": 9.489198684692383,
+        "p99_extension_pct": 8.363569259643555,
+        "max_extension_pct": 12.191939353942871,
+        "visible_intersect_pairs": 1004,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 0.044444444444444446,
+          "clavicle": 0.0,
+          "upper_arm": 1.0222222222222224,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "31": {
+        "intersect_pairs": 827,
+        "crossing_rest_area_pct": 1.2410355806350708,
+        "inside_1mm_pct": 1.0444444444444443,
+        "p01_gap_mm": -1.738001531921327,
+        "median_gap_mm": 14.403760433197021,
+        "p95_gap_mm": 30.351706873625517,
+        "min_gap_mm": -19.727401435375214,
+        "p99_abs_strain_pct": 9.599396705627441,
+        "p99_extension_pct": 8.608841896057129,
+        "max_extension_pct": 12.392044067382812,
+        "visible_intersect_pairs": 827,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 0.022222222222222223,
+          "clavicle": 0.0,
+          "upper_arm": 1.0222222222222224,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "46": {
+        "intersect_pairs": 906,
+        "crossing_rest_area_pct": 1.2841075658798218,
+        "inside_1mm_pct": 1.0222222222222224,
+        "p01_gap_mm": -1.0508298315107822,
+        "median_gap_mm": 14.346493408083916,
+        "p95_gap_mm": 30.189344845712192,
+        "min_gap_mm": -21.43556997179985,
+        "p99_abs_strain_pct": 9.737629890441895,
+        "p99_extension_pct": 8.77840518951416,
+        "max_extension_pct": 12.485098838806152,
+        "visible_intersect_pairs": 906,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 0.022222222222222223,
+          "clavicle": 0.0,
+          "upper_arm": 1.0,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "61": {
+        "intersect_pairs": 869,
+        "crossing_rest_area_pct": 1.2961604595184326,
+        "inside_1mm_pct": 0.9555555555555555,
+        "p01_gap_mm": -0.9480000851908699,
+        "median_gap_mm": 14.321092516183853,
+        "p95_gap_mm": 30.60073116794229,
+        "min_gap_mm": -21.409012377262115,
+        "p99_abs_strain_pct": 9.647932052612305,
+        "p99_extension_pct": 8.59703540802002,
+        "max_extension_pct": 12.326467514038086,
+        "visible_intersect_pairs": 869,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 0.0,
+          "clavicle": 0.0,
+          "upper_arm": 0.9555555555555555,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "76": {
+        "intersect_pairs": 1082,
+        "crossing_rest_area_pct": 1.4321600198745728,
+        "inside_1mm_pct": 1.3333333333333335,
+        "p01_gap_mm": -2.8093928238376975,
+        "median_gap_mm": 14.318945817649364,
+        "p95_gap_mm": 30.90166449546814,
+        "min_gap_mm": -17.185941338539124,
+        "p99_abs_strain_pct": 9.541464805603027,
+        "p99_extension_pct": 8.31119441986084,
+        "max_extension_pct": 12.093400955200195,
+        "visible_intersect_pairs": 1082,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 0.08888888888888889,
+          "clavicle": 0.0,
+          "upper_arm": 1.2444444444444445,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "91": {
+        "intersect_pairs": 1218,
+        "crossing_rest_area_pct": 1.5088179111480713,
+        "inside_1mm_pct": 1.2666666666666666,
+        "p01_gap_mm": -3.206332430709153,
+        "median_gap_mm": 14.309374149888754,
+        "p95_gap_mm": 31.042589712888006,
+        "min_gap_mm": -16.45759865641594,
+        "p99_abs_strain_pct": 9.493062973022461,
+        "p99_extension_pct": 8.162942886352539,
+        "max_extension_pct": 12.140560150146484,
+        "visible_intersect_pairs": 1218,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 0.022222222222222223,
+          "clavicle": 0.0,
+          "upper_arm": 1.2444444444444445,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      }
+    },
+    "walking": {
+      "1": {
+        "intersect_pairs": 639,
+        "crossing_rest_area_pct": 0.7173434495925903,
+        "inside_1mm_pct": 1.4000000000000001,
+        "p01_gap_mm": -3.7737947981804605,
+        "median_gap_mm": 13.859749305993319,
+        "p95_gap_mm": 27.79208729043604,
+        "min_gap_mm": -14.637362211942673,
+        "p99_abs_strain_pct": 9.456297874450684,
+        "p99_extension_pct": 8.661261558532715,
+        "max_extension_pct": 12.909067153930664,
+        "visible_intersect_pairs": 639,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.3333333333333335,
+          "clavicle": 0.0,
+          "upper_arm": 0.06666666666666667,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "6": {
+        "intersect_pairs": 735,
+        "crossing_rest_area_pct": 0.8483465909957886,
+        "inside_1mm_pct": 1.5333333333333332,
+        "p01_gap_mm": -2.5067907106131306,
+        "median_gap_mm": 14.338765293359756,
+        "p95_gap_mm": 27.854269929230213,
+        "min_gap_mm": -13.638639822602272,
+        "p99_abs_strain_pct": 9.30062484741211,
+        "p99_extension_pct": 8.8765869140625,
+        "max_extension_pct": 12.910425186157227,
+        "visible_intersect_pairs": 735,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.4444444444444444,
+          "clavicle": 0.0,
+          "upper_arm": 0.08888888888888889,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "11": {
+        "intersect_pairs": 615,
+        "crossing_rest_area_pct": 0.7137991786003113,
+        "inside_1mm_pct": 1.2666666666666666,
+        "p01_gap_mm": -2.487161566969007,
+        "median_gap_mm": 14.361183624714613,
+        "p95_gap_mm": 27.19073556363583,
+        "min_gap_mm": -11.777986772358418,
+        "p99_abs_strain_pct": 9.639388084411621,
+        "p99_extension_pct": 9.371973991394043,
+        "max_extension_pct": 13.81692886352539,
+        "visible_intersect_pairs": 615,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.0888888888888888,
+          "clavicle": 0.0,
+          "upper_arm": 0.17777777777777778,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "16": {
+        "intersect_pairs": 701,
+        "crossing_rest_area_pct": 0.7831676006317139,
+        "inside_1mm_pct": 1.4666666666666666,
+        "p01_gap_mm": -3.774455925449729,
+        "median_gap_mm": 14.132741373032331,
+        "p95_gap_mm": 27.04178513959051,
+        "min_gap_mm": -13.347512111067772,
+        "p99_abs_strain_pct": 9.765793800354004,
+        "p99_extension_pct": 8.937576293945312,
+        "max_extension_pct": 13.423978805541992,
+        "visible_intersect_pairs": 701,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.3333333333333335,
+          "clavicle": 0.0,
+          "upper_arm": 0.13333333333333333,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "22": {
+        "intersect_pairs": 1501,
+        "crossing_rest_area_pct": 1.6115405559539795,
+        "inside_1mm_pct": 2.4,
+        "p01_gap_mm": -4.093582811765373,
+        "median_gap_mm": 13.405379839241505,
+        "p95_gap_mm": 26.302995905280117,
+        "min_gap_mm": -12.116135098040104,
+        "p99_abs_strain_pct": 12.388803482055664,
+        "p99_extension_pct": 11.05009937286377,
+        "max_extension_pct": 16.841995239257812,
+        "visible_intersect_pairs": 1501,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 2.1333333333333333,
+          "clavicle": 0.0,
+          "upper_arm": 0.26666666666666666,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "27": {
+        "intersect_pairs": 1040,
+        "crossing_rest_area_pct": 1.142694354057312,
+        "inside_1mm_pct": 2.0666666666666664,
+        "p01_gap_mm": -3.4085425524972375,
+        "median_gap_mm": 13.447288423776627,
+        "p95_gap_mm": 25.947740860283375,
+        "min_gap_mm": -14.17258009314537,
+        "p99_abs_strain_pct": 11.589539527893066,
+        "p99_extension_pct": 10.635022163391113,
+        "max_extension_pct": 16.152143478393555,
+        "visible_intersect_pairs": 1040,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.7999999999999998,
+          "clavicle": 0.0,
+          "upper_arm": 0.26666666666666666,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "32": {
+        "intersect_pairs": 639,
+        "crossing_rest_area_pct": 0.7173434495925903,
+        "inside_1mm_pct": 1.4000000000000001,
+        "p01_gap_mm": -3.7736811605282123,
+        "median_gap_mm": 13.859877362847328,
+        "p95_gap_mm": 27.792057115584623,
+        "min_gap_mm": -14.637483283877373,
+        "p99_abs_strain_pct": 9.458234786987305,
+        "p99_extension_pct": 8.65895938873291,
+        "max_extension_pct": 12.908720970153809,
+        "visible_intersect_pairs": 639,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.3333333333333335,
+          "clavicle": 0.0,
+          "upper_arm": 0.06666666666666667,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      }
+    },
+    "running": {
+      "1": {
+        "intersect_pairs": 1235,
+        "crossing_rest_area_pct": 2.0857839584350586,
+        "inside_1mm_pct": 1.8888888888888888,
+        "p01_gap_mm": -4.255208154208957,
+        "median_gap_mm": 12.510848697274923,
+        "p95_gap_mm": 31.580830737948425,
+        "min_gap_mm": -20.51221765577793,
+        "p99_abs_strain_pct": 13.318302154541016,
+        "p99_extension_pct": 10.696075439453125,
+        "max_extension_pct": 19.29582405090332,
+        "visible_intersect_pairs": 1235,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.7777777777777777,
+          "clavicle": 0.0,
+          "upper_arm": 0.1111111111111111,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "4": {
+        "intersect_pairs": 792,
+        "crossing_rest_area_pct": 1.0918382406234741,
+        "inside_1mm_pct": 1.488888888888889,
+        "p01_gap_mm": -3.5137570858933027,
+        "median_gap_mm": 13.7964584864676,
+        "p95_gap_mm": 27.48634470626712,
+        "min_gap_mm": -19.701587036252022,
+        "p99_abs_strain_pct": 11.907663345336914,
+        "p99_extension_pct": 11.233332633972168,
+        "max_extension_pct": 20.339738845825195,
+        "visible_intersect_pairs": 792,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.3555555555555554,
+          "clavicle": 0.0,
+          "upper_arm": 0.13333333333333333,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "7": {
+        "intersect_pairs": 1191,
+        "crossing_rest_area_pct": 1.80619478225708,
+        "inside_1mm_pct": 2.111111111111111,
+        "p01_gap_mm": -5.3543150424957275,
+        "median_gap_mm": 12.702986132353544,
+        "p95_gap_mm": 32.15758875012399,
+        "min_gap_mm": -14.81152605265379,
+        "p99_abs_strain_pct": 10.96760368347168,
+        "p99_extension_pct": 9.508999824523926,
+        "max_extension_pct": 13.924705505371094,
+        "visible_intersect_pairs": 1191,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.9333333333333333,
+          "clavicle": 0.0,
+          "upper_arm": 0.17777777777777778,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "10": {
+        "intersect_pairs": 1354,
+        "crossing_rest_area_pct": 1.746071457862854,
+        "inside_1mm_pct": 2.6,
+        "p01_gap_mm": -6.011570696718991,
+        "median_gap_mm": 13.503741472959518,
+        "p95_gap_mm": 28.986533358693126,
+        "min_gap_mm": -21.125048398971558,
+        "p99_abs_strain_pct": 12.411293029785156,
+        "p99_extension_pct": 11.074313163757324,
+        "max_extension_pct": 16.750944137573242,
+        "visible_intersect_pairs": 1354,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 2.4444444444444446,
+          "clavicle": 0.0,
+          "upper_arm": 0.15555555555555556,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "14": {
+        "intersect_pairs": 970,
+        "crossing_rest_area_pct": 1.1639372110366821,
+        "inside_1mm_pct": 1.6888888888888887,
+        "p01_gap_mm": -4.714394300244749,
+        "median_gap_mm": 14.021732844412327,
+        "p95_gap_mm": 26.414508745074276,
+        "min_gap_mm": -19.924737513065338,
+        "p99_abs_strain_pct": 11.74402904510498,
+        "p99_extension_pct": 11.617369651794434,
+        "max_extension_pct": 17.34969711303711,
+        "visible_intersect_pairs": 970,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.6666666666666667,
+          "clavicle": 0.0,
+          "upper_arm": 0.022222222222222223,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "17": {
+        "intersect_pairs": 811,
+        "crossing_rest_area_pct": 1.2159395217895508,
+        "inside_1mm_pct": 1.8444444444444443,
+        "p01_gap_mm": -6.835378725081682,
+        "median_gap_mm": 12.92516989633441,
+        "p95_gap_mm": 32.12877288460732,
+        "min_gap_mm": -15.458491630852222,
+        "p99_abs_strain_pct": 10.565510749816895,
+        "p99_extension_pct": 9.546031951904297,
+        "max_extension_pct": 15.088951110839844,
+        "visible_intersect_pairs": 811,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.6888888888888887,
+          "clavicle": 0.0,
+          "upper_arm": 0.15555555555555556,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      },
+      "20": {
+        "intersect_pairs": 1235,
+        "crossing_rest_area_pct": 2.0857839584350586,
+        "inside_1mm_pct": 1.8888888888888888,
+        "p01_gap_mm": -4.255224531516432,
+        "median_gap_mm": 12.511011213064194,
+        "p95_gap_mm": 31.581018306314952,
+        "min_gap_mm": -20.511973649263382,
+        "p99_abs_strain_pct": 13.317289352416992,
+        "p99_extension_pct": 10.69562816619873,
+        "max_extension_pct": 19.30038833618164,
+        "visible_intersect_pairs": 1235,
+        "inside_1mm_by_skin_region_pct": {
+          "torso": 1.7777777777777777,
+          "clavicle": 0.0,
+          "upper_arm": 0.1111111111111111,
+          "forearm_hand": 0.0,
+          "pelvis_leg": 0.0,
+          "neck_head": 0.0
+        }
+      }
+    }
+  },
+  "vertex_groups": [
+    "mixamorig:Hips",
+    "mixamorig:Spine",
+    "mixamorig:Spine1",
+    "mixamorig:Spine2",
+    "mixamorig:Neck",
+    "mixamorig:LeftShoulder",
+    "mixamorig:RightShoulder"
+  ],
+  "rest": {
+    "intersect_pairs": 128,
+    "crossing_rest_area_pct": 0.1759859025478363,
+    "inside_1mm_pct": 0.06666666666666667,
+    "p01_gap_mm": 2.8509099897928536,
+    "median_gap_mm": 18.64078175276518,
+    "p95_gap_mm": 34.735104255378246,
+    "min_gap_mm": -6.628035567700863,
+    "p99_abs_strain_pct": 0.0,
+    "p99_extension_pct": 0.0,
+    "max_extension_pct": 0.0,
+    "visible_intersect_pairs": 128,
+    "inside_1mm_by_skin_region_pct": {
+      "torso": 0.06666666666666667,
+      "clavicle": 0.0,
+      "upper_arm": 0.0,
+      "forearm_hand": 0.0,
+      "pelvis_leg": 0.0,
+      "neck_head": 0.0
+    }
+  }
+}

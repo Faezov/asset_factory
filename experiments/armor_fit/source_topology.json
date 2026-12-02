@@ -1,0 +1,8 @@
+{
+  "vertices": 434489,
+  "unique_positions": 349630,
+  "triangles": 699743,
+  "boundary_edges": 2,
+  "over_two_incident_faces": 3,
+  "zero_area_faces": 0
+}

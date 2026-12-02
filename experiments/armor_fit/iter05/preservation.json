@@ -1,0 +1,38 @@
+{
+  "canonical_sha256": {
+    "body": "b4401c95a0f51b4c60d5a0e89118efd5d1664c74d0cda37bb74b85ae7e1b3c9c",
+    "bones": "ee562c85c1ec44b693025ae3174948096cfeb05e3ad6209b4a76d53f41974000",
+    "actions": {
+      "idle": "4b5a4bf55a24a451315612144d4c80670dd2ee7aa5b6d60da2431b47dc3bf607",
+      "running": "10081515e36bb457b501760ae0e7b485538981b387d0a3f34fdbcf71240cd412",
+      "walking": "ba2eb49da370a02c65921a4d906b67a3f697c0292d7a72c7ed3d51765e7644fc"
+    },
+    "body_material": "Wrapped_Skin",
+    "skin_texture": "dfe474f83657d714a2a5b50e1adf796bdcb046fad6037ae7b398765518753f7b",
+    "body_transform": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376",
+    "rig_transform": "5998e9d1dd9bf48af6af87a1ef8c7783b818ac8329637ada08cc5fb329042376"
+  },
+  "packed_armour_images_sha256": {
+    "Image_0.001": "a0aa654a2765d132d61e89c770f3317cb8f487f40226dba4d27389cd7e338618",
+    "Image_1": "90226f15195012cdc2db8609fbb92e1ec466996729af845f9e2494b39d2ab187",
+    "Image_2": "6e989a2969ffb5701211edac0d325df641986cc2586b306ee629590ae2354c0c"
+  },
+  "rest_bones": 52,
+  "armour_vertices": 39758,
+  "armour_triangles": 79999,
+  "uv_layers": [
+    "UVMap"
+  ],
+  "used_bones": [
+    "mixamorig:Hips",
+    "mixamorig:LeftShoulder",
+    "mixamorig:RightShoulder",
+    "mixamorig:Spine1",
+    "mixamorig:Spine2"
+  ],
+  "max_influences": 4,
+  "max_weight_sum_error": 4.842877388000488e-08,
+  "body_modifiers": [
+    "ARMATURE"
+  ]
+}

@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Create an MPFB human and bake named Mixamo clips into one Blender file.
+
+Requires Blender with MPFB installed and enabled, plus the relevant asset packs.
+Use --base to reuse an existing unanimated MPFB character instead.
+This version intentionally stops at a validated .blend file (no GLB export).
+"""
+import argparse
+import importlib
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+def absolute(p):
+    return Path(p).expanduser().resolve()
+
+
+def unit(s):
+    x = float(s)
+    if not 0 <= x <= 1:
+        raise argparse.ArgumentTypeError('Expected a normalized slider value in [0, 1]')
+    return x
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--base', type=absolute, help='Existing unanimated, dressed MPFB .blend')
+    p.add_argument('--gender', choices=['male', 'female'])
+    for name in ('age', 'muscle', 'weight', 'height'):
+        p.add_argument('--' + name, type=unit, help='MPFB slider, 0 to 1 (not years or physical units)')
+    p.add_argument('--skin', help='Installed skin .mhmat name, or absolute path')
+    p.add_argument('--clothes', nargs='+', default=[], help='Installed .mhclo names or paths')
+    p.add_argument('--hair', help='Installed hair .mhclo name or path')
+    p.add_argument('--animations', '--animation', nargs='+', type=absolute, required=True,
+                   help='Mixamo FBX files; each filename stem becomes a clip name')
+    p.add_argument('--preview', help='Clip to activate on opening the blend (default: first)')
+    p.add_argument('--fps', type=int, default=30)
+    p.add_argument('--blender', default=os.environ.get('BLENDER_BIN', 'blender'))
+    p.add_argument('--overwrite', action='store_true')
+    p.add_argument('-o', '--output', type=absolute, required=True)
+    a = p.parse_args()
+    if a.base and (not a.base.is_file() or a.base.suffix.lower() != '.blend'):
+        p.error('--base must be an existing .blend file')
+    if a.base and (a.gender is not None or any(getattr(a,k) is not None for k in ('age','muscle','weight','height','skin','hair')) or a.clothes):
+        p.error('--base preserves your existing character; do not combine with creation options')
+    if a.output.suffix.lower() != '.blend':
+        p.error('This version writes .blend files only')
+    if a.output == a.base:
+        p.error('Output must differ from the source .blend')
+    if a.output.exists() and not a.overwrite:
+        p.error('Output exists; choose another name or use --overwrite')
+    if a.fps < 1 or a.fps > 120:
+        p.error('--fps must be between 1 and 120')
+    names = [x.stem for x in a.animations]
+    if len(set(names)) != len(names):
+        p.error('Animation filename stems must be unique')
+    if a.preview and a.preview not in names:
+        p.error('--preview must match an animation filename stem')
+    for f in a.animations:
+        if not f.is_file() or f.suffix.lower() != '.fbx':
+            p.error(f'Missing or invalid FBX: {f}')
+    exe = shutil.which(a.blender)
+    if not exe:
+        p.error('Blender not found; supply --blender /path/to/blender')
+    a.output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='.human_build_', dir=a.output.parent) as tmp:
+        staged = Path(tmp) / 'human.blend'
+        cfg = Path(tmp) / 'config.json'
+        report = Path(tmp) / 'report.json'
+        c = vars(a).copy()
+        c.update(base=str(a.base) if a.base else None, animations=[str(f) for f in a.animations],
+                 output=str(staged), report=str(report))
+        cfg.write_text(json.dumps(c))
+        cmd = [exe, '--background']
+        if a.base:
+            cmd.append(str(a.base))
+        cmd += ['--python-exit-code','1','--python',str(Path(__file__).resolve()),'--','--worker',str(cfg)]
+        subprocess.run(cmd, check=True)
+        if not staged.is_file() or not report.is_file():
+            raise RuntimeError('No verified result was written')
+        result = json.loads(report.read_text())
+        if not result.get('verified'):
+            raise RuntimeError('Verification failed')
+        if a.output.exists() and not a.overwrite:
+            raise FileExistsError(a.output)
+        os.replace(staged, a.output)
+    print('\n=== Human build complete ===')
+    print(json.dumps(result, indent=2))
+    print(f'Open: blender "{a.output}"')
+
+
+def worker(config):
+    import bpy
+    c = json.loads(Path(config).read_text())
+    pkg = next((a.module for a in bpy.context.preferences.addons if a.module.split('.')[-1]=='mpfb'), None)
+    if not pkg:
+        raise RuntimeError('MPFB must be installed and enabled; run install_mpfb.py first')
+    Human = importlib.import_module(pkg + '.services.humanservice').HumanService
+    Targets = importlib.import_module(pkg + '.services.targetservice').TargetService
+    Assets = importlib.import_module(pkg + '.services.assetservice').AssetService
+    scene = bpy.context.scene
+    scene.render.fps = c['fps']
+    scene.render.fps_base = 1.0
+
+    def activate(obj):
+        if bpy.context.object and bpy.context.object.mode != 'OBJECT':
+            bpy.ops.object.mode_set(mode='OBJECT')
+        bpy.ops.object.select_all(action='DESELECT')
+        obj.hide_set(False)
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+
+    def asset(name, subdir, ext):
+        p = Path(name).expanduser()
+        if p.is_file():
+            return str(p.resolve())
+        if not name.lower().endswith(ext):
+            name += ext
+        path = Assets.find_asset_absolute_path(name, asset_subdir=subdir)
+        if not path or not Path(path).is_file():
+            raise RuntimeError(f'Asset not found: {subdir}/{name}')
+        return str(path)
+
+    if c['base']:
+        rigs = [o for o in scene.objects if o.type == 'ARMATURE']
+        if len(rigs) != 1:
+            raise RuntimeError('Base must contain exactly one MPFB armature')
+        target = rigs[0]
+        body = bpy.data.objects.get('Human')
+        if not body or body not in list(scene.objects):
+            raise RuntimeError('Expected MPFB base mesh named Human')
+    else:
+        # Avoid factory reset: it can disable the installed extension.
+        if bpy.context.object and bpy.context.object.mode != 'OBJECT':
+            bpy.ops.object.mode_set(mode='OBJECT')
+        for o in list(scene.objects):
+            bpy.data.objects.remove(o, do_unlink=True)
+        gender = c['gender'] or 'male'
+        macro = Targets.get_default_macro_info_dict()
+        macro['gender'] = 1.0 if gender == 'male' else 0.0
+        for k in ('age','muscle','weight','height'):
+            if c[k] is not None:
+                if k not in macro:
+                    raise RuntimeError(f'Installed MPFB has no {k} macro slider')
+                macro[k] = c[k]
+        body = Human.create_human(macro_detail_dict=macro)
+        target = Human.add_builtin_rig(body, 'mixamo')
+        if not target:
+            raise RuntimeError('Unable to add MPFB Mixamo rig')
+        skin = c['skin'] or f'young_caucasian_{gender}.mhmat'
+        Human.set_character_skin(asset(skin,'skins','.mhmat'), body, skin_type='GAMEENGINE')
+        for name in c['clothes']:
+            cloth = Human.add_mhclo_asset(asset(name,'clothes','.mhclo'),body,
+                                          subdiv_levels=0,material_type='GAMEENGINE')
+            if not cloth or not any(m.type=='ARMATURE' and m.object==target for m in cloth.modifiers):
+                raise RuntimeError(f'Clothing not bound to character: {name}')
+            print('Equipped:', cloth.name, flush=True)
+        if c['hair']:
+            hair = Human.add_mhclo_asset(asset(c['hair'],'hair','.mhclo'),body,
+                                         asset_type='Hair',subdiv_levels=0,material_type='GAMEENGINE')
+            if not hair:
+                raise RuntimeError('Hair import failed')
+
+    if target.animation_data and (target.animation_data.action or len(target.animation_data.nla_tracks)):
+        raise RuntimeError('Use an unanimated base, e.g. mpfb_male_dressed.blend')
+    if any(b.constraints for b in target.pose.bones) or target.constraints:
+        raise RuntimeError('Base skeleton already has constraints; use a clean Mixamo rig')
+    if not any(m.type=='ARMATURE' and m.object==target for m in body.modifiers):
+        raise RuntimeError('Body is not bound to the target skeleton')
+    target.data.pose_position = 'POSE'
+    original_object = target.matrix_basis.copy()
+    initial_pose = {b.name:b.matrix_basis.copy() for b in target.pose.bones}
+    initial_modes = {b.name:b.rotation_mode for b in target.pose.bones}
+    print(f'Body: {body.name}; vertices: {len(body.data.vertices)}; bones: {len(target.data.bones)}',flush=True)
+    clips = []
+    tol = 1e-4
+
+    def snapshot(frame):
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        ev = target.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        return {b.name:(ev.matrix_world @ b.matrix).copy() for b in ev.pose.bones}
+
+    def maxdiff(x,y):
+        return max(abs(x[n][i][j]-y[n][i][j]) for n in x for i in range(4) for j in range(4))
+
+    def reset_target():
+        target.animation_data_clear()
+        target.matrix_basis = original_object
+        for b in target.pose.bones:
+            b.rotation_mode = initial_modes[b.name]
+            b.matrix_basis = initial_pose[b.name]
+        bpy.context.view_layer.update()
+
+    def bind_action(action, slot):
+        ad = target.animation_data_create()
+        ad.action = action
+        if slot is not None:
+            ad.action_slot = slot
+
+    for filename in c['animations']:
+        name = Path(filename).stem
+        print('\n=== Baking:', name, '===', flush=True)
+        reset_target()
+        activate(target)
+        before_objects = set(scene.objects)
+        before_actions = set(bpy.data.actions)
+        bpy.ops.import_scene.fbx(filepath=filename,automatic_bone_orientation=True,use_custom_props=False)
+        imported = [o for o in scene.objects if o not in before_objects]
+        sources = [o for o in imported if o.type=='ARMATURE']
+        if len(sources) != 1:
+            raise RuntimeError(f'{name}: expected exactly one Mixamo source armature')
+        source = sources[0]
+        if not source.animation_data or not source.animation_data.action:
+            raise RuntimeError(f'{name}: source has no active action')
+        src_action = source.animation_data.action
+        start,end = map(float,src_action.frame_range)
+        start,end = math.floor(start), math.ceil(end)
+        if end<=start:
+            raise RuntimeError(f'{name}: animation has no duration')
+        frames = range(start,end+1)
+        scene.frame_start,scene.frame_end = start,end
+        scene.frame_set(start)
+        activate(target)
+        source.hide_set(False)
+        source.select_set(True)
+        if 'FINISHED' not in bpy.ops.mpfb.map_mixamo():
+            raise RuntimeError(f'{name}: MPFB mapping failed')
+        missing = [b.name for b in target.pose.bones if not any(
+            con.type=='COPY_ROTATION' and con.target==source and con.subtarget in source.data.bones
+            for con in b.constraints)]
+        if missing:
+            raise RuntimeError(f'{name}: unmapped target bones: {missing}')
+        before = {f:snapshot(f) for f in frames}
+        motion = max(maxdiff(before[start],before[f]) for f in frames)
+        if motion < 1e-6:
+            raise RuntimeError(f'{name}: mapped animation is static')
+        activate(target)
+        result = bpy.ops.nla.bake(frame_start=start,frame_end=end,step=1,
+            only_selected=False,visual_keying=True,clear_constraints=True,
+            use_current_action=False,bake_types={'POSE','OBJECT'})
+        if 'FINISHED' not in result or not target.animation_data or not target.animation_data.action:
+            raise RuntimeError(f'{name}: bake failed')
+        action = target.animation_data.action
+        if action == src_action:
+            raise RuntimeError('Unexpected source action on target')
+        slot = target.animation_data.action_slot
+        if any(b.constraints for b in target.pose.bones):
+            raise RuntimeError('Baked rig still contains constraints')
+        action.use_fake_user = True
+        # Delete only objects imported for this particular clip.
+        for o in imported:
+            if o.name in bpy.data.objects:
+                bpy.data.objects.remove(o,do_unlink=True)
+        for a in list(bpy.data.actions):
+            if a not in before_actions and a != action and a.users == 0:
+                bpy.data.actions.remove(a)
+        # Names are deterministic even if an imported FBX used the desired name.
+        existing = bpy.data.actions.get(name)
+        if existing and existing != action:
+            raise RuntimeError(f'Action name collision: {name}; choose a unique filename stem')
+        action.name = name
+        error = max(maxdiff(before[f],snapshot(f)) for f in frames)
+        if not math.isfinite(error) or error >= tol:
+            raise RuntimeError(f'{name}: bake differs from mapped animation: {error}')
+        clips.append(dict(action=action,slot=slot,name=name,start=start,end=end,error=error,motion=motion,expected=before))
+        print(f'PASS: {name}, {end-start+1} frames, {len(target.data.bones)} mapped bones, max error={error:.8g}',flush=True)
+
+    # Reassign and verify that each saved action is still independently playable.
+    # Keep actions as datablocks with fake users; no NLA blending or duplicate rigs.
+    for clip in clips:
+        reset_target()
+        bind_action(clip['action'],clip['slot'])
+        error = max(maxdiff(clip['expected'][f],snapshot(f)) for f in range(clip['start'],clip['end']+1))
+        if not math.isfinite(error) or error >= tol:
+            raise RuntimeError(f"{clip['name']}: pose differs after independent action reassignment: {error}")
+    preview = next(x for x in clips if x['name']==(c['preview'] or clips[0]['name']))
+    reset_target()
+    bind_action(preview['action'],preview['slot'])
+    scene.frame_start,scene.frame_end = preview['start'],preview['end']
+    scene.frame_set(preview['start'])
+    if len([o for o in scene.objects if o.type=='ARMATURE']) != 1:
+        raise RuntimeError('Unexpected extra armature remaining')
+    activate(target)
+    # Pack textures, but retain editable MPFB shape keys and body masks in .blend.
+    bpy.ops.file.pack_all()
+    result = bpy.ops.wm.save_as_mainfile(filepath=c['output'],relative_remap=False)
+    if 'FINISHED' not in result:
+        raise RuntimeError('Saving failed')
+    Path(c['report']).write_text(json.dumps(dict(verified=True,bones=len(target.data.bones),fps=c['fps'],
+        preview=preview['name'],clips=[{k:v for k,v in clip.items() if k not in ('action','slot','expected')} for clip in clips])))
+
+
+if __name__=='__main__':
+    if '--' in sys.argv and sys.argv[sys.argv.index('--')+1:sys.argv.index('--')+2]==['--worker']:
+        worker(sys.argv[sys.argv.index('--')+2])
+    else:
+        try:
+            main()
+        except (RuntimeError, OSError, subprocess.CalledProcessError) as e:
+            sys.exit(f'Build failed: {e}. Source and previous output untouched.')

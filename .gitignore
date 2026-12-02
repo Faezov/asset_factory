@@ -1,0 +1,28 @@
+# Source assets, equipment libraries and generated game assets
+/assets/
+/animations/
+/characters/
+/equipment/
+/generated/
+/input/
+/mpfb_packs/
+
+# Render dumps and archived asset bundles
+/debug/
+/archive/walk_frames/
+/archive/*.zip
+
+# Binary outputs alongside experiment scripts and reports
+/experiments/**/*.blend
+/experiments/**/*.blend[0-9]*
+/experiments/**/*.glb
+/experiments/**/*.fbx
+/experiments/**/*.png
+/experiments/**/*.jpg
+/experiments/**/*.npz
+
+# Local runtime files
+/logs/
+*.log
+__pycache__/
+*.pyc
