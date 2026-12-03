@@ -1,0 +1,19 @@
+{
+  "output": "equipment/medieval_trousers/trousers.glb",
+  "candidate": "experiments/equipment_trousers/direct_bb5eb43ebe2f",
+  "source": "experiments/equipment_trousers/source.glb",
+  "method": "direct",
+  "glb_sha256": "e404cfbf96d14e7345f4101089c3b5fb3cc3e288fbc12ca34d8fa794ce4e8d83",
+  "scene": "experiments/equipment_trousers/direct_bb5eb43ebe2f/dressed_character.blend",
+  "measured_glb_sha256": "b3150620e4257ea841145b8280e64f9c620e7698c671774c94c28f3534130fd3",
+  "binary_chunk_sha256": "64fff4d5d3f423f49cef1a7eec7e8163ef83c39b1f479629d1b7d911f546c392",
+  "retained_clip": "Armature|Armature|Armature.001|mixamo.com|Layer0_IN_PLACE_remap",
+  "removed_clips": [
+    "Armature|Armature|Armature.001|mixamo.com|Layer0_IN_PLACE_remap.001"
+  ],
+  "declared_buffer_padding_bytes": 2,
+  "validation": [
+    "experiments/equipment_trousers/release_blender.json",
+    "experiments/equipment_trousers/release_godot.json"
+  ]
+}

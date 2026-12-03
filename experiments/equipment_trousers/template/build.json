@@ -1,0 +1,12 @@
+{
+  "candidate": "/home/bulat/app/AI/asset_factory/experiments/equipment_trousers/template",
+  "work": "/home/bulat/app/AI/asset_factory/experiments/equipment_trousers",
+  "character": "/home/bulat/app/AI/asset_factory/characters/human_male/bald_guy_walking.glb",
+  "vest": "/home/bulat/app/AI/asset_factory/equipment/leather_vest/vest.glb",
+  "proxy": "/home/bulat/app/AI/asset_factory/experiments/equipment_trousers/source_proxy.blend",
+  "source": "/home/bulat/app/AI/asset_factory/experiments/equipment_trousers/source.glb",
+  "slot": "legs",
+  "method": "template",
+  "triangles": 18000,
+  "clearance": 0.01
+}

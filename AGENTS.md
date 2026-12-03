@@ -122,3 +122,47 @@ A small triangular colour discontinuity remains in the medial eyebrow in a face 
 ## Working practices
 
 Keep originals and successful checkpoints. Prefer native Blender tools, NumPy and the installed environments. Make a narrow change at a demonstrated failure point and compare it with the saved baseline under matched cameras and lighting. Inspect the face at native render size alongside the full-body view and a moving pose. Record the command, input hashes, findings and paths in the experiment's progress file as each stage passes. A candidate is ready for publication after visual review, skin and deformation checks, and reimport. Use the engine viewport when validating engine appearance.
+
+## Image-to-equipment pipeline
+
+The first supported slot is `legs`. The published asset is [medieval_trousers/trousers.glb](equipment/medieval_trousers/trousers.glb). To see it on the walking character, open the [packed Blender scene](experiments/equipment_trousers/direct_bb5eb43ebe2f/dressed_character.blend) and play frames 0–31. The mesh named `Medieval Trousers` can be hidden or removed. The vest and body have their own meshes on the same armature. [Rendered views](experiments/equipment_trousers/direct_bb5eb43ebe2f/preview.jpg) · [Selection and limitations](experiments/equipment_trousers/progress.md)
+
+### Reproduce the published trousers
+
+Run from the repository root. This command uses the saved, measured candidate and also works when the verified release is already in place. The checksum list covers local binary assets, visual evidence and reports. Keep the ignored binaries when moving the workspace.
+
+```bash
+python3 experiments/equipment_trousers/publish_selected.py \
+  -o equipment/medieval_trousers/trousers.glb
+sha256sum --check experiments/equipment_trousers/checkpoints.sha256
+```
+
+The selected fit is `direct_bb5eb43ebe2f`. Its original equipment export also listed an action imported with the vest. The publisher keeps the canonical walk and verifies the entire GLB binary chunk, including the skin, UVs and all embedded images, against the measured file. The published buffer length includes its two existing zero padding bytes. The release SHA-256 is `e404cfbf96d14e7345f4101089c3b5fb3cc3e288fbc12ca34d8fa794ce4e8d83`. The current attachment helper removes the incoming equipment rig and its imported actions after rebinding the mesh. The equipment reviewer checks the serialized joint and clip inventory. [Release manifest](experiments/equipment_trousers/release.json)
+
+### Build from an image or existing garment
+
+`build_equipment.py` runs with system Python and Pillow. Blender workers use Blender's NumPy, its native decimator and BVHs. Image generation additionally uses the existing Pixal3D service. The cache key for the raw GLB includes both input image and workflow hashes. The CLI checkpoints separate source, fit, dressed scene and validation files in its work directory and requires an unused output filename. These commands are for fresh builds.
+
+```bash
+python3 build_equipment.py input/trousers.png \
+  --character characters/human_male/bald_guy_walking.glb \
+  --slot legs --triangles 18000 --clearance 0.010 \
+  --work-dir experiments/equipment_trousers_repro \
+  -o equipment/medieval_trousers_repro/trousers.glb
+
+python3 build_equipment.py experiments/equipment_trousers/source.glb \
+  --character characters/human_male/bald_guy_walking.glb \
+  --slot legs --triangles 18000 --clearance 0.010 --method direct \
+  --work-dir experiments/equipment_trousers_repro_glb \
+  -o equipment/medieval_trousers_repro/from_glb.glb
+```
+
+**Source and anatomical rules.** The supported garment is a single unrigged mesh with one embedded PBR material and UV0. The canonical character has a single skinned body, named hips/leg/foot joints and one walk. `equipment_builder/source.py` orients and normalizes a working copy, welds coincident vertices within 1e-7 of normalized height and applies a triangulating collapse to 99% of budget with per-corner UVs. `legs.py` finds the garment's long and lateral axes by principal directions, then tests the gap between legs at each end to identify the cuffs. Front/back follows the source basis with an optional `--yaw 180` correction. Unusual poses or fused legs can defeat these heuristics.
+
+**Direct fit.** The leg rules align hips, knees and ankles in a skeleton-derived frame and cut the garment and character at 77 heights. Persistent separation of the left/right sections locates the crotch. Smoothed cross-section centres and widths map each leg separately, blending into a joint pelvis section. Knee and crotch heights are mapped separately. The target envelope allows room for the original folds. With the existing vest, the waistband follows the hem using a smoothed angular profile and radial clearance. The direct path uses the original PBR material graph and embedded images after export.
+
+**Skin and clearance.** `common.py` transfers distance-weighted skin from ten nearby body vertices. The leg rules limit donors to the hips, lower spine and legs, blend anatomical weight bands across the knees and crotch, and use vest weights at the waistband. The strongest four weights are renormalized. The rest solver smooths distance corrections across neighbouring triangles. `motion.py` evaluates 12 walk poses, maps contact corrections back through the transpose of the blended skinning transform and smooths them on a lattice. Rest displacement in this pass is capped at 35 mm. Requested clearance is a fitting target. Final measurements use the evaluated surfaces.
+
+**Alternative and selection.** `--method template` constructs two leg tubes joined at a crotch seam, with a waist and two cuffs. `appearance.py` projects surface samples to independent 1024² UV charts and converts the source normal map into their tangent frames. Fine geometry such as the dangling cord becomes painted detail. In automatic mode the builder tries this alternative if an aperture passes fewer than three of five probes, or if the direct score exceeds 2.5. The score adds the worst inside-sample percentage to 0.3 times the worst percentage of garment triangles crossing the body. A blocked source aperture or a lower alternative score selects the template. The published trousers were also reviewed visually. [Source views](experiments/equipment_trousers/proxy_d7d8eca7d2d7/preview.jpg) · [Template views](experiments/equipment_trousers/template/preview.jpg)
+
+**Validation.** `review.py` measures garment vertices and triangle centres against the body at rest and every integer walk frame, with an inside threshold of 0.2 mm. A ray-parity check resolves ambiguous nearest-normal signs. BVH overlap separately counts garment triangles crossing the body or vest. Edge strain measures absolute change relative to rest, and body comparison uses the garment's height interval. These checks cover this walk at 30 fps. For the published package, Blender additionally compared rest and five posed geometries after standalone import and reattachment. Godot 4.5 loaded the skin and three PBR maps and played the canonical walk. [Per-frame measurements](experiments/equipment_trousers/direct_bb5eb43ebe2f/metrics.json) · [Blender reimport](experiments/equipment_trousers/release_blender.json) · [Godot playback](experiments/equipment_trousers/release_godot.json)

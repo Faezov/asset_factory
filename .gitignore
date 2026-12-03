@@ -22,6 +22,7 @@
 /experiments/**/*.npz
 
 # Local runtime files
+/experiments/equipment_*/build.lock
 /logs/
 *.log
 __pycache__/

@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Generate or import an equipment reference, fit it to a character, and validate the removable GLB."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from PIL import Image, ImageDraw
+from build_character import run
+from finish_character import restore,verify_payloads
+
+ROOT=Path(__file__).resolve().parent
+WORKERS=ROOT/'equipment_builder'
+SLOTS=('legs',)
+
+
+def digest(path):
+    return hashlib.file_digest(path.open('rb'),'sha256').hexdigest()
+
+
+def record(path,data):
+    path.write_text(json.dumps(data,indent=2)+'\n')
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def checkpoint(work,message):
+    with (work/'progress.md').open('a') as f:f.write(message+'\n')
+
+
+def image_source(image,work):
+    image_hash=digest(image)
+    workflow_hash=digest(ROOT/'workflows/workflow.json')
+    cache=ROOT/'generated/equipment_sources'/(image_hash+'_'+workflow_hash)
+    cache.mkdir(parents=True,exist_ok=True)
+    with (cache/'build.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        manifest=cache/'source.json'
+        if manifest.exists():
+            info=read(manifest);source=ROOT/info['generated']
+            if source.is_file() and digest(source)==info['source_sha256']:
+                return source,info
+        # Import a legacy checkpoint when this work directory already holds its provenance.
+        known=work/'source.json'
+        if known.exists():
+            info=read(known);source=ROOT/info.get('generated','')
+            if (info.get('input_sha256')==image_hash and info.get('workflow_sha256')==workflow_hash
+                    and source.is_file() and digest(source)==info.get('source_sha256')):
+                record(manifest,info);return source,info
+        files=run('generate3d.py',image,capture=True)
+        if len(files)!=1:raise RuntimeError('Expected exactly one saved Pixal3D garment')
+        source=files[0]
+        info=dict(input_sha256=image_hash,workflow_sha256=workflow_hash,source_sha256=digest(source),
+                  generated=str(source.relative_to(ROOT)))
+        record(manifest,info)
+        return source,info
+
+
+def sheet(directory,files,output):
+    cols=4
+    size=330
+    canvas=Image.new('RGB',(size*cols,(size+26)*((len(files)+cols-1)//cols)),'#292b2d')
+    draw=ImageDraw.Draw(canvas)
+    for i,file in enumerate(files):
+        x=i%cols*size;y=i//cols*(size+26)
+        with Image.open(directory/(file+'.png')) as im:canvas.paste(im.convert('RGB').resize((size,size),Image.Resampling.LANCZOS),(x,y+26))
+        draw.text((x+8,y+7),file.replace('_',' '),fill='white')
+    canvas.save(output,quality=94)
+
+
+def score(metrics):
+    frames=metrics['frames']
+    return (max(f['inside_pct'] for f in frames.values())+
+            .3*max(f['crossed_triangles'] for f in frames.values())/metrics['triangles']*100)
+
+
+def main():
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('source',type=Path)
+    cli.add_argument('--character',type=Path,required=True)
+    cli.add_argument('--slot',choices=SLOTS,required=True)
+    cli.add_argument('--triangles',type=int,default=18000)
+    cli.add_argument('--clearance',type=float,default=.010,help='Requested rest-body clearance in metres')
+    cli.add_argument('-o','--output',type=Path,required=True)
+    cli.add_argument('--work-dir',type=Path,help='Checkpoint directory, default experiments/equipment_OUTPUT')
+    cli.add_argument('--method',choices=('auto','direct','template'),default='auto')
+    cli.add_argument('--yaw',type=float,default=0,help='Additional source rotation in degrees about its detected up axis')
+    group=cli.add_mutually_exclusive_group()
+    group.add_argument('--vest',type=Path,default=ROOT/'equipment/leather_vest/vest.glb')
+    group.add_argument('--no-vest',action='store_true')
+    cli.add_argument('--blender',default=os.environ.get('BLENDER_BIN','blender'))
+    args=cli.parse_args()
+    out=args.output.expanduser().resolve();source=args.source.expanduser().resolve()
+    character=args.character.expanduser().resolve()
+    vest=None if args.no_vest else args.vest.expanduser().resolve()
+    if not source.is_file() or source.suffix.lower() not in ('.png','.jpg','.jpeg','.webp','.glb'):cli.error('Expected an image or an existing GLB')
+    if not character.is_file() or (vest and not vest.is_file()):cli.error('Missing character or vest GLB')
+    if out.suffix.lower()!='.glb' or out.exists():cli.error('Choose an unused .glb output path')
+    if args.triangles<800 or not .0001<=args.clearance<=.08:cli.error('Expected at least 800 triangles and 0.0001–0.08 m clearance')
+    work=(args.work_dir or ROOT/'experiments'/('equipment_'+out.stem)).resolve()
+    work.mkdir(parents=True,exist_ok=True)
+    with (work/'build.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        if source.suffix.lower()=='.glb':
+            raw=source;info=dict(source_sha256=digest(raw),generated=str(raw))
+        else:raw,info=image_source(source,work)
+        pinned=work/'source.glb'
+        if pinned.exists() and digest(pinned)!=info['source_sha256']:
+            cli.error('This working directory holds a different source. Choose another --work-dir.')
+        if not pinned.exists():shutil.copy2(raw,pinned)
+        if not (work/'source.json').exists():record(work/'source.json',info)
+        checkpoint(work,f"Retained source GLB {info['source_sha256']}.")
+        run_blender=[args.blender,'-b','--factory-startup','--python-exit-code','1','-P']
+        def worker(name,*params):
+            subprocess.run([*run_blender,str(WORKERS/(name+'.py')),'--',*map(str,params)],cwd=ROOT,check=True)
+        prep=dict(source=info['source_sha256'],triangles=args.triangles,yaw=args.yaw)
+        key=hashlib.sha256(json.dumps(prep,sort_keys=True).encode()).hexdigest()[:12]
+        cache=work/('proxy_'+key);cache.mkdir(exist_ok=True)
+        if not (cache/'source_proxy.blend').exists():
+            worker('source',pinned,cache,args.triangles,args.yaw)
+            sheet(cache,['source_'+v for v in ('front','side','back','quarter')],cache/'preview.jpg')
+            record(cache/'recipe.json',prep)
+        recipe=dict(source=info['source_sha256'],character=digest(character),vest=digest(vest) if vest else None,
+                    slot=args.slot,triangles=args.triangles,clearance=args.clearance,yaw=args.yaw,
+                    implementation={p.name:digest(p) for p in [Path(__file__),*sorted(WORKERS.glob('*.py'))]})
+        run_hash=hashlib.sha256(json.dumps(recipe,sort_keys=True).encode()).hexdigest()[:12]
+        def candidate(method):
+            folder=work/(method+'_'+run_hash);folder.mkdir(exist_ok=True)
+            cfg=dict(work=str(work),candidate=str(folder),proxy=str(cache/'source_proxy.blend'),source=str(pinned),
+                     character=str(character),vest=str(vest) if vest else None,method=method,slot=args.slot,
+                     triangles=args.triangles,clearance=args.clearance,tailored=True,motion_fit=True)
+            config=folder/'build.json';record(config,cfg);record(folder/'recipe.json',recipe)
+            if not (folder/'dressed_character.blend').exists():worker('fit',config)
+            glb=folder/'trousers.glb'
+            if not glb.exists():
+                if method=='direct':
+                    restore(pinned,folder/'export.glb',glb,None,None)
+                else:shutil.copy2(folder/'export.glb',glb)
+            if method=='direct':
+                record(folder/'material.json',verify_payloads(pinned,folder/'export.glb',glb,None))
+            if not (folder/'metrics.json').exists():worker('review',config)
+            result=read(folder/'metrics.json')
+            if digest(glb)!=result['sha256']:raise ValueError('Checkpoint GLB was modified after validation')
+            return folder,result
+        method='direct' if args.method=='auto' else args.method
+        best,metrics=candidate(method)
+        if args.method=='auto':
+            openings=read(best/'fit.json')['source_apertures']
+            plugged=any(o['clear_probes']<3 for o in openings.values())
+            if plugged or score(metrics)>2.5:
+                alt,alternate=candidate('template')
+                if plugged or score(alternate)<score(metrics):best,metrics=alt,alternate
+        # Keep the complete candidate even if publishing is interrupted.
+        out.parent.mkdir(parents=True,exist_ok=True)
+        if out.exists():raise FileExistsError(out)
+        with tempfile.TemporaryDirectory(dir=out.parent) as temp:
+            staged=Path(temp)/'equipment.glb';shutil.copy2(best/'trousers.glb',staged)
+            out.hardlink_to(staged)
+        sheet(best,['garment_'+v for v in ('front','side','back','quarter')]+
+                   ['outfit_front','outfit_back',*sorted(p.stem for p in best.glob('walk*_quarter.png'))],best/'preview.jpg')
+        release=dict(output=str(out),candidate=str(best),source=str(pinned),method=read(best/'fit.json')['method'],
+                     glb_sha256=metrics['sha256'],scene=str(best/'dressed_character.blend'))
+        record(work/'release.json',release)
+        checkpoint(work,f"Published {out} from {best.name}.")
+        print(json.dumps(release,indent=2))
+
+if __name__=='__main__':main()
