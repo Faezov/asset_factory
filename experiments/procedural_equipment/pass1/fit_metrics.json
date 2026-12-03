@@ -1,0 +1,1014 @@
+{
+  "triangles": 14444,
+  "mesh_vertices": 7224,
+  "shell_vertices_per_side": 3168,
+  "outer": {
+    "opening_loops": 4,
+    "loop_sizes": [
+      26,
+      26,
+      48,
+      96
+    ],
+    "open_edges": 196,
+    "nonmanifold_edges": 0,
+    "branched_boundary": false
+  },
+  "solid": {
+    "opening_loops": 0,
+    "loop_sizes": [],
+    "open_edges": 0,
+    "nonmanifold_edges": 0,
+    "branched_boundary": false
+  },
+  "zero_weights": 0,
+  "max_influences": 4,
+  "max_weight_sum_error": 4.470348358154297e-08,
+  "bone_groups_used": [
+    "mixamorig:Hips",
+    "mixamorig:Spine",
+    "mixamorig:Spine1",
+    "mixamorig:Spine2",
+    "mixamorig:RightShoulder",
+    "mixamorig:LeftShoulder",
+    "mixamorig:Neck"
+  ],
+  "uv_name": "VestPattern",
+  "uv_range": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "smallest_outer_uv_area": 0.00031043964554555714,
+  "body_region_edges": 21873,
+  "shell_edges": 6242,
+  "bound_to_original": true,
+  "frames": {
+    "rest": {
+      "outer": {
+        "inside_pct": 1.0256410256410255,
+        "inside_samples": 64,
+        "min_mm": -103.3448874950409,
+        "median_mm": 13.892658054828644,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 0.9455128205128205,
+        "inside_samples": 59,
+        "min_mm": -105.86027801036835,
+        "median_mm": 9.999972768127918,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 121,
+      "shell_strain": {
+        "p95_abs_pct": 0.0,
+        "p99_abs_pct": 0.0,
+        "max_ratio": 1.0
+      },
+      "body_strain": {
+        "p95_abs_pct": 0.0,
+        "p99_abs_pct": 0.0,
+        "max_ratio": 1.0
+      }
+    },
+    "0": {
+      "outer": {
+        "inside_pct": 2.419871794871795,
+        "inside_samples": 151,
+        "min_mm": -81.92145079374313,
+        "median_mm": 13.80251720547676,
+        "samples": 6240,
+        "worst_index": 6225
+      },
+      "inner": {
+        "inside_pct": 2.051282051282051,
+        "inside_samples": 128,
+        "min_mm": -78.02662998437881,
+        "median_mm": 9.92195075377822,
+        "samples": 6240,
+        "worst_index": 6225
+      },
+      "intersecting_outer_triangles": 238,
+      "shell_strain": {
+        "p95_abs_pct": 12.559286803868119,
+        "p99_abs_pct": 18.077053344070436,
+        "max_ratio": 1.372816820974121
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.234075346459125,
+        "p99_abs_pct": 35.584825540359944,
+        "max_ratio": 2.2457658604519226
+      }
+    },
+    "1": {
+      "outer": {
+        "inside_pct": 2.451923076923077,
+        "inside_samples": 153,
+        "min_mm": -84.61259305477142,
+        "median_mm": 13.80129624158144,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 2.083333333333333,
+        "inside_samples": 130,
+        "min_mm": -84.576815366745,
+        "median_mm": 9.922874625772238,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 230,
+      "shell_strain": {
+        "p95_abs_pct": 11.77988556235417,
+        "p99_abs_pct": 17.04520048105354,
+        "max_ratio": 1.3420329904494852
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.27231315231786,
+        "p99_abs_pct": 36.10650349129056,
+        "max_ratio": 2.3154268104461297
+      }
+    },
+    "2": {
+      "outer": {
+        "inside_pct": 2.307692307692308,
+        "inside_samples": 144,
+        "min_mm": -86.6313949227333,
+        "median_mm": 13.796476647257805,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 1.858974358974359,
+        "inside_samples": 116,
+        "min_mm": -86.57558262348175,
+        "median_mm": 9.916611015796661,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 225,
+      "shell_strain": {
+        "p95_abs_pct": 11.096081072206895,
+        "p99_abs_pct": 16.46768409940154,
+        "max_ratio": 1.3143784158572036
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.86462790667907,
+        "p99_abs_pct": 35.639038612337885,
+        "max_ratio": 2.261114178184751
+      }
+    },
+    "3": {
+      "outer": {
+        "inside_pct": 2.003205128205128,
+        "inside_samples": 125,
+        "min_mm": -89.09290283918381,
+        "median_mm": 13.790412805974483,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 1.5865384615384615,
+        "inside_samples": 99,
+        "min_mm": -89.01386708021164,
+        "median_mm": 9.917174931615591,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 228,
+      "shell_strain": {
+        "p95_abs_pct": 10.705609829487601,
+        "p99_abs_pct": 15.702712282202802,
+        "max_ratio": 1.2998074825606472
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.199797436111368,
+        "p99_abs_pct": 36.42917762967552,
+        "max_ratio": 2.3444839078555315
+      }
+    },
+    "4": {
+      "outer": {
+        "inside_pct": 1.987179487179487,
+        "inside_samples": 124,
+        "min_mm": -91.04117006063461,
+        "median_mm": 13.781792484223843,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 1.4743589743589742,
+        "inside_samples": 92,
+        "min_mm": -90.93727916479111,
+        "median_mm": 9.914483409374952,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 231,
+      "shell_strain": {
+        "p95_abs_pct": 10.42454156576335,
+        "p99_abs_pct": 15.38911092766277,
+        "max_ratio": 1.2815435993608506
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.91322410854296,
+        "p99_abs_pct": 37.93446690540324,
+        "max_ratio": 2.4955347656965596
+      }
+    },
+    "5": {
+      "outer": {
+        "inside_pct": 1.955128205128205,
+        "inside_samples": 122,
+        "min_mm": -92.33023226261139,
+        "median_mm": 13.778043910861015,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 1.5384615384615385,
+        "inside_samples": 96,
+        "min_mm": -92.19521284103394,
+        "median_mm": 9.914747904986143,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 239,
+      "shell_strain": {
+        "p95_abs_pct": 10.013911993988733,
+        "p99_abs_pct": 15.807641576606398,
+        "max_ratio": 1.269648648503143
+      },
+      "body_strain": {
+        "p95_abs_pct": 22.68573173279032,
+        "p99_abs_pct": 40.772715364009194,
+        "max_ratio": 2.6803524767044205
+      }
+    },
+    "6": {
+      "outer": {
+        "inside_pct": 1.9230769230769231,
+        "inside_samples": 120,
+        "min_mm": -93.47761422395706,
+        "median_mm": 13.778591062873602,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 1.5064102564102564,
+        "inside_samples": 94,
+        "min_mm": -93.30976754426956,
+        "median_mm": 9.915688075125217,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 239,
+      "shell_strain": {
+        "p95_abs_pct": 9.817873638785816,
+        "p99_abs_pct": 15.934579210214938,
+        "max_ratio": 1.2716528971260979
+      },
+      "body_strain": {
+        "p95_abs_pct": 22.83305132466063,
+        "p99_abs_pct": 40.759123681472424,
+        "max_ratio": 2.7177854294769728
+      }
+    },
+    "7": {
+      "outer": {
+        "inside_pct": 1.891025641025641,
+        "inside_samples": 118,
+        "min_mm": -94.22782808542252,
+        "median_mm": 13.773698825389147,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 1.4903846153846154,
+        "inside_samples": 93,
+        "min_mm": -94.04430538415909,
+        "median_mm": 9.909013286232948,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 234,
+      "shell_strain": {
+        "p95_abs_pct": 9.979446003980403,
+        "p99_abs_pct": 15.888269757934733,
+        "max_ratio": 1.2834535882927183
+      },
+      "body_strain": {
+        "p95_abs_pct": 22.55025393146727,
+        "p99_abs_pct": 39.65545807188758,
+        "max_ratio": 2.594622044696935
+      }
+    },
+    "8": {
+      "outer": {
+        "inside_pct": 1.7788461538461537,
+        "inside_samples": 111,
+        "min_mm": -94.12762522697449,
+        "median_mm": 13.776782434433699,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 1.4743589743589742,
+        "inside_samples": 92,
+        "min_mm": -93.94580125808716,
+        "median_mm": 9.90815507248044,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 220,
+      "shell_strain": {
+        "p95_abs_pct": 9.75715944128931,
+        "p99_abs_pct": 15.59969156989357,
+        "max_ratio": 1.2920924428637077
+      },
+      "body_strain": {
+        "p95_abs_pct": 22.836412516346275,
+        "p99_abs_pct": 38.30673319495729,
+        "max_ratio": 2.435953840003523
+      }
+    },
+    "9": {
+      "outer": {
+        "inside_pct": 1.7788461538461537,
+        "inside_samples": 111,
+        "min_mm": -93.12579035758972,
+        "median_mm": 13.784530572593212,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 1.5064102564102564,
+        "inside_samples": 94,
+        "min_mm": -92.94363111257553,
+        "median_mm": 9.915791451931,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 218,
+      "shell_strain": {
+        "p95_abs_pct": 9.911334839503574,
+        "p99_abs_pct": 15.437941265024765,
+        "max_ratio": 1.300637475164633
+      },
+      "body_strain": {
+        "p95_abs_pct": 22.823534049653553,
+        "p99_abs_pct": 38.35285068019306,
+        "max_ratio": 2.4488720246363975
+      }
+    },
+    "10": {
+      "outer": {
+        "inside_pct": 1.9230769230769231,
+        "inside_samples": 120,
+        "min_mm": -92.20170229673386,
+        "median_mm": 13.792625162750483,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 1.5224358974358974,
+        "inside_samples": 95,
+        "min_mm": -92.0306071639061,
+        "median_mm": 9.921630844473839,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 224,
+      "shell_strain": {
+        "p95_abs_pct": 10.388806305192197,
+        "p99_abs_pct": 16.0705727779034,
+        "max_ratio": 1.3092413453274452
+      },
+      "body_strain": {
+        "p95_abs_pct": 22.341647315236738,
+        "p99_abs_pct": 39.081750379862854,
+        "max_ratio": 2.5298909306736177
+      }
+    },
+    "11": {
+      "outer": {
+        "inside_pct": 2.051282051282051,
+        "inside_samples": 128,
+        "min_mm": -91.5013775229454,
+        "median_mm": 13.800148852169514,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 1.7307692307692308,
+        "inside_samples": 108,
+        "min_mm": -91.3427323102951,
+        "median_mm": 9.926204569637775,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 230,
+      "shell_strain": {
+        "p95_abs_pct": 10.487014220732503,
+        "p99_abs_pct": 16.406542769315248,
+        "max_ratio": 1.3186390536594388
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.843718016311907,
+        "p99_abs_pct": 38.31498356308564,
+        "max_ratio": 2.4701671178345848
+      }
+    },
+    "12": {
+      "outer": {
+        "inside_pct": 2.451923076923077,
+        "inside_samples": 153,
+        "min_mm": -90.6517282128334,
+        "median_mm": 13.814224861562252,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 2.003205128205128,
+        "inside_samples": 125,
+        "min_mm": -90.51275253295898,
+        "median_mm": 9.936870075762272,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 227,
+      "shell_strain": {
+        "p95_abs_pct": 10.703367250911313,
+        "p99_abs_pct": 17.027650062225554,
+        "max_ratio": 1.3352454229711501
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.468059567323298,
+        "p99_abs_pct": 37.335846414198954,
+        "max_ratio": 2.3357610991849995
+      }
+    },
+    "13": {
+      "outer": {
+        "inside_pct": 2.3878205128205128,
+        "inside_samples": 149,
+        "min_mm": -89.32434022426605,
+        "median_mm": 13.818039558827877,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "inner": {
+        "inside_pct": 1.971153846153846,
+        "inside_samples": 123,
+        "min_mm": -89.21035379171371,
+        "median_mm": 9.941733907908201,
+        "samples": 6240,
+        "worst_index": 4671
+      },
+      "intersecting_outer_triangles": 224,
+      "shell_strain": {
+        "p95_abs_pct": 11.107538342720911,
+        "p99_abs_pct": 17.44662624878167,
+        "max_ratio": 1.349039833867903
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.981293367443023,
+        "p99_abs_pct": 36.41304041256799,
+        "max_ratio": 2.1235420611033975
+      }
+    },
+    "14": {
+      "outer": {
+        "inside_pct": 2.323717948717949,
+        "inside_samples": 145,
+        "min_mm": -82.63057470321655,
+        "median_mm": 13.812569435685873,
+        "samples": 6240,
+        "worst_index": 6225
+      },
+      "inner": {
+        "inside_pct": 1.955128205128205,
+        "inside_samples": 122,
+        "min_mm": -78.86029034852982,
+        "median_mm": 9.936071932315826,
+        "samples": 6240,
+        "worst_index": 6225
+      },
+      "intersecting_outer_triangles": 222,
+      "shell_strain": {
+        "p95_abs_pct": 11.190118966178224,
+        "p99_abs_pct": 17.758454493859308,
+        "max_ratio": 1.35714813838124
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.859467199612766,
+        "p99_abs_pct": 35.52161648629773,
+        "max_ratio": 2.0181023107323868
+      }
+    },
+    "15": {
+      "outer": {
+        "inside_pct": 2.1955128205128203,
+        "inside_samples": 137,
+        "min_mm": -83.7160050868988,
+        "median_mm": 13.805408962070942,
+        "samples": 6240,
+        "worst_index": 6225
+      },
+      "inner": {
+        "inside_pct": 1.826923076923077,
+        "inside_samples": 114,
+        "min_mm": -79.94873076677322,
+        "median_mm": 9.929089341312647,
+        "samples": 6240,
+        "worst_index": 6225
+      },
+      "intersecting_outer_triangles": 228,
+      "shell_strain": {
+        "p95_abs_pct": 11.120727158104724,
+        "p99_abs_pct": 17.943908084596544,
+        "max_ratio": 1.3657609494867493
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.246942944346006,
+        "p99_abs_pct": 36.39556251379464,
+        "max_ratio": 2.6051390843465883
+      }
+    },
+    "16": {
+      "outer": {
+        "inside_pct": 2.516025641025641,
+        "inside_samples": 157,
+        "min_mm": -101.12978518009186,
+        "median_mm": 13.788881246000528,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 2.067307692307692,
+        "inside_samples": 129,
+        "min_mm": -103.70463877916336,
+        "median_mm": 9.913652669638395,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 225,
+      "shell_strain": {
+        "p95_abs_pct": 10.863839944333511,
+        "p99_abs_pct": 17.87035218061017,
+        "max_ratio": 1.372335145585667
+      },
+      "body_strain": {
+        "p95_abs_pct": 22.117173179479867,
+        "p99_abs_pct": 37.83729619443344,
+        "max_ratio": 3.145546477532734
+      }
+    },
+    "17": {
+      "outer": {
+        "inside_pct": 2.5,
+        "inside_samples": 156,
+        "min_mm": -100.40439665317535,
+        "median_mm": 13.77407182008028,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 2.1314102564102564,
+        "inside_samples": 133,
+        "min_mm": -103.00257056951523,
+        "median_mm": 9.901914279907942,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 234,
+      "shell_strain": {
+        "p95_abs_pct": 10.876488932480205,
+        "p99_abs_pct": 17.853444637559942,
+        "max_ratio": 1.3767605167744115
+      },
+      "body_strain": {
+        "p95_abs_pct": 22.790953305169207,
+        "p99_abs_pct": 39.67567836784906,
+        "max_ratio": 3.6224512001950795
+      }
+    },
+    "18": {
+      "outer": {
+        "inside_pct": 2.2756410256410255,
+        "inside_samples": 142,
+        "min_mm": -99.67105835676193,
+        "median_mm": 13.760451227426529,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.9070512820512822,
+        "inside_samples": 119,
+        "min_mm": -102.29215770959854,
+        "median_mm": 9.88734420388937,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 231,
+      "shell_strain": {
+        "p95_abs_pct": 10.95215020242272,
+        "p99_abs_pct": 17.837946709946728,
+        "max_ratio": 1.3810754201151094
+      },
+      "body_strain": {
+        "p95_abs_pct": 23.30230414699289,
+        "p99_abs_pct": 41.57537780833731,
+        "max_ratio": 3.9036845567182286
+      }
+    },
+    "19": {
+      "outer": {
+        "inside_pct": 2.1634615384615383,
+        "inside_samples": 135,
+        "min_mm": -98.94785284996033,
+        "median_mm": 13.743787072598934,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.8108974358974361,
+        "inside_samples": 113,
+        "min_mm": -101.59633308649063,
+        "median_mm": 9.876199066638947,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 230,
+      "shell_strain": {
+        "p95_abs_pct": 11.11233874034541,
+        "p99_abs_pct": 18.18203291243269,
+        "max_ratio": 1.3899281530157592
+      },
+      "body_strain": {
+        "p95_abs_pct": 23.366791800942185,
+        "p99_abs_pct": 42.18827121103721,
+        "max_ratio": 3.9456386612241796
+      }
+    },
+    "20": {
+      "outer": {
+        "inside_pct": 2.067307692307692,
+        "inside_samples": 129,
+        "min_mm": -98.34570437669754,
+        "median_mm": 13.734322041273117,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.7307692307692308,
+        "inside_samples": 108,
+        "min_mm": -101.02144628763199,
+        "median_mm": 9.868249762803316,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 220,
+      "shell_strain": {
+        "p95_abs_pct": 11.564877549975014,
+        "p99_abs_pct": 18.562289106230935,
+        "max_ratio": 1.4116554951053253
+      },
+      "body_strain": {
+        "p95_abs_pct": 23.296555854180923,
+        "p99_abs_pct": 40.67251309528413,
+        "max_ratio": 3.811015964945434
+      }
+    },
+    "21": {
+      "outer": {
+        "inside_pct": 2.099358974358974,
+        "inside_samples": 131,
+        "min_mm": -97.98792749643326,
+        "median_mm": 13.73047148808837,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.7467948717948718,
+        "inside_samples": 109,
+        "min_mm": -100.68129748106003,
+        "median_mm": 9.862405247986317,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 220,
+      "shell_strain": {
+        "p95_abs_pct": 11.505568341442023,
+        "p99_abs_pct": 18.32831389410833,
+        "max_ratio": 1.429520489613658
+      },
+      "body_strain": {
+        "p95_abs_pct": 22.855276207331904,
+        "p99_abs_pct": 39.09659802632112,
+        "max_ratio": 3.526866509922049
+      }
+    },
+    "22": {
+      "outer": {
+        "inside_pct": 2.03525641025641,
+        "inside_samples": 127,
+        "min_mm": -97.92996942996979,
+        "median_mm": 13.733037747442722,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.6987179487179487,
+        "inside_samples": 106,
+        "min_mm": -100.63039511442184,
+        "median_mm": 9.864096064120531,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 216,
+      "shell_strain": {
+        "p95_abs_pct": 11.418566493158064,
+        "p99_abs_pct": 18.155082988838497,
+        "max_ratio": 1.4258876202193906
+      },
+      "body_strain": {
+        "p95_abs_pct": 23.24035072035118,
+        "p99_abs_pct": 39.253443846478795,
+        "max_ratio": 3.586092598184528
+      }
+    },
+    "23": {
+      "outer": {
+        "inside_pct": 2.019230769230769,
+        "inside_samples": 126,
+        "min_mm": -98.05315732955933,
+        "median_mm": 13.73490272089839,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.6666666666666667,
+        "inside_samples": 104,
+        "min_mm": -100.75442492961884,
+        "median_mm": 9.865043219178915,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 216,
+      "shell_strain": {
+        "p95_abs_pct": 11.67103298574385,
+        "p99_abs_pct": 18.282616358617915,
+        "max_ratio": 1.4188991210664772
+      },
+      "body_strain": {
+        "p95_abs_pct": 23.726723400481273,
+        "p99_abs_pct": 39.38726670318624,
+        "max_ratio": 3.579424009628155
+      }
+    },
+    "24": {
+      "outer": {
+        "inside_pct": 2.003205128205128,
+        "inside_samples": 125,
+        "min_mm": -98.16943109035492,
+        "median_mm": 13.742274139076471,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.5865384615384615,
+        "inside_samples": 99,
+        "min_mm": -100.85690766572952,
+        "median_mm": 9.866558481007814,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 220,
+      "shell_strain": {
+        "p95_abs_pct": 11.924595956374203,
+        "p99_abs_pct": 18.43990589575217,
+        "max_ratio": 1.4040737418041638
+      },
+      "body_strain": {
+        "p95_abs_pct": 24.18432599421635,
+        "p99_abs_pct": 40.22990403713427,
+        "max_ratio": 3.666445874322502
+      }
+    },
+    "25": {
+      "outer": {
+        "inside_pct": 1.971153846153846,
+        "inside_samples": 123,
+        "min_mm": -98.23420643806458,
+        "median_mm": 13.745657168328762,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.7307692307692308,
+        "inside_samples": 108,
+        "min_mm": -100.91223567724228,
+        "median_mm": 9.871554095298052,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 220,
+      "shell_strain": {
+        "p95_abs_pct": 12.159412486827852,
+        "p99_abs_pct": 18.351281535034737,
+        "max_ratio": 1.3844034347992844
+      },
+      "body_strain": {
+        "p95_abs_pct": 23.433817946218774,
+        "p99_abs_pct": 39.256685113119666,
+        "max_ratio": 3.4647511981889405
+      }
+    },
+    "26": {
+      "outer": {
+        "inside_pct": 2.1634615384615383,
+        "inside_samples": 135,
+        "min_mm": -98.46274554729462,
+        "median_mm": 13.752323109656572,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.7307692307692308,
+        "inside_samples": 108,
+        "min_mm": -101.12685710191727,
+        "median_mm": 9.874394163489342,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 225,
+      "shell_strain": {
+        "p95_abs_pct": 11.951167925130136,
+        "p99_abs_pct": 18.361533129334177,
+        "max_ratio": 1.3761392261427916
+      },
+      "body_strain": {
+        "p95_abs_pct": 22.458265572612216,
+        "p99_abs_pct": 38.21638331615305,
+        "max_ratio": 3.224170499324531
+      }
+    },
+    "27": {
+      "outer": {
+        "inside_pct": 2.2756410256410255,
+        "inside_samples": 142,
+        "min_mm": -99.0077555179596,
+        "median_mm": 13.767283409833908,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.939102564102564,
+        "inside_samples": 121,
+        "min_mm": -101.65290534496307,
+        "median_mm": 9.888363070786,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 225,
+      "shell_strain": {
+        "p95_abs_pct": 11.605916423026853,
+        "p99_abs_pct": 18.221995714726873,
+        "max_ratio": 1.3763013291737354
+      },
+      "body_strain": {
+        "p95_abs_pct": 22.103650013709046,
+        "p99_abs_pct": 37.2364765948499,
+        "max_ratio": 2.917071145866231
+      }
+    },
+    "28": {
+      "outer": {
+        "inside_pct": 2.33974358974359,
+        "inside_samples": 146,
+        "min_mm": -99.85677897930145,
+        "median_mm": 13.789607211947441,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.7948717948717947,
+        "inside_samples": 112,
+        "min_mm": -102.48730331659317,
+        "median_mm": 9.90552268922329,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 224,
+      "shell_strain": {
+        "p95_abs_pct": 11.741681293776281,
+        "p99_abs_pct": 18.452241274184242,
+        "max_ratio": 1.3805079876020587
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.658101425601433,
+        "p99_abs_pct": 36.332447281969344,
+        "max_ratio": 2.481714204773039
+      }
+    },
+    "29": {
+      "outer": {
+        "inside_pct": 2.451923076923077,
+        "inside_samples": 153,
+        "min_mm": -100.78725963830948,
+        "median_mm": 13.8007290661335,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "inner": {
+        "inside_pct": 1.971153846153846,
+        "inside_samples": 123,
+        "min_mm": -103.39780896902084,
+        "median_mm": 9.916122537106276,
+        "samples": 6240,
+        "worst_index": 4688
+      },
+      "intersecting_outer_triangles": 231,
+      "shell_strain": {
+        "p95_abs_pct": 11.896539690245357,
+        "p99_abs_pct": 18.38306737497774,
+        "max_ratio": 1.3824372456431722
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.512069041612275,
+        "p99_abs_pct": 35.38682339964554,
+        "max_ratio": 1.9317989560520095
+      }
+    },
+    "30": {
+      "outer": {
+        "inside_pct": 2.3878205128205128,
+        "inside_samples": 149,
+        "min_mm": -82.12205767631531,
+        "median_mm": 13.806626200675964,
+        "samples": 6240,
+        "worst_index": 6225
+      },
+      "inner": {
+        "inside_pct": 2.03525641025641,
+        "inside_samples": 127,
+        "min_mm": -78.23081314563751,
+        "median_mm": 9.921603836119175,
+        "samples": 6240,
+        "worst_index": 6225
+      },
+      "intersecting_outer_triangles": 237,
+      "shell_strain": {
+        "p95_abs_pct": 12.11615261069308,
+        "p99_abs_pct": 18.234194523874184,
+        "max_ratio": 1.3788265144998506
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.20818193033655,
+        "p99_abs_pct": 35.74960430125662,
+        "max_ratio": 2.114979050434239
+      }
+    },
+    "31": {
+      "outer": {
+        "inside_pct": 2.419871794871795,
+        "inside_samples": 151,
+        "min_mm": -81.92143589258194,
+        "median_mm": 13.802512548863888,
+        "samples": 6240,
+        "worst_index": 6225
+      },
+      "inner": {
+        "inside_pct": 2.051282051282051,
+        "inside_samples": 128,
+        "min_mm": -78.0266523361206,
+        "median_mm": 9.921945165842772,
+        "samples": 6240,
+        "worst_index": 6225
+      },
+      "intersecting_outer_triangles": 238,
+      "shell_strain": {
+        "p95_abs_pct": 12.559888807307283,
+        "p99_abs_pct": 18.07786810384953,
+        "max_ratio": 1.3729163079553546
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.234106420911615,
+        "p99_abs_pct": 35.58470073984774,
+        "max_ratio": 2.2457637493228986
+      }
+    }
+  },
+  "clip_frames": [
+    0.0,
+    31.0
+  ]
+}
