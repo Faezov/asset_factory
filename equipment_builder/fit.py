@@ -8,9 +8,11 @@ from mathutils import Vector
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from equipment_builder.common import load,opt,triangles,tree,attach,bind,skin_weights,clear_surface,export_piece
 from equipment_builder.legs import Legs
+from equipment_builder.torso import Torso,open_plugs
+from equipment_builder.slots import GARMENTS
 from procedural_vest.review import edge_ids,length
 
-SLOTS={'legs':Legs}
+SLOTS={'legs':Legs,'torso':Torso}
 
 
 def main(cfg):
@@ -25,7 +27,11 @@ def main(cfg):
     scene=bpy.context.scene
     scene.render.fps=30;rig.data.pose_position='REST';bpy.context.view_layer.update()
     rule=SLOTS[cfg['slot']](body,rig,raw,src_faces,cfg['clearance'],cfg.get('tailored',False))
-    openings=rule.apertures(raw,src_faces)
+    shirt=cfg['slot']=='torso'
+    if shirt:
+        raw=open_plugs(source,raw,rule.opening_field(raw))
+        openings={}
+    else: openings=rule.apertures(raw,src_faces)
     if cfg['method']=='template':
         from equipment_builder.appearance import transfer
         raw,faces,uvs=rule.template(cfg['triangles'])
@@ -39,13 +45,17 @@ def main(cfg):
         transfer(source,garment,folder)
         bpy.data.objects.remove(source,do_unlink=True)
     else:garment=source
-    garment.name='Medieval Trousers'
+    garment.name=GARMENTS[cfg['slot']][0]
     faces=triangles(garment)
     p=rule.map(raw)
     restbody=opt.world_vertices(body)
     skin=tree(restbody,triangles(body))
     q=clear_surface(p,faces,skin,cfg['clearance'])
     vest=attach(cfg['vest'],rig) if cfg.get('vest') else None
+    trousers=attach(cfg['trousers'],rig) if cfg.get('trousers') else None
+    if trousers:
+        trousers.name='Outfit Trousers'
+        q=rule.over_trousers(q,trousers)
     band=None
     if vest:
         vest.name='Leather Vest'
@@ -63,6 +73,8 @@ def main(cfg):
     if cfg.get('motion_fit'):
         from equipment_builder.motion import correct
         q=correct(q,faces,body,rig,names,weights,cfg['clearance'])
+    if trousers: q=rule.over_trousers(q,trousers)
+    if shirt: openings=rule.apertures(q,faces)
     bind(garment,rig,q,names,weights)
     edges=edge_ids(faces)
     baseline=length(raw,edges);final=length(q,edges)
@@ -75,6 +87,7 @@ def main(cfg):
                    p95_abs_relative_pct=float(np.percentile(abs(normalized-1)*100,95)),
                    p99_abs_relative_pct=float(np.percentile(abs(normalized-1)*100,99))),
                correction_p95_mm=float(np.percentile(np.linalg.norm(q-p,axis=1),95)*1000))
+    if shirt: audit['fitted_apertures']=audit.pop('source_apertures')
     (folder/'fit.json').write_text(json.dumps(audit,indent=2))
     lo,hi=opt.clip_range(rig);scene.frame_start=round(lo);scene.frame_end=round(hi)
     rig.data.pose_position='POSE';scene.frame_set(scene.frame_start)

@@ -1,0 +1,8 @@
+{
+  "output": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt/shirt/first.glb",
+  "candidate": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt/shirt/direct_5525893d1762",
+  "source": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt/shirt/source.glb",
+  "method": "direct",
+  "glb_sha256": "84f0e5c18459e478d02008c96636e7c589c1bd889df4be909ba93a293bba80c4",
+  "scene": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt/shirt/direct_5525893d1762/dressed_character.blend"
+}

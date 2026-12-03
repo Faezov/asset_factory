@@ -7,6 +7,7 @@ import struct
 import bpy
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from equipment_builder.slots import GARMENTS
 from equipment_builder.common import opt,load,draw,attach,triangles,tree,distances
 from procedural_vest.review import edge_ids,length,strain,nearest_error,body_fingerprint,surface_topology
 
@@ -24,24 +25,27 @@ def inventory(path):
 def main(cfg,images=True):
     folder=Path(cfg['candidate'])
     original_inventory=inventory(cfg['character'])
-    serialized=inventory(folder/'trousers.glb')
+    label,artifact=GARMENTS[cfg['slot']]
+    serialized=inventory(folder/artifact)
     if serialized!=original_inventory: raise ValueError(f'Equipment rig or clip inventory changed: {serialized}')
     bpy.ops.wm.open_mainfile(filepath=str(folder/'dressed_character.blend'))
     scene=bpy.context.scene
     rig,=[o for o in scene.objects if o.type=='ARMATURE']
-    garment=scene.objects['Medieval Trousers']
+    garment=scene.objects[label]
     vest=scene.objects.get('Leather Vest')
-    body,=[o for o in scene.objects if o.type=='MESH' and o not in (vest,garment)]
+    trousers=scene.objects.get('Outfit Trousers')
+    companion=vest or trousers
+    body,=[o for o in scene.objects if o.type=='MESH' and o not in (companion,garment)]
     rig.data.pose_position='REST';bpy.context.view_layer.update()
     gp=opt.world_vertices(garment);bp=opt.world_vertices(body)
     gf,bf=triangles(garment),triangles(body)
-    vf=triangles(vest) if vest else None
+    vf=triangles(companion) if companion else None
     fingerprint=body_fingerprint(body)
     if images:
-        for ob in (body,vest):
+        for ob in (body,companion):
             if ob:ob.hide_render=True
         draw(folder,[garment],'garment')
-        for ob in (body,vest):
+        for ob in (body,companion):
             if ob:ob.hide_render=False
         draw(folder,[body],'outfit')
     edges=edge_ids(gf);gl=length(gp,edges);good=gl>np.ptp(gp[:,2])*1e-5;edges,gl=edges[good],gl[good]
@@ -51,12 +55,23 @@ def main(cfg,images=True):
     lo,hi=opt.clip_range(rig)
     report=dict(export_inventory=serialized,triangles=len(gf),vertices=len(gp),clip_frames=[lo,hi],joints=len(rig.data.bones),
                 topology=surface_topology(gf.tolist()),body_fingerprint=fingerprint,
-                binding_to_one_character_rig=all(o.modifiers[0].object==rig for o in (garment,body,vest) if o),
+                binding_to_one_character_rig=all(o.modifiers[0].object==rig for o in (garment,body,companion) if o),
                 frames={})
     weights=[[g.weight for g in v.groups if g.weight>0] for v in garment.data.vertices]
     report['weights']=dict(max_influences=max(map(len,weights)),unweighted=sum(not w for w in weights),
                            max_sum_error=max(abs(sum(w)-1) for w in weights),
                            groups=[g.name for g in garment.vertex_groups])
+    regions={}
+    if cfg['slot']=='torso':
+        midpoint=gp[edges].mean(axis=1)
+        body_midpoint=bp[be].mean(axis=1)
+        bones={b.name.split(':')[-1]:np.array(rig.matrix_world@b.head_local) for b in rig.data.bones}
+        radius=.064*np.ptp(bp[:,2])
+        for label,joint in [('shoulders','Arm'),('elbows','ForeArm')]:
+            joints=[bones[s+joint] for s in ('Left','Right')]
+            def nearby(points):
+                return np.minimum.reduce([np.linalg.norm(points-j,axis=1) for j in joints])<radius
+            regions[label]=nearby(midpoint),nearby(body_midpoint)
     poses=[];body_samples=[]
     capture={round(lo+(hi-lo)*t) for t in (0,.25,.5,.75,1)}
     for frame in ['rest',*range(round(lo),round(hi)+1)]:
@@ -68,12 +83,18 @@ def main(cfg,images=True):
         sd,_=distances(skin,points)
         crossed={i for i,_ in cloth.overlap(skin)}
         cross_vest=0
-        if vest:
-            cross_vest=len({i for i,_ in cloth.overlap(tree(opt.world_vertices(vest),vf))})
+        if companion:
+            cross_vest=len({i for i,_ in cloth.overlap(tree(opt.world_vertices(companion),vf))})
         report['frames'][frame]=dict(samples=len(sd),inside_pct=float(100*np.mean(sd<-.0002)),min_mm=float(sd.min()*1000),
                  median_mm=float(np.median(sd)*1000),p05_mm=float(np.percentile(sd,5)*1000),
                  crossed_triangles=len(crossed),vest_crossed_triangles=cross_vest,
                  garment_strain=strain(v,edges,gl),body_strain=strain(b,be,bl))
+        measured=report['frames'][frame]
+        if cfg['slot']=='torso':
+            measured['trousers_crossed_triangles']=measured.pop('vest_crossed_triangles')
+            measured['joints']={name:dict(garment=strain(v,edges[g],gl[g]) if g.any() else None,
+                                          body=strain(b,be[d],bl[d]) if d.any() else None)
+                                for name,(g,d) in regions.items()}
         if frame in capture:
             poses.append((frame,v));body_samples.append(b[::11])
         if images and frame in [round(lo+(hi-lo)*.25),round(lo+(hi-lo)*.65)]:
@@ -86,7 +107,7 @@ def main(cfg,images=True):
     if (clean['mesh_uv_skin_sha256']!=fingerprint['mesh_uv_skin_sha256'] or
             sorted(clean['packed_body_images'].values())!=sorted(fingerprint['packed_body_images'].values())):
         raise ValueError('Canonical body data changed')
-    piece=attach(folder/'trousers.glb',original)
+    piece=attach(folder/artifact,original)
     errors=[];body_errors=[]
     for k,(frame,pos) in enumerate(poses):
         bpy.context.scene.frame_set(frame)
@@ -101,7 +122,7 @@ def main(cfg,images=True):
     if max(errors)>.0001 or max(body_errors)>1e-6 or min(map(len,count))<1 or max(map(len,count))>4 or report['reimport']['max_sum_error']>1e-5:
         raise ValueError(f"Failed equipment reimport {report['reimport']}")
     if len(gf)>cfg['triangles']:raise ValueError('Exceeded triangle budget')
-    report['sha256']=hashlib.sha256((folder/'trousers.glb').read_bytes()).hexdigest()
+    report['sha256']=hashlib.sha256((folder/artifact).read_bytes()).hexdigest()
     (folder/'metrics.json').write_text(json.dumps(report,indent=2))
     with (Path(cfg['work'])/'progress.md').open('a') as stream:
         stream.write(f"Validated {folder.name} on {round(hi-lo)+1} walk frames and rebound its GLB to the original skeleton.\n")

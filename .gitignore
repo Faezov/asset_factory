@@ -27,3 +27,4 @@
 *.log
 __pycache__/
 *.pyc
+/experiments/equipment/**/build.lock

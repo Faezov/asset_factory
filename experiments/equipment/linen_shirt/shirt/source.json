@@ -1,0 +1,6 @@
+{
+  "input_sha256": "5433e702e53c5965442abc44a5099ab7bfe5e71378ba50be498ae3376c385278",
+  "generated": "generated/archive/linen_shirt_1e9fbf21.glb",
+  "source_sha256": "b29ca172f9acbd6e7b6f0b9e0b7de3efda49a4f4c9ec9b5cefdff9cb1e6de4de",
+  "provenance": "Archived Pixal3D output, byte-identical to ComfyUI/output/3d/linen_shirt_1e9fbf21_00001.glb. Historical workflow hash unavailable."
+}

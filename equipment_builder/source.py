@@ -11,13 +11,16 @@ from equipment_builder.common import draw,load,opt,triangles
 from equipment_builder.legs import orient,sections,mesh_edges,gap
 
 
-def prepare(src,folder,budget,yaw):
+def prepare(src,folder,budget,yaw,slot="legs"):
     added=load(src,True)
     ob,=[o for o in added if o.type=='MESH']
     if ob.find_armature() or len(ob.data.materials)!=1 or not ob.data.uv_layers:
         raise ValueError('Source must be one unrigged textured garment mesh with UV0 and one material')
     p=opt.world_vertices(ob);faces=triangles(ob)
-    q,axes=orient(p,faces,yaw)
+    source_orientation=orient
+    if slot=="torso":
+        from equipment_builder.torso import orient as source_orientation
+    q,axes=source_orientation(p,faces,yaw)
     ob.parent=None;ob.matrix_world=Matrix.Identity(4)
     ob.data.vertices.foreach_set('co',np.asarray(q,np.float32).ravel());ob.data.update()
     bpy.context.view_layer.update()
@@ -41,5 +44,5 @@ def prepare(src,folder,budget,yaw):
     bpy.ops.wm.save_as_mainfile(filepath=str(folder/'source_proxy.blend'))
 
 if __name__=='__main__':
-    src,out,budget,yaw=sys.argv[sys.argv.index('--')+1:]
-    prepare(Path(src).resolve(),Path(out).resolve(),int(budget),float(yaw))
+    src,out,budget,yaw,*slot=sys.argv[sys.argv.index('--')+1:]
+    prepare(Path(src).resolve(),Path(out).resolve(),int(budget),float(yaw),*slot)

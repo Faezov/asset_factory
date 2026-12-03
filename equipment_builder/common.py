@@ -31,7 +31,7 @@ def draw(folder, targets, tag, angles=None):
     scene.cycles.samples=10
     p=np.vstack([opt.world_vertices(ob) for ob in targets])
     center=Vector((p.min(0)+p.max(0))/2)
-    h=max(np.ptp(p[:,2]),np.ptp(p[:,0])*.75)
+    h=max(np.ptp(p[:,2]),np.ptp(p[:,0]))
     camera.data.ortho_scale=h*1.13
     for name,angle in angles or [('front',0),('side',90),('back',180),('quarter',32)]:
         a=math.radians(angle)

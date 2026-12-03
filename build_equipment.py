@@ -12,15 +12,22 @@ import tempfile
 
 from PIL import Image, ImageDraw
 from build_character import run
+from equipment_builder.slots import GARMENTS
 from finish_character import restore,verify_payloads
 
 ROOT=Path(__file__).resolve().parent
 WORKERS=ROOT/'equipment_builder'
-SLOTS=('legs',)
+def working_directory(output):
+    output = output.expanduser().resolve()
+    library = ROOT / 'equipment'
+    if output.is_relative_to(library):
+        return ROOT / 'experiments/equipment' / output.relative_to(library).with_suffix('')
+    return output.parent / (output.stem + '.work')
 
 
 def digest(path):
-    return hashlib.file_digest(path.open('rb'),'sha256').hexdigest()
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest()
 
 
 def record(path,data):
@@ -85,31 +92,43 @@ def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('source',type=Path)
     cli.add_argument('--character',type=Path,required=True)
-    cli.add_argument('--slot',choices=SLOTS,required=True)
+    cli.add_argument('--slot',choices=GARMENTS,required=True)
     cli.add_argument('--triangles',type=int,default=18000)
     cli.add_argument('--clearance',type=float,default=.010,help='Requested rest-body clearance in metres')
     cli.add_argument('-o','--output',type=Path,required=True)
-    cli.add_argument('--work-dir',type=Path,help='Checkpoint directory, default experiments/equipment_OUTPUT')
+    cli.add_argument('--work-dir',type=Path,help='Checkpoint directory, default mirrors the library output path under experiments/equipment')
     cli.add_argument('--method',choices=('auto','direct','template'),default='auto')
+    cli.add_argument('--source-glb',type=Path,help='Use this archived Pixal3D result with the input image')
+    cli.add_argument('--trousers',type=Path,help='Skinned lower garment to wear underneath a torso item')
     cli.add_argument('--yaw',type=float,default=0,help='Additional source rotation in degrees about its detected up axis')
     group=cli.add_mutually_exclusive_group()
-    group.add_argument('--vest',type=Path,default=ROOT/'equipment/leather_vest/vest.glb')
+    group.add_argument('--vest',type=Path)
     group.add_argument('--no-vest',action='store_true')
     cli.add_argument('--blender',default=os.environ.get('BLENDER_BIN','blender'))
     args=cli.parse_args()
     out=args.output.expanduser().resolve();source=args.source.expanduser().resolve()
     character=args.character.expanduser().resolve()
-    vest=None if args.no_vest else args.vest.expanduser().resolve()
+    vest = args.vest or (ROOT/'equipment/leather_vest/vest.glb' if args.slot=='legs' and not args.no_vest else None)
+    vest = vest.expanduser().resolve() if vest else None
+    trousers = args.trousers.expanduser().resolve() if args.trousers else None
+    if args.slot=='legs' and trousers: cli.error('--trousers layers a torso garment')
+    if args.slot=='torso' and (vest or args.method=='template'): cli.error('Torso fits use the direct method with an optional trousers layer')
+    if trousers and not trousers.is_file(): cli.error('Missing trousers GLB')
+    if args.source_glb and (source.suffix.lower()=='.glb' or args.source_glb.suffix.lower()!='.glb' or not args.source_glb.is_file()):
+        cli.error('--source-glb requires an image input and an existing garment GLB')
     if not source.is_file() or source.suffix.lower() not in ('.png','.jpg','.jpeg','.webp','.glb'):cli.error('Expected an image or an existing GLB')
     if not character.is_file() or (vest and not vest.is_file()):cli.error('Missing character or vest GLB')
     if out.suffix.lower()!='.glb' or out.exists():cli.error('Choose an unused .glb output path')
     if args.triangles<800 or not .0001<=args.clearance<=.08:cli.error('Expected at least 800 triangles and 0.0001–0.08 m clearance')
-    work=(args.work_dir or ROOT/'experiments'/('equipment_'+out.stem)).resolve()
+    work=(args.work_dir or working_directory(out)).resolve()
     work.mkdir(parents=True,exist_ok=True)
     with (work/'build.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         if source.suffix.lower()=='.glb':
             raw=source;info=dict(source_sha256=digest(raw),generated=str(raw))
+        elif args.source_glb:
+            raw=args.source_glb.resolve()
+            info=dict(input_sha256=digest(source),source_sha256=digest(raw),generated=str(raw),provenance='User-specified archived mesh')
         else:raw,info=image_source(source,work)
         pinned=work/'source.glb'
         if pinned.exists() and digest(pinned)!=info['source_sha256']:
@@ -121,24 +140,29 @@ def main():
         def worker(name,*params):
             subprocess.run([*run_blender,str(WORKERS/(name+'.py')),'--',*map(str,params)],cwd=ROOT,check=True)
         prep=dict(source=info['source_sha256'],triangles=args.triangles,yaw=args.yaw)
+        if args.slot=='torso': prep['slot']=args.slot
         key=hashlib.sha256(json.dumps(prep,sort_keys=True).encode()).hexdigest()[:12]
         cache=work/('proxy_'+key);cache.mkdir(exist_ok=True)
         if not (cache/'source_proxy.blend').exists():
-            worker('source',pinned,cache,args.triangles,args.yaw)
+            worker('source',pinned,cache,args.triangles,args.yaw,args.slot)
+        if not (cache/'preview.jpg').exists():
             sheet(cache,['source_'+v for v in ('front','side','back','quarter')],cache/'preview.jpg')
             record(cache/'recipe.json',prep)
         recipe=dict(source=info['source_sha256'],character=digest(character),vest=digest(vest) if vest else None,
                     slot=args.slot,triangles=args.triangles,clearance=args.clearance,yaw=args.yaw,
                     implementation={p.name:digest(p) for p in [Path(__file__),*sorted(WORKERS.glob('*.py'))]})
+        if trousers: recipe['trousers']=digest(trousers)
+        artifact=GARMENTS[args.slot][1]
         run_hash=hashlib.sha256(json.dumps(recipe,sort_keys=True).encode()).hexdigest()[:12]
         def candidate(method):
             folder=work/(method+'_'+run_hash);folder.mkdir(exist_ok=True)
             cfg=dict(work=str(work),candidate=str(folder),proxy=str(cache/'source_proxy.blend'),source=str(pinned),
                      character=str(character),vest=str(vest) if vest else None,method=method,slot=args.slot,
                      triangles=args.triangles,clearance=args.clearance,tailored=True,motion_fit=True)
+            if trousers: cfg['trousers']=str(trousers)
             config=folder/'build.json';record(config,cfg);record(folder/'recipe.json',recipe)
             if not (folder/'dressed_character.blend').exists():worker('fit',config)
-            glb=folder/'trousers.glb'
+            glb=folder/artifact
             if not glb.exists():
                 if method=='direct':
                     restore(pinned,folder/'export.glb',glb,None,None)
@@ -151,7 +175,7 @@ def main():
             return folder,result
         method='direct' if args.method=='auto' else args.method
         best,metrics=candidate(method)
-        if args.method=='auto':
+        if args.method=='auto' and args.slot=='legs':
             openings=read(best/'fit.json')['source_apertures']
             plugged=any(o['clear_probes']<3 for o in openings.values())
             if plugged or score(metrics)>2.5:
@@ -161,7 +185,7 @@ def main():
         out.parent.mkdir(parents=True,exist_ok=True)
         if out.exists():raise FileExistsError(out)
         with tempfile.TemporaryDirectory(dir=out.parent) as temp:
-            staged=Path(temp)/'equipment.glb';shutil.copy2(best/'trousers.glb',staged)
+            staged=Path(temp)/'equipment.glb';shutil.copy2(best/artifact,staged)
             out.hardlink_to(staged)
         sheet(best,['garment_'+v for v in ('front','side','back','quarter')]+
                    ['outfit_front','outfit_back',*sorted(p.stem for p in best.glob('walk*_quarter.png'))],best/'preview.jpg')

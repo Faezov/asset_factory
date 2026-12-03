@@ -1,0 +1,10 @@
+{
+  "source_sha256": "b29ca172f9acbd6e7b6f0b9e0b7de3efda49a4f4c9ec9b5cefdff9cb1e6de4de",
+  "optimized_sha256": "af1ada1aa24b7afffa47d91cabcc38a20305e12dea1086074fc0bfabc08f0624",
+  "image_sha256": [
+    "606c8023b11a7ba6c44d94e80e40c74be5b885df695752d0c63018591db5f47c",
+    "f05fa7c716d7ce36a48e316bcd6c00aeeb05037f47b76027a30134f0ad0d384c",
+    "acd83c29454e77f06e538a6379a934bf48809edf4527733fde829a8feda3a693"
+  ],
+  "unchanged_accessors": 78
+}
