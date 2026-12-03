@@ -1,0 +1,22 @@
+{
+  "source": "b29ca172f9acbd6e7b6f0b9e0b7de3efda49a4f4c9ec9b5cefdff9cb1e6de4de",
+  "character": "ecd0f9ba489989a0f2c111bdacf201822a74cd483170fa2ed69555a571e9f8b4",
+  "vest": null,
+  "slot": "torso",
+  "triangles": 24000,
+  "clearance": 0.01,
+  "yaw": 0,
+  "implementation": {
+    "build_equipment.py": "d6ce0ffe962ec9cae63f09df6c121871e55450b479dce034f5739f751f18e7b8",
+    "appearance.py": "b32b15da21a7e258040b7260c88127370696be01f02e1b7e83f9552dbb800070",
+    "common.py": "ba8b773c2f679fa1d059158bab7e4f52875263c2af5da085b14e8493d36d15b1",
+    "fit.py": "3953f0a08dbef12165f0b0dbc8f28231816b78f88534a4671cd12dacb18320e4",
+    "legs.py": "5b9a90241b7b58f617847efb092d3832d06c2030fa280929597c767204814cd0",
+    "motion.py": "a579f4f1531aecb1f456d668c4ff8161398a5080bfca9053b5399e6d021707c0",
+    "review.py": "f53e81f28e933195bcf590871e755c25d23d78a05355141f27e292d74b3f6258",
+    "slots.py": "b762e83e73385710267e9e07b058a353a21763c1f077c42184643f82c9f73ff0",
+    "source.py": "481ccbe0e0e9434c9cc998fd5dd216b9b99c7351a467d3f89931be03cb8f2a23",
+    "torso.py": "6efb83ee1e708dc2189586fda7cfb90efc1b29bf06d9e8d715caff80690c92ee"
+  },
+  "trousers": "f223296c8c9572f765b235861521848f6fa6009c0a0d902505780a52524e90e1"
+}

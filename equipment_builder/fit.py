@@ -29,7 +29,7 @@ def main(cfg):
     rule=SLOTS[cfg['slot']](body,rig,raw,src_faces,cfg['clearance'],cfg.get('tailored',False))
     shirt=cfg['slot']=='torso'
     if shirt:
-        raw=open_plugs(source,raw,rule.opening_field(raw))
+        raw=open_plugs(source,raw,rule.opening_field(raw,src_faces))
         openings={}
     else: openings=rule.apertures(raw,src_faces)
     if cfg['method']=='template':
@@ -72,7 +72,7 @@ def main(cfg):
         weights/=weights.sum(1)[:,None]
     if cfg.get('motion_fit'):
         from equipment_builder.motion import correct
-        q=correct(q,faces,body,rig,names,weights,cfg['clearance'])
+        q=correct(q,faces,body,rig,names,weights,cfg['clearance'],articulated=shirt)
     if trousers: q=rule.over_trousers(q,trousers)
     if shirt: openings=rule.apertures(q,faces)
     bind(garment,rig,q,names,weights)

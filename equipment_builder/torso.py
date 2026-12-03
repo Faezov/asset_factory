@@ -88,7 +88,7 @@ class Torso:
             # Exclude the latissimus/torso in the first transverse shoulder planes.
             rings = [r[r[:, 1] > c[1] - .20 * self.height] for r, c in zip(rings, centers)]
             dst = profiles(rings)
-            dst[:, 2:] = np.maximum(dst[:, 2:] + 1.4 * clearance, src[:, 2:] * scale[-1])
+            dst[:, 2:] = np.maximum(dst[:, 2:] + 2.1 * clearance, src[:, 2:] * scale[-1])
             self.sleeves.append((sign, root, end, u, src, dst, sj[0], cuff))
         self.scale = float(np.mean(scale))
         self.root = float(np.mean([arm[1] for arm in self.sleeves]))
@@ -104,7 +104,7 @@ class Torso:
         # Shoulder slices include both arms. Limit the trunk profile before they spread.
         self.src = profiles([r[np.abs(r[:, 0]) <= 1.06*self.root] for r in src_rings])
         self.dst = profiles([r[np.abs(r[:, 0]) <= 1.06*abs(j['LeftArm'][0])] for r in dst_rings])
-        self.dst[:, 2:] = np.maximum(self.dst[:, 2:] + clearance * 1.6, self.src[:, 2:] * self.scale)
+        self.dst[:, 2:] = np.maximum(self.dst[:, 2:] + clearance * 2.3, self.src[:, 2:] * self.scale * 1.065)
         self.dst[:, 2:] = np.minimum(self.dst[:, 2:], self.src[:, 2:] * self.scale * 1.6)
         # Estimate the neck opening at the base of the head, above the shoulder mass.
         neck_ring, = sections(bp, be, [j['Neck'][2] + .86*(j['Head'][2]-j['Neck'][2])])
@@ -141,20 +141,72 @@ class Torso:
             q += w[:,None]*(mapped-q)
         return self.world(q)
 
-    def opening_field(self, p):
-        """Negative inside recessed plugs. Keep the original external material and turned rims."""
+    def opening_field(self, p, faces):
+        """Remove recessed plugs reachable through each opening and shield the outer cloth."""
+        from mathutils import Vector
         q = self.local(self.map(p))
         trunk = sample(self.z, self.src, p[:,2])
-        r = np.linalg.norm((p[:,:2]-trunk[:,:2])/trunk[:,2:], axis=1)
-        hem = np.maximum(r-.90, (p[:,2]-.31)*3)
-        nxy = (q[:,:2]-self.neck[:2])/(self.neck[2:]+.55*self.clearance)
-        neck = np.maximum(np.linalg.norm(nxy,axis=1)-1, (.61-p[:,2])*3)
-        field = np.minimum(hem, neck)
+        torso_radial = p[:,:2] - trunk[:,:2]
+        r = np.linalg.norm(torso_radial / trunk[:,2:], axis=1)
+        neck_radial = (q[:,:2]-self.neck[:2]) / (self.neck[2:]+self.clearance)
+        ends = [(np.maximum(r-.97,(p[:,2]-.31)*3),torso_radial,2,-1),
+                (np.maximum(np.linalg.norm(neck_radial,axis=1)-1.08,(.60-p[:,2])*3),
+                 neck_radial,2,1)]
         for arm in self.sleeves:
-            _, _, a, t = self.sleeve(p, arm)
-            r = np.linalg.norm((p[:,1:]-a[:,:2])/a[:,2:],axis=1)
-            field = np.minimum(field, np.maximum(r-.90, (.64-t)*3))
-        return field
+            _, _, a, t = self.sleeve(p,arm)
+            radial = p[:,1:]-a[:,:2]
+            r = np.linalg.norm(radial/a[:,2:],axis=1)
+            ends.append((np.maximum(r-.97,(.62-t)*3),radial,0,arm[0]))
+        bvh=tree(p,faces)
+        edges=mesh_edges(faces)
+        neighbors=[[] for _ in p]
+        for a,b in edges:
+            neighbors[a].append(b);neighbors[b].append(a)
+
+        def components(mask):
+            pending=set(np.flatnonzero(mask))
+            while pending:
+                stack=[pending.pop()]; component=[]
+                while stack:
+                    i=stack.pop();component.append(i)
+                    for n in neighbors[i]:
+                        if n in pending: pending.remove(n);stack.append(n)
+                yield component
+
+        result=np.ones(len(p))
+        for signed,radial,axis,side in ends:
+            cross=[i for i in range(3) if i!=axis]
+            axial=np.eye(3)[axis]*side
+            interior=np.zeros(len(p),bool)
+            # A radial ray hitting the point first sees the exterior, even in a deep fold.
+            # Additional azimuths protect undercuts and the original collar/lace.
+            for i in np.flatnonzero(signed<.03):
+                heading=radial[i]/max(np.linalg.norm(radial[i]),1e-8)
+                transverse=np.array([-heading[1],heading[0]])
+                depth=2.
+                for angle in [0,-.52,.52,-1.05,1.05]:
+                    ray=np.zeros(3)
+                    ray[cross]=np.cos(angle)*heading+np.sin(angle)*transverse
+                    hit=bvh.ray_cast(Vector(p[i]+2*ray),Vector(-ray),2.004)[0]
+                    if hit is not None:
+                        depth=min(depth,np.linalg.norm(np.asarray(hit)-p[i]))
+                    if depth<.004: break
+                signed[i]=max(signed[i],.010-depth)
+                if signed[i]<0 and bvh.ray_cast(p[i]+axial*.0003,axial)[0] is None:
+                    interior[i]=True
+            # Keep one cut per actual cap. Disjoint pockets in the fabric are unrelated.
+            groups=list(components(signed<0))
+            if not groups: continue
+            patch=max(groups,key=lambda g:np.count_nonzero(interior[g]))
+            if not np.any(interior[patch]): continue
+            affected=np.zeros(len(p),bool);affected[patch]=True
+            for piece in components(~affected):
+                if len(piece)<len(patch) and any(affected[n] for i in piece for n in neighbors[i]):
+                    affected[piece]=True
+            values=np.maximum(abs(signed),.0001)
+            values[affected]*=-1
+            result=np.minimum(result,values)
+        return result
 
     def skin_rule(self,q):
         bones = ['Hips','Spine','Spine1','Spine2','Neck','LeftUpLeg','RightUpLeg']
