@@ -48,6 +48,7 @@ def main(cfg):
     garment.name=GARMENTS[cfg['slot']][0]
     faces=triangles(garment)
     p=rule.map(raw)
+    if shirt: p=rule.wearing_ease(raw,p,faces,body)
     restbody=opt.world_vertices(body)
     skin=tree(restbody,triangles(body))
     q=clear_surface(p,faces,skin,cfg['clearance'])
@@ -63,6 +64,8 @@ def main(cfg):
     names,keep=rule.skin_rule(q)
     weights=skin_weights(body,q,names,keep)
     if cfg.get('smooth_weights',True): weights=rule.soften_skin(q,raw,names,weights)
+    if trousers: weights=rule.hem_weights(q,weights,names,trousers)
+    if shirt: weights=rule.smooth_shoulders(q,weights,faces)
     if band is not None:
         top=skin_weights(vest,q,names,lambda w:w)
         blend=band[:,None]
