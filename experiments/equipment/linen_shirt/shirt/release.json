@@ -1,8 +1,8 @@
 {
-  "output": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt/shirt/refinement2.glb",
-  "candidate": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt/shirt/direct_0436dc24ff98",
+  "output": "/home/bulat/app/AI/asset_factory/equipment/linen_shirt/shirt.glb",
+  "candidate": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt/shirt/direct_7ad66e4ac6ba",
   "source": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt/shirt/source.glb",
   "method": "direct",
-  "glb_sha256": "91141558a3079ac7c85e02de9a17732853334e53c6ac228e27dcd68cf16ea7d9",
-  "scene": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt/shirt/direct_0436dc24ff98/dressed_character.blend"
+  "glb_sha256": "65f22f2e3ea36c13ddaa434cf584423e15e3a9ada488762b3b0057c3c8fd4fb9",
+  "scene": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt/shirt/direct_7ad66e4ac6ba/dressed_character.blend"
 }

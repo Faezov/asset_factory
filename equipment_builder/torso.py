@@ -2,7 +2,7 @@
 import numpy as np
 
 from equipment_builder.legs import sections, mesh_edges
-from equipment_builder.common import opt, triangles, tree, skin_weights
+from equipment_builder.common import opt, triangles, tree
 
 
 def orient(points, faces, yaw):
@@ -141,65 +141,6 @@ class Torso:
             q += w[:,None]*(mapped-q)
         return self.world(q)
 
-    def wearing_ease(self, raw, mapped, faces, body):
-        """Lift connected fabric patches over biceps and chest, retaining crease relief."""
-        q = self.local(mapped)
-        bvh = tree(self.local(opt.world_vertices(body)), triangles(body))
-        trunk = sample(self.z, self.dst, raw[:, 2])
-        centers = np.column_stack([trunk[:, :2], q[:, 2]])
-        for arm in self.sleeves:
-            m, w, _, t = self.sleeve(raw, arm)
-            profile = sample(.972*arm[3], arm[5], t)
-            arm_center = np.column_stack([m[:, 0], profile[:, :2]])
-            centers += w[:, None]*(arm_center-centers)
-        radial = q-centers
-        radius = np.linalg.norm(radial, axis=1)
-        radial /= np.maximum(radius[:, None], 1e-8)
-        margin = np.full(len(q), 1.6*self.clearance)
-        # Air across the front panel spans the pectoral detail underneath.
-        chest = np.exp(-((q[:, 2]+.21*self.height)/(.25*self.height))**2)
-        chest *= 1-smooth((abs(q[:, 0])-.52*abs(self.joints['LeftArm'][0]))/(.28*self.height))
-        margin += .035*self.height*chest*smooth((-radial[:, 1]-.30)/.55)
-        deficit = np.zeros(len(q))
-        for i in np.flatnonzero(radius>.01*self.height):
-            hit = bvh.ray_cast(centers[i], radial[i], radius[i]+.19*self.height)[0]
-            if hit is not None:
-                deficit[i] = max(0, (np.asarray(hit)-centers[i])@radial[i] + margin[i]-radius[i])
-        # Spread a local deficit across adjacent folds so a nipple or muscle bump
-        # does not emboss its own outline in the visible shirt.
-        edges=mesh_edges(faces)
-        deficit=np.minimum(deficit,.082*self.height)
-        for _ in range(5):
-            prev=deficit.copy()
-            for a,b in (edges.T,edges.T[::-1]):
-                np.maximum.at(deficit,a,prev[b]*.86)
-        return self.world(q+radial*deficit[:,None])
-
-    def hem_weights(self, points, weights, names, trousers):
-        top=self.local(opt.world_vertices(trousers))[:,2].max()
-        z=self.local(points)[:,2]
-        factor=smooth((top+.065*self.height-z)/(.10*self.height))
-        mask=factor>0
-        if mask.any():
-            bands=skin_weights(trousers,points[mask],names,lambda w:w)
-            weights[mask]+=(bands-weights[mask])*factor[mask,None]
-        return weights
-
-    def smooth_shoulders(self, points, weights, faces):
-        edges=mesh_edges(faces)
-        a,b=np.concatenate([edges,edges[:,::-1]]).T
-        degree=np.maximum(np.bincount(a,minlength=len(points)),1)[:,None]
-        pos=self.local(points)
-        shoulder=np.minimum.reduce([np.linalg.norm(pos-self.joints[s+'Arm'],axis=1) for s in ('Left','Right')])
-        alpha=(.57*(1-smooth((shoulder-.16*self.height)/(.29*self.height))))[:,None]
-        for _ in range(6):
-            sums=np.zeros_like(weights)
-            np.add.at(sums,a,weights[b])
-            weights=weights*(1-alpha)+alpha*sums/degree
-        discard=np.argsort(weights,axis=1)[:,:-4]
-        np.put_along_axis(weights,discard,0.,axis=1)
-        return weights/weights.sum(1)[:,None]
-
     def opening_field(self, p, faces):
         """Remove recessed plugs reachable through each opening and shield the outer cloth."""
         from mathutils import Vector
@@ -232,12 +173,8 @@ class Torso:
                         if n in pending: pending.remove(n);stack.append(n)
                 yield component
 
-        original=self.apertures(self.map(p),faces,depth_scale=2)
-        labels=['hem','neck','right_cuff','left_cuff']
         result=np.ones(len(p))
-        for label,(signed,radial,axis,side) in zip(labels,ends):
-            if original[label]['clear_probes']==original[label]['probes']:
-                continue
+        for signed,radial,axis,side in ends:
             cross=[i for i in range(3) if i!=axis]
             axial=np.eye(3)[axis]*side
             interior=np.zeros(len(p),bool)
@@ -315,7 +252,7 @@ class Torso:
                 p[i,:2]+=ray*max(0,required-radius)*(1-smooth(dz/(.065*self.height)))
         return self.world(p)
 
-    def apertures(self, p, faces, depth_scale=1):
+    def apertures(self, p, faces):
         """Test a short axial passage through the fitted shirt at each end."""
         q=self.local(p)
         bvh=tree(q,faces)
@@ -333,7 +270,7 @@ class Torso:
             for offset in [(0,0),(.28,0),(-.28,0),(0,.28),(0,-.28)]:
                 start=origin.copy()
                 start[axes]+=radius*offset
-                passed+=bvh.ray_cast(start,direction,depth*depth_scale)[0] is None
+                passed+=bvh.ray_cast(start,direction,depth)[0] is None
             report[name]=dict(clear_probes=passed,probes=5)
         return report
 

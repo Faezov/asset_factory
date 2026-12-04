@@ -1,0 +1,10 @@
+{
+  "trousers_mesh_uv_skin_sha256": "0593fe5087b0566c0619d5976213024662796b02fa8a3414c94ae244401b4642",
+  "packed_images_sha256": [
+    "01f2dced44bbc08178027b48997ee8f310ef8f62c8fa1484a4deeabc24885614",
+    "6ef544b20487d157427f1c51f0977e0159bb5ade595eddf9d30c2ee56dae4f40",
+    "c342140ae7ab4b6f8ce5d63a0d93ea689e6b6ebda0d31c35162d79311977de87"
+  ],
+  "one_armature": true,
+  "mesh_count": 3
+}

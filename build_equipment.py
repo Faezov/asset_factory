@@ -44,13 +44,6 @@ def checkpoint(work,message):
 
 def image_source(image,work):
     image_hash=digest(image)
-    known=work/'source.json'
-    pinned=work/'source.glb'
-    if known.exists() and pinned.is_file():
-        info=read(known)
-        if (info.get('input_sha256')==image_hash and 'workflow_sha256' not in info
-                and digest(pinned)==info.get('source_sha256')):
-            return pinned,info
     workflow_hash=digest(ROOT/'workflows/workflow.json')
     cache=ROOT/'generated/equipment_sources'/(image_hash+'_'+workflow_hash)
     cache.mkdir(parents=True,exist_ok=True)
@@ -62,6 +55,7 @@ def image_source(image,work):
             if source.is_file() and digest(source)==info['source_sha256']:
                 return source,info
         # Import a legacy checkpoint when this work directory already holds its provenance.
+        known=work/'source.json'
         if known.exists():
             info=read(known);source=ROOT/info.get('generated','')
             if (info.get('input_sha256')==image_hash and info.get('workflow_sha256')==workflow_hash
