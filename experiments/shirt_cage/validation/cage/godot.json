@@ -1,0 +1,10 @@
+{
+  "bones": 22,
+  "clip": "Armature|Armature|Armature_001|mixamo_com|Layer0_IN_PLACE_remap",
+  "frame": 8,
+  "meshes": 3,
+  "render": "godot.png",
+  "runtime": "4.5-stable (official)",
+  "shirt_visibility_test": true,
+  "skeletons": 1
+}

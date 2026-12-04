@@ -1,0 +1,122 @@
+{
+  "summary": {
+    "reach": {
+      "front": {
+        "peak_px": 74,
+        "largest_patch_px": 17,
+        "worst_frame": "reach_000",
+        "peak_fraction": 0.01447291218462742,
+        "longest_streak_frames": 1
+      },
+      "quarter": {
+        "peak_px": 145,
+        "largest_patch_px": 45,
+        "worst_frame": "reach_000",
+        "peak_fraction": 0.029670554532432985,
+        "longest_streak_frames": 1
+      },
+      "side": {
+        "peak_px": 50,
+        "largest_patch_px": 32,
+        "worst_frame": "reach_000",
+        "peak_fraction": 0.011770244821092278,
+        "longest_streak_frames": 1
+      },
+      "back": {
+        "peak_px": 1,
+        "largest_patch_px": 1,
+        "worst_frame": "reach_000",
+        "peak_fraction": 0.00017733640716439085,
+        "longest_streak_frames": 0
+      }
+    },
+    "elbow": {
+      "front": {
+        "peak_px": 144,
+        "largest_patch_px": 61,
+        "worst_frame": "elbow_000",
+        "peak_fraction": 0.023833167825223437,
+        "longest_streak_frames": 1
+      },
+      "quarter": {
+        "peak_px": 100,
+        "largest_patch_px": 51,
+        "worst_frame": "elbow_000",
+        "peak_fraction": 0.017705382436260624,
+        "longest_streak_frames": 1
+      },
+      "side": {
+        "peak_px": 4,
+        "largest_patch_px": 3,
+        "worst_frame": "elbow_000",
+        "peak_fraction": 0.001212856276531231,
+        "longest_streak_frames": 0
+      },
+      "back": {
+        "peak_px": 50,
+        "largest_patch_px": 43,
+        "worst_frame": "elbow_000",
+        "peak_fraction": 0.007533524182612626,
+        "longest_streak_frames": 1
+      }
+    }
+  },
+  "frames": {
+    "reach_000": {
+      "front": {
+        "visible_pixels": 74,
+        "largest_patch_px": 17,
+        "covered_body_px": 5113
+      },
+      "quarter": {
+        "visible_pixels": 145,
+        "largest_patch_px": 45,
+        "covered_body_px": 4887
+      },
+      "side": {
+        "visible_pixels": 50,
+        "largest_patch_px": 32,
+        "covered_body_px": 4248
+      },
+      "back": {
+        "visible_pixels": 1,
+        "largest_patch_px": 1,
+        "covered_body_px": 5639
+      }
+    },
+    "elbow_000": {
+      "front": {
+        "visible_pixels": 144,
+        "largest_patch_px": 61,
+        "covered_body_px": 6042
+      },
+      "quarter": {
+        "visible_pixels": 100,
+        "largest_patch_px": 51,
+        "covered_body_px": 5648
+      },
+      "side": {
+        "visible_pixels": 4,
+        "largest_patch_px": 3,
+        "covered_body_px": 3298
+      },
+      "back": {
+        "visible_pixels": 50,
+        "largest_patch_px": 43,
+        "covered_body_px": 6637
+      }
+    }
+  },
+  "resolution": 384,
+  "outline_local_peak_mm": 6.658074167438022,
+  "strain_p99": {
+    "reach_000": {
+      "shoulder": 61.99251400901058,
+      "elbow": 20.25103311492881
+    },
+    "elbow_000": {
+      "shoulder": 43.51960875944799,
+      "elbow": 78.76162805821781
+    }
+  }
+}

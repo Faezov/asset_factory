@@ -20,6 +20,7 @@
 /experiments/**/*.png
 /experiments/**/*.jpg
 /experiments/**/*.npz
+/experiments/**/*.npy
 
 # Local runtime files
 /experiments/equipment_*/build.lock

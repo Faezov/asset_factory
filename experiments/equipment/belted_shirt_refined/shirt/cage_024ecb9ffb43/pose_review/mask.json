@@ -1,0 +1,11 @@
+{
+  "additional_veto_faces": 20,
+  "guarded_faces": 10564,
+  "observed_seeds": 242,
+  "vetoed_nearby_faces": 29,
+  "hidden_faces": 3407,
+  "total_body_faces": 50000,
+  "lost_silhouette_pixels": 0,
+  "new_exposed_skin_pixels": 0,
+  "new_trousers_pixels": 0
+}

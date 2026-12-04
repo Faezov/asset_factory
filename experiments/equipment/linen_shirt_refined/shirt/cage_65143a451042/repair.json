@@ -1,0 +1,34 @@
+{
+  "before": {
+    "hem": {
+      "clear_probes": 5,
+      "probes": 5
+    },
+    "neck": {
+      "clear_probes": 5,
+      "probes": 5
+    },
+    "right_cuff": {
+      "clear_probes": 5,
+      "probes": 5
+    },
+    "left_cuff": {
+      "clear_probes": 5,
+      "probes": 5
+    }
+  },
+  "initial_topology": {
+    "opening_loops": 4,
+    "loop_sizes": [
+      55,
+      62,
+      134,
+      152
+    ],
+    "inconsistent_winding_edges": 0,
+    "open_edges": 403,
+    "nonmanifold_edges": 0,
+    "branched_boundary": false
+  },
+  "cuts": {}
+}

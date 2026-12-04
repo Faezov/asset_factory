@@ -1,0 +1,59 @@
+{
+  "before": {
+    "hem": {
+      "clear_probes": 3,
+      "probes": 5
+    },
+    "neck": {
+      "clear_probes": 0,
+      "probes": 5
+    },
+    "right_cuff": {
+      "clear_probes": 0,
+      "probes": 5
+    },
+    "left_cuff": {
+      "clear_probes": 0,
+      "probes": 5
+    }
+  },
+  "initial_topology": {
+    "opening_loops": 7,
+    "loop_sizes": [
+      3,
+      3,
+      9,
+      61,
+      86,
+      144,
+      336
+    ],
+    "inconsistent_winding_edges": 0,
+    "open_edges": 640,
+    "nonmanifold_edges": 2,
+    "branched_boundary": true
+  },
+  "cuts": {
+    "hem": {
+      "plane": -0.14966101694915254,
+      "cloth_fraction": 1.0,
+      "cost": 0.123449267710935
+    },
+    "neck": {
+      "plane": 0.965,
+      "cloth_fraction": 0.6,
+      "cost": 0.42532157708892593
+    },
+    "right_cuff": {
+      "plane": 0.691708727906732,
+      "cloth_fraction": 1.0,
+      "cost": 0.05923076923076923
+    },
+    "left_cuff": {
+      "plane": 0.6681393684761197,
+      "cloth_fraction": 1.0,
+      "cost": 0.06992901161408979
+    }
+  },
+  "detached_vertices_removed": 330
+}

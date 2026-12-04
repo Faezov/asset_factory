@@ -1,0 +1,20 @@
+{
+  "source": "b29ca172f9acbd6e7b6f0b9e0b7de3efda49a4f4c9ec9b5cefdff9cb1e6de4de",
+  "character": "ecd0f9ba489989a0f2c111bdacf201822a74cd483170fa2ed69555a571e9f8b4",
+  "vest": null,
+  "slot": "torso",
+  "triangles": 24000,
+  "clearance": 0.01,
+  "yaw": 0,
+  "implementation": {
+    "source.py": "481ccbe0e0e9434c9cc998fd5dd216b9b99c7351a467d3f89931be03cb8f2a23",
+    "fit.py": "8c792b0eee64704e43e4c1c005c93a446fb3e9967ced07419d6bebd6417e3460",
+    "common.py": "ba8b773c2f679fa1d059158bab7e4f52875263c2af5da085b14e8493d36d15b1",
+    "slots.py": "b762e83e73385710267e9e07b058a353a21763c1f077c42184643f82c9f73ff0",
+    "legs.py": "5b9a90241b7b58f617847efb092d3832d06c2030fa280929597c767204814cd0",
+    "torso.py": "6efb83ee1e708dc2189586fda7cfb90efc1b29bf06d9e8d715caff80690c92ee",
+    "shirt_repair.py": "148c6916d2d75d3b41512e256ff6f5f0d051839e36b81430c0ad93fc06186aef",
+    "shirt_cage.py": "70daa9ebca747ae2181b820cbbf589c251645b7f8db59a2af5d87cd75f9de143"
+  },
+  "trousers": "f223296c8c9572f765b235861521848f6fa6009c0a0d902505780a52524e90e1"
+}

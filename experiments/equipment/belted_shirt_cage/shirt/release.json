@@ -1,0 +1,8 @@
+{
+  "output": "/home/bulat/app/AI/asset_factory/equipment/belted_shirt_cage/shirt.glb",
+  "candidate": "/home/bulat/app/AI/asset_factory/experiments/equipment/belted_shirt_cage/shirt/cage_2b01ea2b5979",
+  "source": "/home/bulat/app/AI/asset_factory/experiments/equipment/belted_shirt_cage/shirt/source.glb",
+  "method": "cage",
+  "glb_sha256": "0cd24a17e188fa1ac3b1429ba0cb656e8468e5c00a55e7afbda9f2e33cfac67b",
+  "scene": "/home/bulat/app/AI/asset_factory/experiments/equipment/belted_shirt_cage/shirt/cage_2b01ea2b5979/dressed_character.blend"
+}

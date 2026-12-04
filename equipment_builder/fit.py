@@ -29,7 +29,14 @@ def main(cfg):
     rule=SLOTS[cfg['slot']](body,rig,raw,src_faces,cfg['clearance'],cfg.get('tailored',False))
     shirt=cfg['slot']=='torso'
     if shirt:
-        raw=open_plugs(source,raw,rule.opening_field(raw,src_faces))
+        if cfg['method']=='cage':
+            from equipment_builder.shirt_repair import prepare
+            raw,repair,changed=prepare(source,raw,src_faces,rule)
+            if changed:
+                rule=Torso(body,rig,raw,triangles(source),cfg['clearance'])
+            (folder/'repair.json').write_text(json.dumps(repair,indent=2))
+        else:
+            raw=open_plugs(source,raw,rule.opening_field(raw,src_faces))
         openings={}
     else: openings=rule.apertures(raw,src_faces)
     if cfg['method']=='template':
@@ -49,31 +56,37 @@ def main(cfg):
     faces=triangles(garment)
     p=rule.map(raw)
     restbody=opt.world_vertices(body)
-    skin=tree(restbody,triangles(body))
-    q=clear_surface(p,faces,skin,cfg['clearance'])
     vest=attach(cfg['vest'],rig) if cfg.get('vest') else None
     trousers=attach(cfg['trousers'],rig) if cfg.get('trousers') else None
-    if trousers:
-        trousers.name='Outfit Trousers'
-        q=rule.over_trousers(q,trousers)
-    band=None
-    if vest:
-        vest.name='Leather Vest'
-        if cfg.get('tailored'): q,band=rule.waistband(q,vest)
-    names,keep=rule.skin_rule(q)
-    weights=skin_weights(body,q,names,keep)
-    if cfg.get('smooth_weights',True): weights=rule.soften_skin(q,raw,names,weights)
-    if band is not None:
-        top=skin_weights(vest,q,names,lambda w:w)
-        blend=band[:,None]
-        weights=(1-blend)*weights+blend*top
-        discard=np.argsort(weights,axis=1)[:,:-4]
-        np.put_along_axis(weights,discard,0.,axis=1)
-        weights/=weights.sum(1)[:,None]
-    if cfg.get('motion_fit'):
-        from equipment_builder.motion import correct
-        q=correct(q,faces,body,rig,names,weights,cfg['clearance'],articulated=shirt)
-    if trousers: q=rule.over_trousers(q,trousers)
+    if trousers: trousers.name='Outfit Trousers'
+    cage_audit=None
+    if cfg['method']=='cage':
+        from equipment_builder.shirt_cage import fit
+        names,_=rule.skin_rule(p)
+        q,weights,cage_audit=fit(rule,raw,body,rig,trousers,names,folder)
+    else:
+        skin=tree(restbody,triangles(body))
+        q=clear_surface(p,faces,skin,cfg['clearance'])
+        if trousers:
+            q=rule.over_trousers(q,trousers)
+        band=None
+        if vest:
+            vest.name='Leather Vest'
+            if cfg.get('tailored'): q,band=rule.waistband(q,vest)
+        names,keep=rule.skin_rule(q)
+        weights=skin_weights(body,q,names,keep)
+        if cfg.get('smooth_weights',True): weights=rule.soften_skin(q,raw,names,weights)
+        if band is not None:
+            top=skin_weights(vest,q,names,lambda w:w)
+            blend=band[:,None]
+            weights=(1-blend)*weights+blend*top
+            discard=np.argsort(weights,axis=1)[:,:-4]
+            np.put_along_axis(weights,discard,0.,axis=1)
+            weights/=weights.sum(1)[:,None]
+        if cfg.get('motion_fit'):
+            from equipment_builder.motion import correct
+            q=correct(q,faces,body,rig,names,weights,cfg['clearance'],articulated=shirt)
+        if trousers: q=rule.over_trousers(q,trousers)
     if shirt: openings=rule.apertures(q,faces)
     bind(garment,rig,q,names,weights)
     edges=edge_ids(faces)
@@ -87,6 +100,7 @@ def main(cfg):
                    p95_abs_relative_pct=float(np.percentile(abs(normalized-1)*100,95)),
                    p99_abs_relative_pct=float(np.percentile(abs(normalized-1)*100,99))),
                correction_p95_mm=float(np.percentile(np.linalg.norm(q-p,axis=1),95)*1000))
+    if cage_audit: audit['control_surface']=cage_audit
     if shirt: audit['fitted_apertures']=audit.pop('source_apertures')
     (folder/'fit.json').write_text(json.dumps(audit,indent=2))
     lo,hi=opt.clip_range(rig);scene.frame_start=round(lo);scene.frame_end=round(hi)

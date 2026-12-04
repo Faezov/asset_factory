@@ -1,0 +1,15 @@
+{
+  "work": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt_cage/shirt",
+  "candidate": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt_cage/shirt/cage_14f36a157cfc",
+  "proxy": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt_cage/shirt/proxy_cfcddc1d728b/source_proxy.blend",
+  "source": "/home/bulat/app/AI/asset_factory/experiments/equipment/linen_shirt_cage/shirt/source.glb",
+  "character": "/home/bulat/app/AI/asset_factory/characters/human_male/bald_guy_walking.glb",
+  "vest": null,
+  "method": "cage",
+  "slot": "torso",
+  "triangles": 24000,
+  "clearance": 0.01,
+  "tailored": true,
+  "motion_fit": true,
+  "trousers": "/home/bulat/app/AI/asset_factory/equipment/green_trousers/trousers.glb"
+}

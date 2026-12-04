@@ -1,0 +1,10 @@
+{
+  "body_sha256": "ecd0f9ba489989a0f2c111bdacf201822a74cd483170fa2ed69555a571e9f8b4",
+  "shirt_sha256": "7e4a106aa864abc97aacae97b479bff3aa7bac1924a08f97f3b067452f15aa27",
+  "variant_sha256": "a7eb77b8fdfa26f9268431bf6cc3042fbf5fb7b03a2a21aa8a80871904827e27",
+  "original_triangles": 50000,
+  "retained_triangles": 46593,
+  "hidden_triangles": 3407,
+  "uv_max_error": 0.0,
+  "original_binary_prefix_identical": true
+}

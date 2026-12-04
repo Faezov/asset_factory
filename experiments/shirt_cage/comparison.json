@@ -1,0 +1,421 @@
+{
+  "linen": {
+    "previous": {
+      "triangles": 23219,
+      "openings": {
+        "hem": {
+          "clear_probes": 5,
+          "probes": 5
+        },
+        "neck": {
+          "clear_probes": 5,
+          "probes": 5
+        },
+        "right_cuff": {
+          "clear_probes": 5,
+          "probes": 5
+        },
+        "left_cuff": {
+          "clear_probes": 5,
+          "probes": 5
+        }
+      },
+      "topology": {
+        "opening_loops": 4,
+        "loop_sizes": [
+          55,
+          62,
+          134,
+          152
+        ],
+        "inconsistent_winding_edges": 0,
+        "open_edges": 403,
+        "nonmanifold_edges": 0,
+        "branched_boundary": false
+      },
+      "p95_fit_distortion_pct": 33.993910031512655,
+      "worst_inside_pct": 3.054634815407475,
+      "worst_signed_mm": -17.324788495898247,
+      "outline_peak_mm": 8.071337496347919,
+      "pose_peak_visible_pixels": {
+        "rest": 65,
+        "walk": 80,
+        "run": 212,
+        "raised": 68,
+        "reach": 162,
+        "elbow": 192
+      },
+      "regional_p99_abs_strain_pct": {
+        "rest": {
+          "shoulder": 0,
+          "elbow": 0
+        },
+        "walk": {
+          "shoulder": 73.33222590432,
+          "elbow": 43.85521609563189
+        },
+        "run": {
+          "shoulder": 71.88225834002341,
+          "elbow": 71.85890896852725
+        },
+        "raised": {
+          "shoulder": 61.84030107153568,
+          "elbow": 1.0349310277110861
+        },
+        "reach": {
+          "shoulder": 60.64413122542351,
+          "elbow": 16.00509442894293
+        },
+        "elbow": {
+          "shoulder": 46.60310706502767,
+          "elbow": 63.86731955969413
+        }
+      },
+      "reimport": {
+        "original_skeleton_attachment_error_m": 3.052649844903499e-05,
+        "body_pose_change_m": 0.0,
+        "triangles": 23219,
+        "max_influences": 4,
+        "unweighted": 0,
+        "max_sum_error": 1.4156103134155273e-07,
+        "uv_layers": 1,
+        "character_clip": [
+          0.0,
+          31.0
+        ]
+      }
+    },
+    "refined": {
+      "triangles": 23219,
+      "openings": {
+        "hem": {
+          "clear_probes": 5,
+          "probes": 5
+        },
+        "neck": {
+          "clear_probes": 5,
+          "probes": 5
+        },
+        "right_cuff": {
+          "clear_probes": 5,
+          "probes": 5
+        },
+        "left_cuff": {
+          "clear_probes": 5,
+          "probes": 5
+        }
+      },
+      "topology": {
+        "opening_loops": 4,
+        "loop_sizes": [
+          55,
+          62,
+          134,
+          152
+        ],
+        "inconsistent_winding_edges": 0,
+        "open_edges": 403,
+        "nonmanifold_edges": 0,
+        "branched_boundary": false
+      },
+      "p95_fit_distortion_pct": 31.289481999124543,
+      "worst_inside_pct": 3.5746942507715165,
+      "worst_signed_mm": -19.09744180738926,
+      "outline_peak_mm": 7.483728609643858,
+      "pose_peak_visible_pixels": {
+        "rest": 67,
+        "walk": 88,
+        "run": 214,
+        "raised": 59,
+        "reach": 179,
+        "elbow": 201
+      },
+      "regional_p99_abs_strain_pct": {
+        "rest": {
+          "shoulder": 0,
+          "elbow": 0
+        },
+        "walk": {
+          "shoulder": 73.67763094327205,
+          "elbow": 43.1061606224029
+        },
+        "run": {
+          "shoulder": 73.36889209432547,
+          "elbow": 70.9510553375858
+        },
+        "raised": {
+          "shoulder": 61.75850871741564,
+          "elbow": 1.2116378149811404
+        },
+        "reach": {
+          "shoulder": 60.13984021421933,
+          "elbow": 15.88476438138012
+        },
+        "elbow": {
+          "shoulder": 47.70521007087456,
+          "elbow": 63.17664280821578
+        }
+      },
+      "reimport": {
+        "original_skeleton_attachment_error_m": 3.0612478440161794e-05,
+        "body_pose_change_m": 0.0,
+        "triangles": 23219,
+        "max_influences": 4,
+        "unweighted": 0,
+        "max_sum_error": 1.4156103134155273e-07,
+        "uv_layers": 1,
+        "character_clip": [
+          0.0,
+          31.0
+        ]
+      }
+    },
+    "equipped_peak_visible_pixels": {
+      "rest": 67,
+      "walk": 20,
+      "run": 87,
+      "raised": 12,
+      "reach": 128,
+      "elbow": 127
+    },
+    "body_mask": {
+      "additional_veto_faces": 2,
+      "guarded_faces": 13776,
+      "observed_seeds": 280,
+      "vetoed_nearby_faces": 19,
+      "hidden_faces": 4399,
+      "total_body_faces": 50000,
+      "lost_silhouette_pixels": 0,
+      "new_exposed_skin_pixels": 0,
+      "new_trousers_pixels": 0
+    },
+    "godot": {
+      "body_mask_toggle": true,
+      "bones": 22,
+      "clip": "Armature|Armature|Armature_001|mixamo_com|Layer0_IN_PLACE_remap",
+      "frame": 8,
+      "meshes": 3,
+      "render": "godot.png",
+      "runtime": "4.5-stable (official)",
+      "shirt_visibility_test": true,
+      "skeletons": 1
+    },
+    "states": 56,
+    "cameras": 4,
+    "previous_same_mask_policy": {
+      "rest": 65,
+      "walk": 21,
+      "run": 75,
+      "raised": 10,
+      "reach": 127,
+      "elbow": 125
+    }
+  },
+  "belted": {
+    "previous": {
+      "triangles": 23340,
+      "openings": {
+        "hem": {
+          "clear_probes": 3,
+          "probes": 5
+        },
+        "neck": {
+          "clear_probes": 0,
+          "probes": 5
+        },
+        "right_cuff": {
+          "clear_probes": 0,
+          "probes": 5
+        },
+        "left_cuff": {
+          "clear_probes": 0,
+          "probes": 5
+        }
+      },
+      "topology": {
+        "opening_loops": 7,
+        "loop_sizes": [
+          3,
+          3,
+          9,
+          61,
+          86,
+          144,
+          336
+        ],
+        "inconsistent_winding_edges": 0,
+        "open_edges": 640,
+        "nonmanifold_edges": 2,
+        "branched_boundary": true
+      },
+      "p95_fit_distortion_pct": 95.26385292455771,
+      "worst_inside_pct": 5.2018369429640545,
+      "worst_signed_mm": -89.79307860136032,
+      "outline_peak_mm": 6.658074167438022,
+      "pose_peak_visible_pixels": {
+        "rest": 198,
+        "walk": 148,
+        "run": 226,
+        "raised": 211,
+        "reach": 145,
+        "elbow": 144
+      },
+      "regional_p99_abs_strain_pct": {
+        "rest": {
+          "shoulder": 0,
+          "elbow": 0
+        },
+        "walk": {
+          "shoulder": 72.86845668454795,
+          "elbow": 44.137054815718464
+        },
+        "run": {
+          "shoulder": 75.84410921571313,
+          "elbow": 94.34548229112117
+        },
+        "raised": {
+          "shoulder": 53.38934903494139,
+          "elbow": 0.7668596824382055
+        },
+        "reach": {
+          "shoulder": 61.99251400901058,
+          "elbow": 20.25103311492881
+        },
+        "elbow": {
+          "shoulder": 43.51960875944799,
+          "elbow": 78.76162805821781
+        }
+      },
+      "reimport": {
+        "original_skeleton_attachment_error_m": 3.3555257687112316e-05,
+        "body_pose_change_m": 0.0,
+        "triangles": 23340,
+        "max_influences": 4,
+        "unweighted": 0,
+        "max_sum_error": 1.471489667892456e-07,
+        "uv_layers": 1,
+        "character_clip": [
+          0.0,
+          31.0
+        ]
+      }
+    },
+    "refined": {
+      "triangles": 14809,
+      "openings": {
+        "hem": {
+          "clear_probes": 5,
+          "probes": 5
+        },
+        "neck": {
+          "clear_probes": 5,
+          "probes": 5
+        },
+        "right_cuff": {
+          "clear_probes": 5,
+          "probes": 5
+        },
+        "left_cuff": {
+          "clear_probes": 5,
+          "probes": 5
+        }
+      },
+      "topology": {
+        "opening_loops": 4,
+        "loop_sizes": [
+          116,
+          130,
+          165,
+          254
+        ],
+        "inconsistent_winding_edges": 0,
+        "open_edges": 665,
+        "nonmanifold_edges": 0,
+        "branched_boundary": false
+      },
+      "p95_fit_distortion_pct": 34.65590818737375,
+      "worst_inside_pct": 4.704157782515991,
+      "worst_signed_mm": -22.730795666575432,
+      "outline_peak_mm": 7.2359803730027705,
+      "pose_peak_visible_pixels": {
+        "rest": 51,
+        "walk": 89,
+        "run": 188,
+        "raised": 46,
+        "reach": 91,
+        "elbow": 36
+      },
+      "regional_p99_abs_strain_pct": {
+        "rest": {
+          "shoulder": 0,
+          "elbow": 0
+        },
+        "walk": {
+          "shoulder": 76.37734530108685,
+          "elbow": 35.03567752340026
+        },
+        "run": {
+          "shoulder": 87.43520876523112,
+          "elbow": 54.660896429038544
+        },
+        "raised": {
+          "shoulder": 62.10130935149708,
+          "elbow": 0.7497299246085943
+        },
+        "reach": {
+          "shoulder": 74.91938388790643,
+          "elbow": 11.384637011650826
+        },
+        "elbow": {
+          "shoulder": 46.37640543825895,
+          "elbow": 46.88716744330427
+        }
+      },
+      "reimport": {
+        "original_skeleton_attachment_error_m": 3.224174724891782e-05,
+        "body_pose_change_m": 0.0,
+        "triangles": 14809,
+        "max_influences": 4,
+        "unweighted": 0,
+        "max_sum_error": 1.3865064829587936e-07,
+        "uv_layers": 1,
+        "character_clip": [
+          0.0,
+          31.0
+        ]
+      }
+    },
+    "equipped_peak_visible_pixels": {
+      "rest": 44,
+      "walk": 2,
+      "run": 79,
+      "raised": 0,
+      "reach": 60,
+      "elbow": 0
+    },
+    "body_mask": {
+      "additional_veto_faces": 20,
+      "guarded_faces": 10564,
+      "observed_seeds": 242,
+      "vetoed_nearby_faces": 29,
+      "hidden_faces": 3407,
+      "total_body_faces": 50000,
+      "lost_silhouette_pixels": 0,
+      "new_exposed_skin_pixels": 0,
+      "new_trousers_pixels": 0
+    },
+    "godot": {
+      "body_mask_toggle": true,
+      "bones": 22,
+      "clip": "Armature|Armature|Armature_001|mixamo_com|Layer0_IN_PLACE_remap",
+      "frame": 8,
+      "meshes": 3,
+      "render": "godot.png",
+      "runtime": "4.5-stable (official)",
+      "shirt_visibility_test": true,
+      "skeletons": 1
+    },
+    "states": 56,
+    "cameras": 4
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "running_frame": 7,
+  "arm_poses": [
+    "raised",
+    "reach",
+    "elbow"
+  ],
+  "recipe": {
+    "scene": "c9d98082c430305a9e97aad04acc156ab9d362f3cd4515bace7742500f585a4c",
+    "motion": "29d47561d3662e22a09f04a272b0a12be8c1c515bab2ece93145afe099e17444",
+    "worker": "eba35b9e2064e61d4649ed19a4724ccc6bc3052dee01be9035d08b35a160b89c",
+    "poses": "36ab47f3e21255e4f49f454c59c6c042c82ff5018fd309f04ac8dd119e747968",
+    "studio": "ba8b773c2f679fa1d059158bab7e4f52875263c2af5da085b14e8493d36d15b1"
+  }
+}

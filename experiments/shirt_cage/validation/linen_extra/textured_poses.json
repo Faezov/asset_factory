@@ -1,0 +1,8 @@
+{
+  "running_frame": 7,
+  "arm_poses": [
+    "raised",
+    "reach",
+    "elbow"
+  ]
+}

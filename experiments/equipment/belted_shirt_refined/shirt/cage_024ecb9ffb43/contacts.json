@@ -1,0 +1,1571 @@
+{
+  "export_inventory": {
+    "meshes": 1,
+    "skins": 1,
+    "joints": [
+      "mixamorig:Head",
+      "mixamorig:Hips",
+      "mixamorig:LeftArm",
+      "mixamorig:LeftFoot",
+      "mixamorig:LeftForeArm",
+      "mixamorig:LeftHand",
+      "mixamorig:LeftLeg",
+      "mixamorig:LeftShoulder",
+      "mixamorig:LeftToeBase",
+      "mixamorig:LeftUpLeg",
+      "mixamorig:Neck",
+      "mixamorig:RightArm",
+      "mixamorig:RightFoot",
+      "mixamorig:RightForeArm",
+      "mixamorig:RightHand",
+      "mixamorig:RightLeg",
+      "mixamorig:RightShoulder",
+      "mixamorig:RightToeBase",
+      "mixamorig:RightUpLeg",
+      "mixamorig:Spine",
+      "mixamorig:Spine1",
+      "mixamorig:Spine2"
+    ],
+    "clips": [
+      "Armature|Armature|Armature.001|mixamo.com|Layer0_IN_PLACE_remap"
+    ]
+  },
+  "triangles": 14809,
+  "vertices": 7703,
+  "clip_frames": [
+    0.0,
+    31.0
+  ],
+  "joints": 22,
+  "topology": {
+    "opening_loops": 4,
+    "loop_sizes": [
+      116,
+      130,
+      165,
+      254
+    ],
+    "inconsistent_winding_edges": 0,
+    "open_edges": 665,
+    "nonmanifold_edges": 0,
+    "branched_boundary": false
+  },
+  "body_fingerprint": {
+    "mesh_uv_skin_sha256": "deedf04630d66a98d68345a627827128856e4b7793961463fc161b72ac1ca620",
+    "packed_body_images": {
+      "Image_0.001": "e1e653c3d277b0faa4a1e5ba755f5a826b8ee7a590689b940a44015fe53d5a09",
+      "Image_1.001": "38adf3e163866df7049f85bf21941686547aa77f2c39bdbcfcc4d00fd75db08d",
+      "Image_2.001": "404fbefbb02b4ccc4a992b176645ec097d15618581b2a5d90f823da76a07050c"
+    }
+  },
+  "binding_to_one_character_rig": true,
+  "frames": {
+    "rest": {
+      "samples": 22512,
+      "inside_pct": 0.40867093105899077,
+      "min_mm": -8.595439605414867,
+      "median_mm": 25.476686656475067,
+      "p05_mm": 8.177671814337373,
+      "crossed_triangles": 136,
+      "garment_strain": {
+        "p95_abs_pct": 0.0,
+        "p99_abs_pct": 0.0,
+        "max_ratio": 1.0
+      },
+      "body_strain": {
+        "p95_abs_pct": 0.0,
+        "p99_abs_pct": 0.0,
+        "max_ratio": 1.0
+      },
+      "trousers_crossed_triangles": 8,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 0.0,
+            "p99_abs_pct": 0.0,
+            "max_ratio": 1.0
+          },
+          "body": {
+            "p95_abs_pct": 0.0,
+            "p99_abs_pct": 0.0,
+            "max_ratio": 1.0
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 0.0,
+            "p99_abs_pct": 0.0,
+            "max_ratio": 1.0
+          },
+          "body": {
+            "p95_abs_pct": 0.0,
+            "p99_abs_pct": 0.0,
+            "max_ratio": 1.0
+          }
+        }
+      }
+    },
+    "0": {
+      "samples": 22512,
+      "inside_pct": 3.771321961620469,
+      "min_mm": -14.880512841045856,
+      "median_mm": 24.83927831053734,
+      "p05_mm": 1.5671259257942438,
+      "crossed_triangles": 601,
+      "garment_strain": {
+        "p95_abs_pct": 22.025889360813082,
+        "p99_abs_pct": 49.41249674302277,
+        "max_ratio": 4.195641112417219
+      },
+      "body_strain": {
+        "p95_abs_pct": 19.865099352410425,
+        "p99_abs_pct": 42.05995250171973,
+        "max_ratio": 2.0393722024370193
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 50.30362341069875,
+            "p99_abs_pct": 74.5062146356908,
+            "max_ratio": 4.195641112417219
+          },
+          "body": {
+            "p95_abs_pct": 45.29237395194696,
+            "p99_abs_pct": 60.17082831787993,
+            "max_ratio": 2.0393722024370193
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 6.226464836846703,
+            "p99_abs_pct": 11.89779663654233,
+            "max_ratio": 1.2468074479407225
+          },
+          "body": {
+            "p95_abs_pct": 13.177874664756978,
+            "p99_abs_pct": 19.287629277125326,
+            "max_ratio": 1.2531528054374086
+          }
+        }
+      }
+    },
+    "1": {
+      "samples": 22512,
+      "inside_pct": 3.660270078180526,
+      "min_mm": -15.921061858534813,
+      "median_mm": 24.82577506452799,
+      "p05_mm": 1.763854152522981,
+      "crossed_triangles": 583,
+      "garment_strain": {
+        "p95_abs_pct": 22.26466425708625,
+        "p99_abs_pct": 49.24634839336068,
+        "max_ratio": 4.233130344412237
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.045991040190803,
+        "p99_abs_pct": 42.02643940277693,
+        "max_ratio": 2.0357182370918023
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 50.268244100074035,
+            "p99_abs_pct": 74.74644119757039,
+            "max_ratio": 4.233130344412237
+          },
+          "body": {
+            "p95_abs_pct": 45.036724305860496,
+            "p99_abs_pct": 60.02901689143291,
+            "max_ratio": 2.0357182370918023
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 6.620693979035805,
+            "p99_abs_pct": 13.174002098566978,
+            "max_ratio": 1.2463407938270867
+          },
+          "body": {
+            "p95_abs_pct": 14.538033618927502,
+            "p99_abs_pct": 21.326004677084274,
+            "max_ratio": 1.2806735883679181
+          }
+        }
+      }
+    },
+    "2": {
+      "samples": 22512,
+      "inside_pct": 3.660270078180526,
+      "min_mm": -15.886887907981873,
+      "median_mm": 24.56057257950306,
+      "p05_mm": 1.7756911925971508,
+      "crossed_triangles": 587,
+      "garment_strain": {
+        "p95_abs_pct": 22.17539238843746,
+        "p99_abs_pct": 48.77512115012739,
+        "max_ratio": 4.271200645554677
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.30327623707768,
+        "p99_abs_pct": 41.69980685383595,
+        "max_ratio": 2.029178541645269
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 50.85145434687605,
+            "p99_abs_pct": 75.26866518313957,
+            "max_ratio": 4.271200645554677
+          },
+          "body": {
+            "p95_abs_pct": 44.67801705596186,
+            "p99_abs_pct": 60.37928872181217,
+            "max_ratio": 2.029178541645269
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 7.151857993614442,
+            "p99_abs_pct": 14.782887916300693,
+            "max_ratio": 1.2555610462517446
+          },
+          "body": {
+            "p95_abs_pct": 16.73432027225005,
+            "p99_abs_pct": 24.769779985064304,
+            "max_ratio": 1.3216930877148696
+          }
+        }
+      }
+    },
+    "3": {
+      "samples": 22512,
+      "inside_pct": 3.851279317697228,
+      "min_mm": -17.735980451107025,
+      "median_mm": 24.39877577126026,
+      "p05_mm": 1.5386049228254701,
+      "crossed_triangles": 577,
+      "garment_strain": {
+        "p95_abs_pct": 22.086691548804133,
+        "p99_abs_pct": 48.20260364708669,
+        "max_ratio": 4.319899328151829
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.598453361993585,
+        "p99_abs_pct": 41.485147306782224,
+        "max_ratio": 2.0224830675229697
+      },
+      "trousers_crossed_triangles": 11,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 49.7565574447277,
+            "p99_abs_pct": 75.07839076966572,
+            "max_ratio": 4.319899328151829
+          },
+          "body": {
+            "p95_abs_pct": 44.301685814231654,
+            "p99_abs_pct": 60.50122257325679,
+            "max_ratio": 2.0224830675229697
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 7.539613131618151,
+            "p99_abs_pct": 16.014751361897456,
+            "max_ratio": 1.278692843694514
+          },
+          "body": {
+            "p95_abs_pct": 18.145984341148377,
+            "p99_abs_pct": 27.055382265099503,
+            "max_ratio": 1.3482253675749043
+          }
+        }
+      }
+    },
+    "4": {
+      "samples": 22512,
+      "inside_pct": 4.193319118692253,
+      "min_mm": -22.451546043157578,
+      "median_mm": 24.314260110259056,
+      "p05_mm": 1.0629432683344924,
+      "crossed_triangles": 615,
+      "garment_strain": {
+        "p95_abs_pct": 22.15273466264707,
+        "p99_abs_pct": 48.10975088897905,
+        "max_ratio": 4.345712058181527
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.83595318854929,
+        "p99_abs_pct": 41.367503026893196,
+        "max_ratio": 2.038223728314423
+      },
+      "trousers_crossed_triangles": 9,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.71589886094427,
+            "p99_abs_pct": 76.163218743999,
+            "max_ratio": 4.345712058181527
+          },
+          "body": {
+            "p95_abs_pct": 43.91935594297745,
+            "p99_abs_pct": 61.22710453099857,
+            "max_ratio": 2.038223728314423
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 7.623157327227864,
+            "p99_abs_pct": 16.531234646469414,
+            "max_ratio": 1.2885338298643487
+          },
+          "body": {
+            "p95_abs_pct": 18.81740365198107,
+            "p99_abs_pct": 28.08301519359838,
+            "max_ratio": 1.3593605301487157
+          }
+        }
+      }
+    },
+    "5": {
+      "samples": 22512,
+      "inside_pct": 4.433191186922531,
+      "min_mm": -20.404672250151634,
+      "median_mm": 24.321608245372772,
+      "p05_mm": 0.6857740023406214,
+      "crossed_triangles": 617,
+      "garment_strain": {
+        "p95_abs_pct": 22.242506231385562,
+        "p99_abs_pct": 48.09894171204876,
+        "max_ratio": 4.342662182699709
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.761906891098967,
+        "p99_abs_pct": 41.18435898310556,
+        "max_ratio": 2.055177008841982
+      },
+      "trousers_crossed_triangles": 9,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 49.203240364372846,
+            "p99_abs_pct": 76.37734530108685,
+            "max_ratio": 4.342662182699709
+          },
+          "body": {
+            "p95_abs_pct": 43.6826648006806,
+            "p99_abs_pct": 61.31264881620007,
+            "max_ratio": 2.055177008841982
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 7.542406014169234,
+            "p99_abs_pct": 15.925427827769113,
+            "max_ratio": 1.290242387132907
+          },
+          "body": {
+            "p95_abs_pct": 18.920947233983746,
+            "p99_abs_pct": 28.260947874179422,
+            "max_ratio": 1.3612490474142658
+          }
+        }
+      }
+    },
+    "6": {
+      "samples": 22512,
+      "inside_pct": 4.704157782515991,
+      "min_mm": -22.730795666575432,
+      "median_mm": 24.3190573528409,
+      "p05_mm": 0.2621853869641193,
+      "crossed_triangles": 608,
+      "garment_strain": {
+        "p95_abs_pct": 22.092793159102055,
+        "p99_abs_pct": 48.27223585877244,
+        "max_ratio": 4.331705495831767
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.6163931168871,
+        "p99_abs_pct": 40.85462173225717,
+        "max_ratio": 2.056508099948908
+      },
+      "trousers_crossed_triangles": 11,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 49.15991865439028,
+            "p99_abs_pct": 75.98126617910395,
+            "max_ratio": 4.331705495831767
+          },
+          "body": {
+            "p95_abs_pct": 43.6840065694738,
+            "p99_abs_pct": 61.4501718928082,
+            "max_ratio": 2.056508099948908
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 7.0975339130632085,
+            "p99_abs_pct": 15.251413758070434,
+            "max_ratio": 1.2809153165017535
+          },
+          "body": {
+            "p95_abs_pct": 18.32594147508716,
+            "p99_abs_pct": 27.289785999050267,
+            "max_ratio": 1.3506488413785054
+          }
+        }
+      }
+    },
+    "7": {
+      "samples": 22512,
+      "inside_pct": 4.539800995024875,
+      "min_mm": -21.062463521957397,
+      "median_mm": 24.372496642172337,
+      "p05_mm": 0.6221737159648906,
+      "crossed_triangles": 613,
+      "garment_strain": {
+        "p95_abs_pct": 21.898779994127477,
+        "p99_abs_pct": 47.86179186993968,
+        "max_ratio": 4.320772022412847
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.320295478114325,
+        "p99_abs_pct": 40.90570686589322,
+        "max_ratio": 2.046636974441383
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 49.10908608736074,
+            "p99_abs_pct": 75.3714208047401,
+            "max_ratio": 4.320772022412847
+          },
+          "body": {
+            "p95_abs_pct": 43.595191915197084,
+            "p99_abs_pct": 60.89549080634744,
+            "max_ratio": 2.046636974441383
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 6.72721444750685,
+            "p99_abs_pct": 14.460024488041233,
+            "max_ratio": 1.2660415138844823
+          },
+          "body": {
+            "p95_abs_pct": 17.35024849180156,
+            "p99_abs_pct": 25.818009521994206,
+            "max_ratio": 1.3336514361616494
+          }
+        }
+      }
+    },
+    "8": {
+      "samples": 22512,
+      "inside_pct": 3.993425728500356,
+      "min_mm": -16.09708182513714,
+      "median_mm": 24.43243470042944,
+      "p05_mm": 1.3709838385693727,
+      "crossed_triangles": 597,
+      "garment_strain": {
+        "p95_abs_pct": 21.755648587894722,
+        "p99_abs_pct": 47.30036257405729,
+        "max_ratio": 4.283944602324393
+      },
+      "body_strain": {
+        "p95_abs_pct": 19.880782573563938,
+        "p99_abs_pct": 41.08639901927145,
+        "max_ratio": 2.0320454984703065
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.48672951977259,
+            "p99_abs_pct": 74.85961024488608,
+            "max_ratio": 4.283944602324393
+          },
+          "body": {
+            "p95_abs_pct": 43.614772572544865,
+            "p99_abs_pct": 60.819456164094966,
+            "max_ratio": 2.0320454984703065
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 6.29183470506507,
+            "p99_abs_pct": 13.382672334429952,
+            "max_ratio": 1.2450433913678278
+          },
+          "body": {
+            "p95_abs_pct": 16.085541654645617,
+            "p99_abs_pct": 23.708172754623273,
+            "max_ratio": 1.3094325919557228
+          }
+        }
+      }
+    },
+    "9": {
+      "samples": 22512,
+      "inside_pct": 3.3448827292110876,
+      "min_mm": -15.070382505655289,
+      "median_mm": 24.580336175858974,
+      "p05_mm": 2.54614211153239,
+      "crossed_triangles": 534,
+      "garment_strain": {
+        "p95_abs_pct": 21.7963086358086,
+        "p99_abs_pct": 47.38342824929878,
+        "max_ratio": 4.221102618496675
+      },
+      "body_strain": {
+        "p95_abs_pct": 19.53890802515409,
+        "p99_abs_pct": 40.986233197767,
+        "max_ratio": 2.013158321939066
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.5463326997723,
+            "p99_abs_pct": 74.53818266571923,
+            "max_ratio": 4.221102618496675
+          },
+          "body": {
+            "p95_abs_pct": 43.600132377098866,
+            "p99_abs_pct": 60.361368074563906,
+            "max_ratio": 2.013158321939066
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 5.735437558137988,
+            "p99_abs_pct": 12.126644189278023,
+            "max_ratio": 1.219828843717422
+          },
+          "body": {
+            "p95_abs_pct": 14.5074566177986,
+            "p99_abs_pct": 21.214967651345102,
+            "max_ratio": 1.2799364777808357
+          }
+        }
+      }
+    },
+    "10": {
+      "samples": 22512,
+      "inside_pct": 3.109452736318408,
+      "min_mm": -15.023631975054741,
+      "median_mm": 24.696231819689274,
+      "p05_mm": 2.886181860230863,
+      "crossed_triangles": 518,
+      "garment_strain": {
+        "p95_abs_pct": 21.472845768476024,
+        "p99_abs_pct": 47.43126270513593,
+        "max_ratio": 4.175902171204664
+      },
+      "body_strain": {
+        "p95_abs_pct": 19.29091766980542,
+        "p99_abs_pct": 41.148880251021126,
+        "max_ratio": 1.986867034076151
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.02973972565377,
+            "p99_abs_pct": 73.60368382467111,
+            "max_ratio": 4.175902171204664
+          },
+          "body": {
+            "p95_abs_pct": 43.96254634565123,
+            "p99_abs_pct": 60.454570363621386,
+            "max_ratio": 1.986867034076151
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 5.431706205711567,
+            "p99_abs_pct": 11.750466369817119,
+            "max_ratio": 1.2007309603217187
+          },
+          "body": {
+            "p95_abs_pct": 13.310332700581995,
+            "p99_abs_pct": 19.53596399681368,
+            "max_ratio": 1.2573353713171525
+          }
+        }
+      }
+    },
+    "11": {
+      "samples": 22512,
+      "inside_pct": 3.1138948116560057,
+      "min_mm": -14.963231049478054,
+      "median_mm": 24.80851672589779,
+      "p05_mm": 2.556143747642635,
+      "crossed_triangles": 536,
+      "garment_strain": {
+        "p95_abs_pct": 21.445855154170886,
+        "p99_abs_pct": 48.268242667004714,
+        "max_ratio": 4.1270145385600605
+      },
+      "body_strain": {
+        "p95_abs_pct": 19.07030349594831,
+        "p99_abs_pct": 41.079019196796,
+        "max_ratio": 1.9775258530514266
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.921405522546365,
+            "p99_abs_pct": 72.71453122258686,
+            "max_ratio": 4.1270145385600605
+          },
+          "body": {
+            "p95_abs_pct": 44.501276035250825,
+            "p99_abs_pct": 59.53585687105619,
+            "max_ratio": 1.9775258530514266
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 5.558141049160854,
+            "p99_abs_pct": 10.892479964225048,
+            "max_ratio": 1.2042209600236047
+          },
+          "body": {
+            "p95_abs_pct": 12.236847647156868,
+            "p99_abs_pct": 17.99087456888776,
+            "max_ratio": 1.2369383502106857
+          }
+        }
+      }
+    },
+    "12": {
+      "samples": 22512,
+      "inside_pct": 3.3004619758351104,
+      "min_mm": -14.901460148394108,
+      "median_mm": 24.90168623626232,
+      "p05_mm": 2.3299567517824467,
+      "crossed_triangles": 554,
+      "garment_strain": {
+        "p95_abs_pct": 21.51755083624019,
+        "p99_abs_pct": 48.52014459988176,
+        "max_ratio": 4.073583661950179
+      },
+      "body_strain": {
+        "p95_abs_pct": 18.968514778845215,
+        "p99_abs_pct": 41.30825450735526,
+        "max_ratio": 1.9738442234418483
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 49.320337480247,
+            "p99_abs_pct": 72.28389574148243,
+            "max_ratio": 4.073583661950179
+          },
+          "body": {
+            "p95_abs_pct": 44.72422672765453,
+            "p99_abs_pct": 59.55491412643226,
+            "max_ratio": 1.9738442234418483
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 5.833629520936383,
+            "p99_abs_pct": 9.95311235189642,
+            "max_ratio": 1.261151513272694
+          },
+          "body": {
+            "p95_abs_pct": 11.135085754204763,
+            "p99_abs_pct": 15.278572904379173,
+            "max_ratio": 1.203251675130956
+          }
+        }
+      }
+    },
+    "13": {
+      "samples": 22512,
+      "inside_pct": 3.384861407249467,
+      "min_mm": -14.848122373223305,
+      "median_mm": 24.922562763094902,
+      "p05_mm": 2.1876609069295223,
+      "crossed_triangles": 544,
+      "garment_strain": {
+        "p95_abs_pct": 21.496380245241323,
+        "p99_abs_pct": 48.47762718194562,
+        "max_ratio": 4.035020817472109
+      },
+      "body_strain": {
+        "p95_abs_pct": 19.037993329505383,
+        "p99_abs_pct": 41.68656098825567,
+        "max_ratio": 1.971898969098068
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 49.28955968410239,
+            "p99_abs_pct": 70.76070689547961,
+            "max_ratio": 4.035020817472109
+          },
+          "body": {
+            "p95_abs_pct": 44.93655056478183,
+            "p99_abs_pct": 59.36836489596649,
+            "max_ratio": 1.971898969098068
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 6.304571611488002,
+            "p99_abs_pct": 9.98880732640671,
+            "max_ratio": 1.3227365554424042
+          },
+          "body": {
+            "p95_abs_pct": 10.159047856363255,
+            "p99_abs_pct": 13.904708648461199,
+            "max_ratio": 1.1801611677108934
+          }
+        }
+      }
+    },
+    "14": {
+      "samples": 22512,
+      "inside_pct": 3.5847547974413647,
+      "min_mm": -14.80334997177124,
+      "median_mm": 24.950160644948483,
+      "p05_mm": 1.9026487134397025,
+      "crossed_triangles": 553,
+      "garment_strain": {
+        "p95_abs_pct": 21.559511137118324,
+        "p99_abs_pct": 48.13150453956164,
+        "max_ratio": 3.9993881967527374
+      },
+      "body_strain": {
+        "p95_abs_pct": 19.02168356163537,
+        "p99_abs_pct": 41.90394996993613,
+        "max_ratio": 1.9722883636896653
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.62279641981007,
+            "p99_abs_pct": 72.06910869277543,
+            "max_ratio": 3.9993881967527374
+          },
+          "body": {
+            "p95_abs_pct": 44.87157687630197,
+            "p99_abs_pct": 60.24519368917507,
+            "max_ratio": 1.9722883636896653
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 7.055676996595467,
+            "p99_abs_pct": 11.847315593257848,
+            "max_ratio": 1.3992889307703014
+          },
+          "body": {
+            "p95_abs_pct": 10.359574245719559,
+            "p99_abs_pct": 15.754203510900641,
+            "max_ratio": 1.221434873441519
+          }
+        }
+      }
+    },
+    "15": {
+      "samples": 22512,
+      "inside_pct": 3.704690831556503,
+      "min_mm": -14.757580123841763,
+      "median_mm": 24.87783133983612,
+      "p05_mm": 1.704766851617023,
+      "crossed_triangles": 599,
+      "garment_strain": {
+        "p95_abs_pct": 21.468612206328658,
+        "p99_abs_pct": 48.61584564483243,
+        "max_ratio": 3.9543991830798535
+      },
+      "body_strain": {
+        "p95_abs_pct": 19.423115383608426,
+        "p99_abs_pct": 42.06046034256384,
+        "max_ratio": 1.971949675875008
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 49.34643880244989,
+            "p99_abs_pct": 71.26328177987082,
+            "max_ratio": 3.9543991830798535
+          },
+          "body": {
+            "p95_abs_pct": 44.80382396374131,
+            "p99_abs_pct": 60.010341513210356,
+            "max_ratio": 1.971949675875008
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 8.264148203470583,
+            "p99_abs_pct": 14.418287592225894,
+            "max_ratio": 1.4883584971628734
+          },
+          "body": {
+            "p95_abs_pct": 11.559636864989267,
+            "p99_abs_pct": 19.2951874398164,
+            "max_ratio": 1.2687317758349346
+          }
+        }
+      }
+    },
+    "16": {
+      "samples": 22512,
+      "inside_pct": 3.59363894811656,
+      "min_mm": -14.693325385451317,
+      "median_mm": 24.88007489591837,
+      "p05_mm": 1.8682491092476985,
+      "crossed_triangles": 579,
+      "garment_strain": {
+        "p95_abs_pct": 21.55931740660846,
+        "p99_abs_pct": 48.491591509906016,
+        "max_ratio": 3.8997466282192645
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.009241309143132,
+        "p99_abs_pct": 42.131793198533366,
+        "max_ratio": 1.9672723846142937
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.63411027222733,
+            "p99_abs_pct": 71.8497888778497,
+            "max_ratio": 3.8997466282192645
+          },
+          "body": {
+            "p95_abs_pct": 44.94826527963274,
+            "p99_abs_pct": 60.35776340488433,
+            "max_ratio": 1.9672723846142937
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 9.99317078481906,
+            "p99_abs_pct": 17.582020148079792,
+            "max_ratio": 1.5927071583777483
+          },
+          "body": {
+            "p95_abs_pct": 13.884430103454859,
+            "p99_abs_pct": 23.685929822615215,
+            "max_ratio": 1.3231345683194768
+          }
+        }
+      }
+    },
+    "17": {
+      "samples": 22512,
+      "inside_pct": 3.451492537313433,
+      "min_mm": -14.6052036434412,
+      "median_mm": 24.86965712159872,
+      "p05_mm": 2.113444590941071,
+      "crossed_triangles": 600,
+      "garment_strain": {
+        "p95_abs_pct": 21.9856235450604,
+        "p99_abs_pct": 48.645275927957634,
+        "max_ratio": 3.831312721962795
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.657525077802163,
+        "p99_abs_pct": 41.72910604306227,
+        "max_ratio": 1.9555921316555671
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.697991659123,
+            "p99_abs_pct": 72.03498555816908,
+            "max_ratio": 3.831312721962795
+          },
+          "body": {
+            "p95_abs_pct": 44.387108568155995,
+            "p99_abs_pct": 60.59079762892313,
+            "max_ratio": 1.9555921316555671
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 12.098815067083764,
+            "p99_abs_pct": 21.84080205805475,
+            "max_ratio": 1.7319516818347662
+          },
+          "body": {
+            "p95_abs_pct": 17.280984761614306,
+            "p99_abs_pct": 28.975932225274285,
+            "max_ratio": 1.3939373768897785
+          }
+        }
+      }
+    },
+    "18": {
+      "samples": 22512,
+      "inside_pct": 3.2604832977967306,
+      "min_mm": -12.299031019210815,
+      "median_mm": 24.751102551817894,
+      "p05_mm": 2.61314797680825,
+      "crossed_triangles": 576,
+      "garment_strain": {
+        "p95_abs_pct": 22.347744422142693,
+        "p99_abs_pct": 48.10412787383779,
+        "max_ratio": 3.742369996242362
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.18774891691469,
+        "p99_abs_pct": 41.69372943281162,
+        "max_ratio": 1.936182721744535
+      },
+      "trousers_crossed_triangles": 11,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 47.92757275268989,
+            "p99_abs_pct": 71.33391235332816,
+            "max_ratio": 3.742369996242362
+          },
+          "body": {
+            "p95_abs_pct": 44.36284102323092,
+            "p99_abs_pct": 61.083440740864475,
+            "max_ratio": 1.936182721744535
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 14.41683456782837,
+            "p99_abs_pct": 26.149348593435104,
+            "max_ratio": 1.8718239671283925
+          },
+          "body": {
+            "p95_abs_pct": 20.720966779546654,
+            "p99_abs_pct": 34.35904179476118,
+            "max_ratio": 1.4628404880955697
+          }
+        }
+      }
+    },
+    "19": {
+      "samples": 22512,
+      "inside_pct": 2.9939587775408674,
+      "min_mm": -11.744998395442963,
+      "median_mm": 24.5226938277483,
+      "p05_mm": 2.819590352009982,
+      "crossed_triangles": 572,
+      "garment_strain": {
+        "p95_abs_pct": 22.767581665715895,
+        "p99_abs_pct": 48.5270008062545,
+        "max_ratio": 3.632449621886895
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.549518770636578,
+        "p99_abs_pct": 41.971116061391974,
+        "max_ratio": 1.9086174394361999
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 47.90993164123141,
+            "p99_abs_pct": 71.37606222508295,
+            "max_ratio": 3.632449621886895
+          },
+          "body": {
+            "p95_abs_pct": 43.758532488041524,
+            "p99_abs_pct": 61.019778736023014,
+            "max_ratio": 1.9086174394361999
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 16.44387857298578,
+            "p99_abs_pct": 29.690512085348423,
+            "max_ratio": 1.9841879815391654
+          },
+          "body": {
+            "p95_abs_pct": 23.26717632030328,
+            "p99_abs_pct": 38.68471724478406,
+            "max_ratio": 1.5163749071387416
+          }
+        }
+      }
+    },
+    "20": {
+      "samples": 22512,
+      "inside_pct": 2.9850746268656714,
+      "min_mm": -11.79070770740509,
+      "median_mm": 24.374937638640404,
+      "p05_mm": 2.8129307436756785,
+      "crossed_triangles": 552,
+      "garment_strain": {
+        "p95_abs_pct": 23.118318838904656,
+        "p99_abs_pct": 48.51822640373031,
+        "max_ratio": 3.5312453234846375
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.822409144549177,
+        "p99_abs_pct": 42.13976473896831,
+        "max_ratio": 1.8724434144255413
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.02270532904979,
+            "p99_abs_pct": 71.72469103869483,
+            "max_ratio": 3.5312453234846375
+          },
+          "body": {
+            "p95_abs_pct": 43.14710306137126,
+            "p99_abs_pct": 61.53624973868058,
+            "max_ratio": 1.8724434144255413
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 18.130918447212657,
+            "p99_abs_pct": 32.368462567054685,
+            "max_ratio": 2.0795011392939275
+          },
+          "body": {
+            "p95_abs_pct": 25.417327822422894,
+            "p99_abs_pct": 42.172904917856826,
+            "max_ratio": 1.5603438494801327
+          }
+        }
+      }
+    },
+    "21": {
+      "samples": 22512,
+      "inside_pct": 2.900675195451315,
+      "min_mm": -11.827708221971989,
+      "median_mm": 24.265347979962826,
+      "p05_mm": 2.8172966209240253,
+      "crossed_triangles": 545,
+      "garment_strain": {
+        "p95_abs_pct": 23.300658648623777,
+        "p99_abs_pct": 49.24009116819246,
+        "max_ratio": 3.439264299374478
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.96843992015088,
+        "p99_abs_pct": 42.302968129146905,
+        "max_ratio": 1.8354538056321574
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.352230878959325,
+            "p99_abs_pct": 71.73770371036458,
+            "max_ratio": 3.439264299374478
+          },
+          "body": {
+            "p95_abs_pct": 42.75266640371907,
+            "p99_abs_pct": 61.812115713685436,
+            "max_ratio": 1.8354538056321574
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 19.16588627249487,
+            "p99_abs_pct": 34.312277776734035,
+            "max_ratio": 2.1453492476568323
+          },
+          "body": {
+            "p95_abs_pct": 26.793109642684428,
+            "p99_abs_pct": 44.35741461214476,
+            "max_ratio": 1.5898590791411074
+          }
+        }
+      }
+    },
+    "22": {
+      "samples": 22512,
+      "inside_pct": 3.1005685856432126,
+      "min_mm": -12.245935387909412,
+      "median_mm": 24.238229729235172,
+      "p05_mm": 2.698575158137828,
+      "crossed_triangles": 573,
+      "garment_strain": {
+        "p95_abs_pct": 23.204158266871907,
+        "p99_abs_pct": 49.18422534465243,
+        "max_ratio": 3.3635160501041077
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.96263564953521,
+        "p99_abs_pct": 42.341786176647126,
+        "max_ratio": 1.8258277100347713
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.47916417753641,
+            "p99_abs_pct": 71.31277220033157,
+            "max_ratio": 3.3635160501041077
+          },
+          "body": {
+            "p95_abs_pct": 42.717752479937566,
+            "p99_abs_pct": 61.711433205491744,
+            "max_ratio": 1.8258277100347713
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 19.659166076958364,
+            "p99_abs_pct": 35.03567752340026,
+            "max_ratio": 2.1681049251110087
+          },
+          "body": {
+            "p95_abs_pct": 27.391196116342368,
+            "p99_abs_pct": 45.13217984792669,
+            "max_ratio": 1.599879088680509
+          }
+        }
+      }
+    },
+    "23": {
+      "samples": 22512,
+      "inside_pct": 3.073916133617626,
+      "min_mm": -12.057885527610779,
+      "median_mm": 24.28297232836485,
+      "p05_mm": 2.6067950646392997,
+      "crossed_triangles": 584,
+      "garment_strain": {
+        "p95_abs_pct": 23.300176132527877,
+        "p99_abs_pct": 49.33206341870716,
+        "max_ratio": 3.3624219064895557
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.934686489872302,
+        "p99_abs_pct": 42.172095601543006,
+        "max_ratio": 1.8225719811656216
+      },
+      "trousers_crossed_triangles": 10,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.31768551000888,
+            "p99_abs_pct": 71.23395554048655,
+            "max_ratio": 3.3624219064895557
+          },
+          "body": {
+            "p95_abs_pct": 42.38966699305774,
+            "p99_abs_pct": 61.56360489600556,
+            "max_ratio": 1.8225719811656216
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 19.48409916872184,
+            "p99_abs_pct": 34.723191255508084,
+            "max_ratio": 2.160109866998115
+          },
+          "body": {
+            "p95_abs_pct": 27.174294410237977,
+            "p99_abs_pct": 44.8763844252916,
+            "max_ratio": 1.5963574428069036
+          }
+        }
+      }
+    },
+    "24": {
+      "samples": 22512,
+      "inside_pct": 2.85181236673774,
+      "min_mm": -11.749603785574436,
+      "median_mm": 24.422376416623592,
+      "p05_mm": 3.0983042088337243,
+      "crossed_triangles": 536,
+      "garment_strain": {
+        "p95_abs_pct": 23.24448644695283,
+        "p99_abs_pct": 48.377252042481985,
+        "max_ratio": 3.4618755438224644
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.793806001583057,
+        "p99_abs_pct": 41.75304481286059,
+        "max_ratio": 1.837309661481515
+      },
+      "trousers_crossed_triangles": 8,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 47.41694558634616,
+            "p99_abs_pct": 70.75834212491871,
+            "max_ratio": 3.4618755438224644
+          },
+          "body": {
+            "p95_abs_pct": 42.17715106607057,
+            "p99_abs_pct": 60.772483714516625,
+            "max_ratio": 1.837309661481515
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 18.804018683870964,
+            "p99_abs_pct": 33.717171873686254,
+            "max_ratio": 2.124178451731322
+          },
+          "body": {
+            "p95_abs_pct": 26.409355642180167,
+            "p99_abs_pct": 43.605372328946764,
+            "max_ratio": 1.580434589892789
+          }
+        }
+      }
+    },
+    "25": {
+      "samples": 22512,
+      "inside_pct": 2.8740227434257286,
+      "min_mm": -11.649022810161114,
+      "median_mm": 24.579450488090515,
+      "p05_mm": 3.119587991386651,
+      "crossed_triangles": 556,
+      "garment_strain": {
+        "p95_abs_pct": 23.01271425086412,
+        "p99_abs_pct": 47.96363305921176,
+        "max_ratio": 3.600627696427602
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.692088964045805,
+        "p99_abs_pct": 41.64225535051828,
+        "max_ratio": 1.8779559194076123
+      },
+      "trousers_crossed_triangles": 8,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 47.45511461959517,
+            "p99_abs_pct": 70.1811905318079,
+            "max_ratio": 3.600627696427602
+          },
+          "body": {
+            "p95_abs_pct": 42.98281397608646,
+            "p99_abs_pct": 59.99676798673981,
+            "max_ratio": 1.8779559194076123
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 17.688400121484403,
+            "p99_abs_pct": 31.59933220171646,
+            "max_ratio": 2.0543683799652754
+          },
+          "body": {
+            "p95_abs_pct": 24.88272536542069,
+            "p99_abs_pct": 41.22609488604772,
+            "max_ratio": 1.548867782181129
+          }
+        }
+      }
+    },
+    "26": {
+      "samples": 22512,
+      "inside_pct": 2.9140014214641083,
+      "min_mm": -11.550549417734146,
+      "median_mm": 24.671793915331364,
+      "p05_mm": 3.0387056642211974,
+      "crossed_triangles": 555,
+      "garment_strain": {
+        "p95_abs_pct": 22.75544975888055,
+        "p99_abs_pct": 47.84197663379643,
+        "max_ratio": 3.7370646456762215
+      },
+      "body_strain": {
+        "p95_abs_pct": 21.43925727172802,
+        "p99_abs_pct": 41.37129328386466,
+        "max_ratio": 1.918121750934176
+      },
+      "trousers_crossed_triangles": 8,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 47.65303088064879,
+            "p99_abs_pct": 70.89343329856253,
+            "max_ratio": 3.7370646456762215
+          },
+          "body": {
+            "p95_abs_pct": 43.522588957582286,
+            "p99_abs_pct": 59.40838558185886,
+            "max_ratio": 1.918121750934176
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 15.554989624474988,
+            "p99_abs_pct": 28.17696323174813,
+            "max_ratio": 1.935013867638705
+          },
+          "body": {
+            "p95_abs_pct": 22.239238102354037,
+            "p99_abs_pct": 36.65905955872246,
+            "max_ratio": 1.4931434873058758
+          }
+        }
+      }
+    },
+    "27": {
+      "samples": 22512,
+      "inside_pct": 3.0872423596304195,
+      "min_mm": -11.660546995699406,
+      "median_mm": 24.793616496026516,
+      "p05_mm": 2.6683602598495777,
+      "crossed_triangles": 562,
+      "garment_strain": {
+        "p95_abs_pct": 22.418135499291548,
+        "p99_abs_pct": 47.828412689120306,
+        "max_ratio": 3.8405886532816265
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.71153470115819,
+        "p99_abs_pct": 40.78653798712023,
+        "max_ratio": 1.95113788858504
+      },
+      "trousers_crossed_triangles": 9,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 47.74666101134241,
+            "p99_abs_pct": 70.96483698898004,
+            "max_ratio": 3.8405886532816265
+          },
+          "body": {
+            "p95_abs_pct": 44.07035440962238,
+            "p99_abs_pct": 59.1113568495507,
+            "max_ratio": 1.95113788858504
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 12.476719885546943,
+            "p99_abs_pct": 22.655445320475273,
+            "max_ratio": 1.758602626124605
+          },
+          "body": {
+            "p95_abs_pct": 17.921511439041026,
+            "p99_abs_pct": 29.98776460776406,
+            "max_ratio": 1.4072542307043723
+          }
+        }
+      }
+    },
+    "28": {
+      "samples": 22512,
+      "inside_pct": 3.3893034825870645,
+      "min_mm": -14.606245793402195,
+      "median_mm": 24.841695092618465,
+      "p05_mm": 2.203055983409285,
+      "crossed_triangles": 600,
+      "garment_strain": {
+        "p95_abs_pct": 22.218025322256914,
+        "p99_abs_pct": 48.41669912389974,
+        "max_ratio": 3.929497403843893
+      },
+      "body_strain": {
+        "p95_abs_pct": 20.02270716098365,
+        "p99_abs_pct": 41.03190518178999,
+        "max_ratio": 1.9807274939858497
+      },
+      "trousers_crossed_triangles": 9,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.85315672109247,
+            "p99_abs_pct": 70.94902720913875,
+            "max_ratio": 3.929497403843893
+          },
+          "body": {
+            "p95_abs_pct": 44.52804106157846,
+            "p99_abs_pct": 59.500485436079565,
+            "max_ratio": 1.9807274939858497
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 9.568032380623107,
+            "p99_abs_pct": 16.59394702332564,
+            "max_ratio": 1.5589483637678108
+          },
+          "body": {
+            "p95_abs_pct": 13.891507311503053,
+            "p99_abs_pct": 22.20857548004305,
+            "max_ratio": 1.3056808960226045
+          }
+        }
+      }
+    },
+    "29": {
+      "samples": 22512,
+      "inside_pct": 3.580312722103767,
+      "min_mm": -14.683330431580544,
+      "median_mm": 24.838661774992943,
+      "p05_mm": 1.8097322143148629,
+      "crossed_triangles": 602,
+      "garment_strain": {
+        "p95_abs_pct": 22.10568377001754,
+        "p99_abs_pct": 48.39330974809982,
+        "max_ratio": 4.019923298253798
+      },
+      "body_strain": {
+        "p95_abs_pct": 19.615992185549082,
+        "p99_abs_pct": 41.22914175288625,
+        "max_ratio": 2.0086263328996177
+      },
+      "trousers_crossed_triangles": 10,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 48.953923119026825,
+            "p99_abs_pct": 71.51586268431184,
+            "max_ratio": 4.019923298253798
+          },
+          "body": {
+            "p95_abs_pct": 45.13622401724777,
+            "p99_abs_pct": 59.88448157242928,
+            "max_ratio": 2.0086263328996177
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 7.907687758383355,
+            "p99_abs_pct": 12.501323266326084,
+            "max_ratio": 1.4119294982031732
+          },
+          "body": {
+            "p95_abs_pct": 12.515935843056708,
+            "p99_abs_pct": 17.142187782799102,
+            "max_ratio": 1.2282250110025072
+          }
+        }
+      }
+    },
+    "30": {
+      "samples": 22512,
+      "inside_pct": 3.771321961620469,
+      "min_mm": -14.782493002712727,
+      "median_mm": 24.84492678195238,
+      "p05_mm": 1.6158561571501189,
+      "crossed_triangles": 582,
+      "garment_strain": {
+        "p95_abs_pct": 22.023052134646676,
+        "p99_abs_pct": 49.31345610743578,
+        "max_ratio": 4.106909367793887
+      },
+      "body_strain": {
+        "p95_abs_pct": 19.629859235050407,
+        "p99_abs_pct": 41.67955648019601,
+        "max_ratio": 2.029714158902048
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 49.89531818028676,
+            "p99_abs_pct": 73.5448602561308,
+            "max_ratio": 4.106909367793887
+          },
+          "body": {
+            "p95_abs_pct": 45.120096533978234,
+            "p99_abs_pct": 59.92788208641446,
+            "max_ratio": 2.029714158902048
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 6.725990139435906,
+            "p99_abs_pct": 10.965547012925907,
+            "max_ratio": 1.3058387139506111
+          },
+          "body": {
+            "p95_abs_pct": 12.298602999756008,
+            "p99_abs_pct": 16.96796581464663,
+            "max_ratio": 1.2216684373984859
+          }
+        }
+      }
+    },
+    "31": {
+      "samples": 22512,
+      "inside_pct": 3.771321961620469,
+      "min_mm": -14.880559407174587,
+      "median_mm": 24.83934722840786,
+      "p05_mm": 1.5671311819460243,
+      "crossed_triangles": 601,
+      "garment_strain": {
+        "p95_abs_pct": 22.026051658393175,
+        "p99_abs_pct": 49.41226051949683,
+        "max_ratio": 4.195637625429045
+      },
+      "body_strain": {
+        "p95_abs_pct": 19.8650190855675,
+        "p99_abs_pct": 42.05967853308041,
+        "max_ratio": 2.039399612442923
+      },
+      "trousers_crossed_triangles": 12,
+      "joints": {
+        "shoulders": {
+          "garment": {
+            "p95_abs_pct": 50.303806405730114,
+            "p99_abs_pct": 74.50656979239905,
+            "max_ratio": 4.195637625429045
+          },
+          "body": {
+            "p95_abs_pct": 45.29171333139315,
+            "p99_abs_pct": 60.17064939460846,
+            "max_ratio": 2.039399612442923
+          }
+        },
+        "elbows": {
+          "garment": {
+            "p95_abs_pct": 6.226643162848375,
+            "p99_abs_pct": 11.899859557732366,
+            "max_ratio": 1.2468167167122752
+          },
+          "body": {
+            "p95_abs_pct": 13.178020593954084,
+            "p99_abs_pct": 19.287608574465214,
+            "max_ratio": 1.2531541530641073
+          }
+        }
+      }
+    }
+  },
+  "weights": {
+    "max_influences": 4,
+    "unweighted": 0,
+    "max_sum_error": 4.470348358154297e-08,
+    "groups": [
+      "mixamorig:Hips",
+      "mixamorig:Spine",
+      "mixamorig:Spine1",
+      "mixamorig:Spine2",
+      "mixamorig:Neck",
+      "mixamorig:LeftUpLeg",
+      "mixamorig:RightUpLeg",
+      "mixamorig:LeftShoulder",
+      "mixamorig:LeftArm",
+      "mixamorig:LeftForeArm",
+      "mixamorig:LeftHand",
+      "mixamorig:RightShoulder",
+      "mixamorig:RightArm",
+      "mixamorig:RightForeArm",
+      "mixamorig:RightHand"
+    ]
+  }
+}

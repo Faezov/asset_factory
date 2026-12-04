@@ -1,0 +1,12 @@
+{
+  "output": "/home/bulat/app/AI/asset_factory/equipment/belted_shirt_refined/shirt.glb",
+  "candidate": "/home/bulat/app/AI/asset_factory/experiments/equipment/belted_shirt_refined/shirt/cage_024ecb9ffb43",
+  "source": "/home/bulat/app/AI/asset_factory/experiments/equipment/belted_shirt_refined/shirt/source.glb",
+  "method": "cage",
+  "glb_sha256": "7e4a106aa864abc97aacae97b479bff3aa7bac1924a08f97f3b067452f15aa27",
+  "scene": "/home/bulat/app/AI/asset_factory/experiments/equipment/belted_shirt_refined/shirt/cage_024ecb9ffb43/pose_review/equipped.blend",
+  "pose_review": "/home/bulat/app/AI/asset_factory/experiments/equipment/belted_shirt_refined/shirt/cage_024ecb9ffb43/pose_review/visibility.json",
+  "body_variant": "/home/bulat/app/AI/asset_factory/equipment/belted_shirt_refined/shirt.body.glb",
+  "mask_manifest": "/home/bulat/app/AI/asset_factory/equipment/belted_shirt_refined/shirt.body.json",
+  "godot": "/home/bulat/app/AI/asset_factory/experiments/equipment/belted_shirt_refined/shirt/cage_024ecb9ffb43/pose_review/godot.json"
+}

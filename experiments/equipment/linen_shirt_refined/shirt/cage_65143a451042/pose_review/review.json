@@ -1,0 +1,25 @@
+{
+  "recipe": {
+    "inputs": {
+      "dressed_character.blend": "38a55dc570cb8caf7427e6884e47ec0572d7c90881c1b0aa4472f88100554d97",
+      "running.fbx": "29d47561d3662e22a09f04a272b0a12be8c1c515bab2ece93145afe099e17444",
+      "capture_shirt.py": "36ab47f3e21255e4f49f454c59c6c042c82ff5018fd309f04ac8dd119e747968",
+      "visibility.py": "73244c7d8827a2864563dc49e8db4db41f1c6d1e609d9ab23a2eb85e7757e329",
+      "review_shirt.py": "60d91eeaffce8abc7170e041f5fd47f2e030df7c8602bf6f4b72d7624d21842c",
+      "bald_guy_walking.glb": "ecd0f9ba489989a0f2c111bdacf201822a74cd483170fa2ed69555a571e9f8b4",
+      "shirt.glb": "546ee9937d0868f69b0b1a800bdc0d2684dd4ce75da3660ddca47ea9eec3065f",
+      "body_variant.py": "a3980c52cbd0df7e00c9c4bbf603e6af254782e6c6dc403c20a5eb2ca1f07996",
+      "mask_scene.py": "b6668d7dcd2ac040c89cbf7e81c585e3a10d301675d538bd94e7f94d84d405cc"
+    },
+    "mask": true
+  },
+  "outputs": {
+    "visibility.json": "818908733920ce2283f1de77465d046b6f33856de1d5ad4b331b22dc577425f8",
+    "body_when_equipped.glb": "39f7df6567f02bb14f2fd2e88022bdace79dd96618656a0a9d2819af48cf29b0",
+    "body_variant.json": "343b1ad6468e62ea2c298898c12758f78c2401ee3e76c472014f18e30c03b898",
+    "equipped.blend": "acfc8ff81bf878cd3ca193898679bd4878a173bbe29cbae49aca6f5d68c4b647",
+    "hidden_faces.npy": "55346962c8c0f96c822129b0d02cbebfd8aad6e3befccdc257cf3d93328296f0",
+    "mask.json": "e3dee8bfed7a2e4ecbc6d4a801e6cc6e516d8ad5750ce814252d9e6691ef948a",
+    "masked/visibility.json": "1db2edb7ff84cb6344f4c146e38d68e1a5eb581debd88b7d8c0010441ec52435"
+  }
+}
