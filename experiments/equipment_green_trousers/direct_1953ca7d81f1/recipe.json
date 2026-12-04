@@ -1,0 +1,19 @@
+{
+  "source": "bfc6fc0f270104fda50b63fbd2f619873c376a48a227ee16590a12a9fbf66cb1",
+  "character": "ecd0f9ba489989a0f2c111bdacf201822a74cd483170fa2ed69555a571e9f8b4",
+  "vest": "72dcccd65090e58f906b78af59ca4f925ca81d79b70741b7e6a05f5be9e358d4",
+  "slot": "legs",
+  "triangles": 18000,
+  "clearance": 0.01,
+  "yaw": 0,
+  "implementation": {
+    "build_equipment.py": "07265adc230275bac1674779194672d0660da4c4de991d9b461c12a7ed8abdcb",
+    "appearance.py": "b32b15da21a7e258040b7260c88127370696be01f02e1b7e83f9552dbb800070",
+    "common.py": "4fbdba3596783d38fb2a63aef5988f281f843b9a74d4fdec5b162c37362716b7",
+    "fit.py": "b408bd9ce1cb129c837fc9d5ccfbf851189209c182a5c5d4453363162b611f6b",
+    "legs.py": "5b9a90241b7b58f617847efb092d3832d06c2030fa280929597c767204814cd0",
+    "motion.py": "0416d9c4c6d463ea3d91f3c9bbfb4950e3f6bdff8c9dfb363eaddca82ab6908a",
+    "review.py": "011876b880e6f566dab7a449918321687a1bae93d70c3f6da6ef2fadabd2c05d",
+    "source.py": "f8f1e173187d5b89d4cd8a2ac129af655e2be900e430bff4bf1c89e5d233c5b6"
+  }
+}

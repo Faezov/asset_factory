@@ -1,0 +1,8 @@
+{
+  "output": "/home/bulat/app/AI/asset_factory/equipment/green_trousers/trousers.glb",
+  "candidate": "/home/bulat/app/AI/asset_factory/experiments/equipment_green_trousers/template_1953ca7d81f1",
+  "source": "/home/bulat/app/AI/asset_factory/experiments/equipment_green_trousers/source.glb",
+  "method": "template",
+  "glb_sha256": "f223296c8c9572f765b235861521848f6fa6009c0a0d902505780a52524e90e1",
+  "scene": "/home/bulat/app/AI/asset_factory/experiments/equipment_green_trousers/template_1953ca7d81f1/dressed_character.blend"
+}

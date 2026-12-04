@@ -1,0 +1,14 @@
+{
+  "work": "/home/bulat/app/AI/asset_factory/experiments/equipment_green_trousers",
+  "candidate": "/home/bulat/app/AI/asset_factory/experiments/equipment_green_trousers/direct_1953ca7d81f1",
+  "proxy": "/home/bulat/app/AI/asset_factory/experiments/equipment_green_trousers/proxy_dcee39b859f3/source_proxy.blend",
+  "source": "/home/bulat/app/AI/asset_factory/experiments/equipment_green_trousers/source.glb",
+  "character": "/home/bulat/app/AI/asset_factory/characters/human_male/bald_guy_walking.glb",
+  "vest": "/home/bulat/app/AI/asset_factory/equipment/leather_vest/vest.glb",
+  "method": "direct",
+  "slot": "legs",
+  "triangles": 18000,
+  "clearance": 0.01,
+  "tailored": true,
+  "motion_fit": true
+}
