@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#17191b" />
+    <title>Asset Factory · Studio</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="importmap">
+      { "imports": { "three": "/static/vendor/three/build/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <aside class="rail">
+      <a class="brand" href="#library" aria-label="Asset Factory library"
+        ><img src="/static/mark.svg" alt="" />Asset Factory</a
+      >
+      <div class="rail-body">
+        <div class="section-label">Workspace</div>
+        <button class="nav active" data-page="library"><i data-icon="library"></i>Asset library</button>
+        <button class="nav" data-page="jobs">
+          <i data-icon="queue"></i>Job queue<span id="job-count" class="counter"></span>
+        </button>
+        <div class="section-label categories-label">Categories</div>
+        <div id="categories"></div>
+      </div>
+      <div class="rail-footer">
+        <span class="drive"><i data-icon="drive"></i></span>
+        <div><strong>Local workspace</strong><small id="workspace-name">asset_factory</small></div>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <span class="crumb"
+          ><i data-icon="workspace"></i> Workspace <b>/</b> <strong id="crumb">Asset library</strong></span
+        ><span class="status"><span class="dot"></span><span id="connection">Local session</span></span>
+      </header>
+      <div class="content">
+        <section class="heading">
+          <div>
+            <h1 id="heading">Asset library</h1>
+            <p id="subtitle"></p>
+          </div>
+          <button class="primary" id="create"><i data-icon="plus"></i>Generate asset</button>
+        </section>
+        <section id="library-page">
+          <div class="preview-layout">
+            <section class="viewer-panel" id="viewer-panel" aria-label="Interactive model viewport">
+              <div id="viewport">
+                <div id="poster"></div>
+                <div id="view-message" role="status"></div>
+              </div>
+              <div class="view-top">
+                <span class="view-label"><i data-icon="cube"></i>Model preview</span>
+                <div class="view-tools">
+                  <button
+                    class="tool on"
+                    id="grid"
+                    title="Toggle floor grid"
+                    aria-label="Toggle floor grid"
+                    aria-pressed="true"
+                  >
+                    <i data-icon="grid"></i></button
+                  ><button
+                    class="tool"
+                    id="wire"
+                    title="Toggle wireframe"
+                    aria-label="Toggle wireframe"
+                    aria-pressed="false"
+                  >
+                    <i data-icon="wire"></i></button
+                  ><button class="tool" id="reset" title="Frame model" aria-label="Frame model">
+                    <i data-icon="focus"></i></button
+                  ><button class="tool" id="enlarge" title="Fullscreen" aria-label="Fullscreen">
+                    <i data-icon="expand"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="view-bottom">
+                <span class="orbit-hint"><i data-icon="orbit"></i>Drag to orbit <b>·</b> Scroll to zoom</span>
+                <div class="axes" aria-hidden="true">
+                  <svg viewBox="0 0 52 45">
+                    <path d="M25 28V8" stroke="#80b788" />
+                    <path d="m25 28 17 8" stroke="#da836d" />
+                    <path d="M25 28 8 36" stroke="#729ccb" />
+                    <text x="22" y="8" fill="#99d7a2">Y</text>
+                    <text x="42" y="40" fill="#e39786">X</text>
+                    <text x="2" y="40" fill="#90b6de">Z</text>
+                  </svg>
+                </div>
+              </div>
+              <div id="playback" hidden>
+                <button id="play" class="tool" aria-label="Play animation"><i data-icon="play"></i></button
+                ><select id="clips" aria-label="Animation clip"></select
+                ><input
+                  id="scrub"
+                  type="range"
+                  min="0"
+                  max="1"
+                  value="0"
+                  step=".001"
+                  aria-label="Animation time"
+                /><span id="clip-time"></span>
+              </div>
+            </section>
+            <aside class="inspector">
+              <div class="section-label">Asset inspector</div>
+              <div id="inspect"></div>
+            </aside>
+          </div>
+          <div class="collection-head">
+            <div class="collection-title">
+              <h2 id="collection-title">All assets</h2>
+              <span id="asset-count" class="count"></span>
+            </div>
+            <div class="collection-tools">
+              <label class="search"
+                ><i data-icon="search"></i
+                ><input id="search" type="search" placeholder="Search assets…" aria-label="Search assets"
+              /></label>
+              <select id="sort" title="Sort assets" aria-label="Sort assets">
+                <option value="mix">Library order</option>
+                <option value="name">Name A–Z</option>
+                <option value="date">Newest first</option>
+              </select>
+              <button id="scan" class="square" title="Rescan workspace" aria-label="Rescan workspace">
+                <i data-icon="refresh"></i>
+              </button>
+            </div>
+          </div>
+          <div id="cards" class="cards"></div>
+          <p id="empty" class="empty" hidden>No matching assets.</p>
+        </section>
+        <section id="jobs-page" hidden>
+          <div id="jobs-list"></div>
+          <section id="job-detail" hidden></section>
+        </section>
+      </div>
+    </main>
+    <dialog id="generate-dialog">
+      <form id="generate-form">
+        <div class="dialog-heading">
+          <div>
+            <div class="section-label">Image to 3D</div>
+            <h2 id="form-title">Generate a prop</h2>
+          </div>
+          <button type="button" class="square" id="close" aria-label="Close dialog">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <label class="field"
+          >Asset name<input
+            id="asset-name"
+            name="name"
+            maxlength="80"
+            required
+            placeholder="e.g. Field lantern"
+        /></label>
+        <label class="field"
+          >Reference image<span class="drop" id="drop"
+            ><input
+              type="file"
+              name="image"
+              id="image"
+              accept="image/png,image/jpeg,image/webp"
+              required
+            /><img id="image-preview" hidden alt="" /><i data-icon="upload"></i
+            ><strong id="file-name">Choose an image or drop it here</strong
+            ><small>PNG, JPG or WebP · Up to 20 MB</small></span
+          ></label
+        >
+        <div class="fields">
+          <label class="field"
+            >Triangle budget<input
+              type="number"
+              name="triangles"
+              value="50000"
+              min="1000"
+              max="1000000"
+              required /></label
+          ><label class="field"
+            >Sampling steps<input type="number" name="steps" value="12" min="1" max="64" required /></label
+          ><label class="field"
+            >Seed<input type="number" name="seed" value="42" min="0" max="4294967295" required
+          /></label>
+        </div>
+        <p id="form-error" role="alert"></p>
+        <div class="form-footer">
+          <span><span class="dot"></span>Local Pixal3D</span
+          ><button type="submit" class="primary"><i data-icon="queue"></i>Add to queue</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>

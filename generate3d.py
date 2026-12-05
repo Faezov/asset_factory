@@ -67,7 +67,7 @@ def load_template():
     raise RuntimeError(f'No API workflow found at {TEMPLATE}. Export your Pixal3D workflow once using File > Export Workflow (API), then retry.')
 
 
-def patch_prompt(prompt, image_name, prefix):
+def patch_prompt(prompt, image_name, prefix, *, triangles=None, seed=None, steps=None):
     loaders = [n for n in prompt.values() if n['class_type'] == 'LoadImage']
     if len(loaders) != 1:
         raise RuntimeError(f'Expected one LoadImage node, found {len(loaders)}. Check your exported workflow.')
@@ -89,6 +89,15 @@ def patch_prompt(prompt, image_name, prefix):
             patched.add(model)
     if patched != {SHAPE, TEXTURE}:
         raise RuntimeError('Could not locate both TRELLIS VAE loaders in the workflow.')
+    if triangles is not None:
+        decimator, = [n for n in prompt.values() if n['class_type'] == 'DecimateMesh']
+        decimator['inputs']['target_face_count'] = triangles
+    for node in prompt.values():
+        if node['class_type'] == 'KSampler':
+            if seed is not None:
+                node['inputs']['seed'] = seed
+            if steps is not None:
+                node['inputs']['steps'] = steps
     saves = [n for n in prompt.values() if n['class_type'] in ('SaveGLB', 'Save3DAdvanced')]
     if not saves:
         raise RuntimeError('No supported 3D save node found.')
@@ -114,7 +123,18 @@ def stop_server(proc):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('image', type=Path, help='Input PNG or JPG')
+    parser.add_argument('--triangles', type=int, help='Face target before UV unwrapping')
+    parser.add_argument('--seed', type=int, help='Set the seed of all workflow samplers')
+    parser.add_argument('--steps', type=int, help='Set the step count of all workflow samplers')
+    parser.add_argument('--progress-file', type=Path, help='Write active ComfyUI node and step counters for Studio')
+    parser.add_argument('--output-dir', type=Path, default=ROOT/'generated')
     args = parser.parse_args()
+    if args.triangles is not None and not 1000 <= args.triangles <= 1000000:
+        parser.error('Triangle budget must be between 1,000 and 1,000,000')
+    if args.steps is not None and not 1 <= args.steps <= 64:
+        parser.error('Steps must be between 1 and 64')
+    if args.seed is not None and not 0 <= args.seed <= 2**32-1:
+        parser.error('Seed must be an unsigned 32-bit integer')
     source = args.image.expanduser().resolve()
     if not source.is_file() or source.suffix.lower() not in ('.png', '.jpg', '.jpeg', '.webp'):
         raise RuntimeError(f'Not a supported image file: {source}')
@@ -126,12 +146,13 @@ def main():
     # Keep ComfyUI filenames simple, even if the original has spaces or punctuation.
     prefix = ''.join(c if c.isalnum() or c in '_-' else '_' for c in prefix)
     image_name = prefix + source.suffix.lower()
-    patch_prompt(prompt, image_name, prefix)
+    patch_prompt(prompt, image_name, prefix, triangles=args.triangles, seed=args.seed, steps=args.steps)
     server = None
     log = None
     staged = COMFY / 'input' / image_name
     submitted = False
     completed = False
+    progress = None
     try:
         if not ready():
             if not CONDA.is_file() or not (COMFY / 'main.py').is_file():
@@ -153,7 +174,14 @@ def main():
             print('Using existing ComfyUI server.', flush=True)
         staged.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, staged)
-        result = api('/prompt', {'prompt': prompt, 'client_id': str(uuid.uuid4())}, timeout=30)
+        client_id = str(uuid.uuid4())
+        if args.progress_file:
+            from studio.progress import GenerationProgress
+            try:
+                progress = GenerationProgress(args.progress_file, prompt, BASE.replace('http://','ws://'), client_id)
+            except Exception as exc:
+                print(f'Node progress unavailable: {exc}', flush=True)
+        result = api('/prompt', {'prompt': prompt, 'client_id': client_id}, timeout=30)
         job_id = result['prompt_id']
         submitted = True
         print(f'Generating {source.name} (job {job_id})', flush=True)
@@ -161,6 +189,13 @@ def main():
         while True:
             if server is not None and server.poll() is not None:
                 raise RuntimeError(f'ComfyUI exited during generation. See {LOG}')
+            if progress:
+                try:
+                    progress.drain(job_id)
+                except Exception as exc:
+                    print(f'Node progress ended: {exc}', flush=True)
+                    progress.close()
+                    progress = None
             history = api(f'/history/{job_id}')
             if job_id in history:
                 completed = True
@@ -176,14 +211,16 @@ def main():
         models = sorted((COMFY / 'output/3d').glob(prefix + '*.glb'))
         if not models:
             raise RuntimeError('Job succeeded but no matching GLB was found in output/3d.')
-        out = ROOT / 'generated'
-        out.mkdir(exist_ok=True)
+        out = args.output_dir.expanduser().resolve()
+        out.mkdir(parents=True, exist_ok=True)
         for i, model in enumerate(models):
             destination = out / (prefix + (f'_{i+1}' if len(models) > 1 else '') + '.glb')
             shutil.copy2(model, destination)
             print(f'\nSaved: {destination}', flush=True)
         print(f'Finished in {time.monotonic()-start:.1f}s.', flush=True)
     finally:
+        if progress:
+            progress.close()
         stop_server(server)
         if log is not None:
             log.close()

@@ -1,0 +1,245 @@
+"""Workspace-local SQLite catalog. Only GLB headers are read during discovery."""
+
+import contextlib
+import hashlib
+import json
+from pathlib import Path
+import re
+import sqlite3
+import struct
+import time
+import uuid
+
+
+def glb_info(path):
+    with path.open("rb") as stream:
+        header = stream.read(20)
+        if len(header) != 20:
+            raise ValueError("Incomplete GLB")
+        magic, version, length, n, tag = struct.unpack("<4sIII4s", header)
+        if (
+            (magic, version, tag) != (b"glTF", 2, b"JSON")
+            or length != path.stat().st_size
+            or not 0 < n <= min(length - 20, 32 * 1024**2)
+        ):
+            raise ValueError("Invalid GLB header")
+        doc = json.loads(stream.read(n))
+        if not isinstance(doc, dict) or not isinstance(doc.get("meshes"), list):
+            raise ValueError("Invalid GLB mesh inventory")
+    primitives = [p for m in doc.get("meshes", []) for p in m["primitives"]]
+    triangles = 0
+    for p in primitives:
+        key = p.get("indices", p["attributes"]["POSITION"])
+        count = doc["accessors"][key]["count"]
+        mode = p.get("mode", 4)
+        triangles += count // 3 if mode == 4 else max(0, count - 2) if mode in (5, 6) else 0
+    if not primitives:
+        raise ValueError("GLB contains no mesh")
+    return dict(
+        triangles=triangles,
+        meshes=len(doc["meshes"]),
+        materials=len(doc.get("materials", [])),
+        clips=[a.get("name") or f"Clip {i + 1}" for i, a in enumerate(doc.get("animations", []))],
+        bytes=length,
+    )
+
+
+def describe(rel):
+    top = rel.parts[0]
+    stem = re.sub(r"_[0-9a-f]{8}$", "", rel.stem)
+    if top == "equipment":
+        stem = rel.parent.name if rel.parent.name != "equipment" else stem
+    name = re.sub(r"[_-]+", " ", stem).strip().capitalize()
+    if stem.lower() == "uaz452":
+        name = "UAZ-452"
+    if top == "characters":
+        category = "Characters"
+    elif top == "equipment":
+        category = "Equipment"
+    elif re.search(r"birch|pine|terrain|tree|forest", stem, re.I):
+        category = "Environments"
+    elif re.search(r"shirt|trousers|armor|armour|vest|helmet", stem, re.I):
+        category = "Equipment"
+    elif re.search(r"human|male|female|ranger|villager|dwarf|bald|character", stem, re.I):
+        category = "Characters"
+    else:
+        category = "Props"
+    return name, category
+
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS assets (
+ id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS versions (
+ id TEXT PRIMARY KEY, asset TEXT NOT NULL REFERENCES assets(id), number INTEGER NOT NULL,
+ path TEXT NOT NULL UNIQUE, created REAL NOT NULL, stamp INTEGER NOT NULL,
+ info TEXT NOT NULL, present INTEGER NOT NULL DEFAULT 1, thumbnail TEXT NOT NULL DEFAULT 'pending',
+ source_job TEXT, UNIQUE(asset,number)
+);
+CREATE TABLE IF NOT EXISTS jobs (
+ id TEXT PRIMARY KEY, asset TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'prop',
+ image TEXT NOT NULL, params TEXT NOT NULL, state TEXT NOT NULL, stage TEXT NOT NULL,
+ created REAL NOT NULL, started REAL, finished REAL, error TEXT
+);
+"""
+
+
+class Catalog:
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+        self.home = self.root / ".asset-factory"
+        for name in ("jobs", "thumbs", "tmp"):
+            (self.home / name).mkdir(parents=True, exist_ok=True)
+
+    @contextlib.contextmanager
+    def db(self):
+        con = sqlite3.connect(self.home / "studio.sqlite3", timeout=20)
+        con.row_factory = sqlite3.Row
+        try:
+            con.execute("PRAGMA foreign_keys=ON")
+            with con:
+                yield con
+        finally:
+            con.close()
+
+    def init(self):
+        with self.db() as db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.executescript(SCHEMA)
+
+    def file(self, relative):
+        path = (self.root / relative).resolve()
+        if not path.is_relative_to(self.root):
+            raise ValueError("Path outside workspace")
+        return path
+
+    def scan(self):
+        found = set()
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            publishing = {
+                str(Path("props") / r["asset"] / (r["id"] + ".glb"))
+                for r in db.execute("SELECT asset,id FROM jobs WHERE state IN ('queued','running')")
+            }
+            known = {
+                r["path"]: r
+                for r in db.execute("SELECT path,stamp,present,thumbnail,id FROM versions")
+            }
+            for folder in ("characters", "equipment", "generated", "props"):
+                for path in (self.root / folder).rglob("*.glb"):
+                    # Equipped body sidecars belong to the character rather than the garment library.
+                    if path.name.endswith(".body.glb") or not path.resolve().is_relative_to(
+                        self.root
+                    ):
+                        continue
+                    rel = path.relative_to(self.root)
+                    # The worker registers managed outputs in the same transaction as job completion.
+                    if str(rel) in publishing and str(rel) not in known:
+                        continue
+                    try:
+                        stat = path.stat()
+                        if str(rel) in known and known[str(rel)]["stamp"] == stat.st_mtime_ns:
+                            if (
+                                known[str(rel)]["thumbnail"] == "ready"
+                                and not (
+                                    self.home / "thumbs" / (known[str(rel)]["id"] + ".webp")
+                                ).is_file()
+                            ):
+                                db.execute(
+                                    "UPDATE versions SET thumbnail='pending' WHERE path=?",
+                                    (str(rel),),
+                                )
+                            found.add(str(rel))
+                            continue
+                        info = glb_info(path)
+                    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+                        continue
+                    found.add(str(rel))
+                    if str(rel) in known:
+                        db.execute(
+                            """UPDATE versions SET stamp=?,info=?,present=1,thumbnail='pending'
+                                      WHERE path=?""",
+                            (stat.st_mtime_ns, json.dumps(info), str(rel)),
+                        )
+                        continue
+                    key = hashlib.sha256(str(rel).encode()).hexdigest()[:24]
+                    name, category = describe(rel)
+                    db.execute("INSERT OR IGNORE INTO assets VALUES(?,?,?)", (key, name, category))
+                    db.execute(
+                        "INSERT INTO versions(id,asset,number,path,created,stamp,info) VALUES(?,?,1,?,?,?,?)",
+                        (key, key, str(rel), stat.st_mtime, stat.st_mtime_ns, json.dumps(info)),
+                    )
+            for path, row in known.items():
+                if row["present"] != int(path in found):
+                    db.execute(
+                        "UPDATE versions SET present=? WHERE path=?", (int(path in found), path)
+                    )
+
+    def assets(self):
+        with self.db() as db:
+            rows = db.execute("""SELECT a.name,a.category,v.* FROM assets a JOIN versions v ON v.asset=a.id
+                               WHERE present=1 ORDER BY a.name COLLATE NOCASE,number DESC""").fetchall()
+        groups = {}
+        for row in rows:
+            r = dict(row)
+            asset = groups.setdefault(
+                r["asset"], dict(id=r["asset"], name=r["name"], category=r["category"], versions=[])
+            )
+            asset["versions"].append(
+                {k: r[k] for k in ("id", "number", "path", "created", "source_job")}
+                | json.loads(r["info"])
+                | {
+                    "thumbnail": f"/api/versions/{r['id']}/thumbnail?t={r['stamp']}"
+                    if r["thumbnail"] == "ready"
+                    else None
+                }
+            )
+        return list(groups.values())
+
+    def job(self, key):
+        with self.db() as db:
+            r = db.execute("SELECT * FROM jobs WHERE id=?", (key,)).fetchone()
+        if r is None:
+            raise KeyError(key)
+        return self.job_dict(r)
+
+    def job_dict(self, row):
+        job = dict(row) | {"params": json.loads(row["params"])}
+        if job["state"] == "running" and job["stage"] == "Generating mesh and textures":
+            try:
+                job["progress"] = json.loads(
+                    (self.home / "jobs" / job["id"] / "progress.json").read_text()
+                )
+            except (FileNotFoundError, ValueError):
+                pass
+        return job
+
+    def jobs(self):
+        with self.db() as db:
+            return [
+                self.job_dict(r) for r in db.execute("SELECT * FROM jobs ORDER BY created DESC")
+            ]
+
+    def create_job(self, name, asset, image, params, kind="prop"):
+        key = uuid.uuid4().hex
+        with self.db() as db:
+            if asset:
+                row = db.execute("SELECT name,category FROM assets WHERE id=?", (asset,)).fetchone()
+                if not row or row["category"] != "Props":
+                    raise ValueError("Select an existing prop for a new version")
+                name = row["name"]
+            db.execute(
+                """INSERT INTO jobs(id,asset,name,kind,image,params,state,stage,created)
+                       VALUES(?,?,?,?,?,?,'queued','Waiting',?)""",
+                (
+                    key,
+                    asset or uuid.uuid4().hex,
+                    name,
+                    kind,
+                    image,
+                    json.dumps(params),
+                    time.time(),
+                ),
+            )
+        return key

@@ -1,5 +1,25 @@
 # Asset Factory
 
+## Run Asset Factory Studio
+
+```bash
+cd ~/app/AI/asset_factory
+~/miniconda3/envs/mia/bin/python -m studio
+```
+
+Open [the local Studio](http://127.0.0.1:8000). Use `--port 8001` if the default port is occupied. The launcher uses this checkout as the asset workspace by default. To index another workspace, pass `--workspace /path/to/workspace`. The existing `mia` environment has the web dependencies. To install them in a fresh environment, run `python -m pip install -r studio/requirements.txt` with that environment's interpreter.
+
+Studio generates props from PNG, JPEG or WebP images. Choose **Generate asset**, set the triangle budget, sampling steps and seed, then **Add to queue**. Open **Job queue** to follow progress and read the execution log. To make a new version of an existing prop, select it and use the plus button in its version history. Select a version to preview or export its GLB. Existing characters and equipment can also be previewed and exported. The viewport supports orbit, zoom, animation playback and scrubbing.
+
+| Component | Responsibility |
+| --- | --- |
+| `studio/server.py`, `studio/catalog.py` | Serve the loopback FastAPI app and index GLBs under `characters/`, `equipment/`, `generated/` and `props/`. Discovery runs at startup, every 30 seconds and on manual rescan. |
+| `studio/static/` | Browser UI and bundled Three.js viewer. The viewer loads from the local server. |
+| `studio/worker.py`, `studio/progress.py` | Run `generate3d.py` and `render3d.py` in subprocesses. A local lock serializes Studio GPU jobs. Generation uses the existing ComfyUI and Pixal3D installation. After an interruption the worker can publish a staged GLB or mark the job for retry in the job queue. |
+| `.asset-factory/`, `props/` | SQLite catalog and queue, uploaded images, logs and thumbnail cache live in the former. Each generated version has its own `props/<asset-id>/<job-id>.glb`. Keep both directories when moving a Studio library. |
+
+The saved Studio smoke test generated a 34,986-triangle UAZ-452 prop from a 35,000-triangle request. Browser checks covered orbit, zoom, character animation, job logs, two versioned exports and the mobile layout. Results and screenshots are in `.asset-factory/qa/`. To check catalog and worker changes without GPU inference, run `~/miniconda3/envs/mia/bin/python -m unittest studio.test_studio -v`.
+
 ## Start here
 
 Work in `~/app/AI/asset_factory` on Ubuntu. Read `experiments/character_pipeline/progress.md` before running a character job. The selected character is `characters/human_male/bald_guy_walking.glb`. Its generation, rig, budget comparison, reference-guided texture repair and walking review are complete. The local release can be reconstructed from three assets and a registration JSON in seconds.

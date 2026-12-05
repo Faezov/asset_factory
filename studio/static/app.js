@@ -1,0 +1,487 @@
+const $ = (id) => document.getElementById(id);
+const paths = {
+  library:
+    '<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
+  queue: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><path d="M5 14h14M7 18h10"/>',
+  cube: '<path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5M3 7l9 5v10"/>',
+  person: '<circle cx="12" cy="7" r="3.7"/><path d="M4.5 21v-2.3a7.5 7.5 0 0 1 15 0V21"/>',
+  equip: '<path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6z"/>',
+  tree: '<path d="m12 2 5 7h-2l4 6h-3l3 4H5l3-4H5l4-6H7zM12 19v3"/>',
+  drive: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 14h18M7 16.5h.1M10 16.5h.1"/>',
+  workspace: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  grid: '<path d="m12 4 10 6-10 7L2 10zm-5 3 10 7m0-7L7 14"/>',
+  wire: '<path d="m12 2 9 6-3 12H6L3 8zm0 0L6 20 21 8H3l15 12z"/>',
+  focus: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="2"/>',
+  expand: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5m0-13 5-5M8 16l-5 5"/>',
+  orbit:
+    '<ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-29 12 12)"/><circle cx="12" cy="12" r="2"/>',
+  search: '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>',
+  refresh: '<path d="M20 8a8 8 0 1 0 1 7M20 3v5h-5"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  upload: '<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  play: '<path d="m7 4 13 8-13 8z"/>',
+  pause: '<path d="M8 4v16m8-16v16"/>',
+  history: '<path d="M4 5v5h5M4 10a8 8 0 1 1 .6 6M12 7v5l3 2"/>',
+  arrow: '<path d="m9 6 6 6-6 6"/>',
+};
+const icon = (n) =>
+  '<i aria-hidden="true"><svg viewBox="0 0 24 24">' + (paths[n] || paths.cube) + "</svg></i>";
+window.icon = icon;
+document.querySelectorAll("[data-icon]").forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
+const categories = { Props: "cube", Characters: "person", Equipment: "equip", Environments: "tree" };
+const esc = (s) =>
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
+const fmt = (n) => Number(n).toLocaleString(),
+  short = (n) =>
+    n >= 1000000 ? (n / 1e6).toFixed(1) + "M" : n >= 1000 ? (n / 1000).toFixed(n < 10000 ? 1 : 0) + "k" : n;
+let assets = [],
+  jobs = [],
+  current,
+  version,
+  page = "library",
+  category = "",
+  selectedJob = "",
+  offset = 0,
+  log = "",
+  target = "",
+  viewer = null,
+  previewId,
+  libraryKey = "",
+  jobKey = "",
+  toastTimer;
+const vOf = (a) => a?.versions.find((v) => v.id === version) || a?.versions[0];
+const asset = () => assets.find((a) => a.id === current);
+function toast(t) {
+  $("toast").textContent = t;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ($("toast").hidden = true), 3500);
+}
+async function api(url, options) {
+  const r = await fetch(url, options);
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({}));
+    throw Error(typeof e.detail === "string" ? e.detail : r.statusText);
+  }
+  return r.json();
+}
+function switchPage(next) {
+  page = next;
+  $("library-page").hidden = page !== "library";
+  $("jobs-page").hidden = page !== "jobs";
+  $("heading").textContent = page === "library" ? "Asset library" : "Job queue";
+  $("crumb").textContent = $("heading").textContent;
+  document
+    .querySelectorAll(".nav")
+    .forEach((b) => b.classList.toggle("active", b.dataset.page === page && !category));
+  subtitle();
+  if (page === "jobs") renderJobs();
+}
+function subtitle() {
+  const count = jobs.filter((j) => j.state === "queued" || j.state === "running").length;
+  $("subtitle").textContent =
+    page === "library"
+      ? fmt(assets.length) + " assets in your local workspace"
+      : count
+        ? count + " active or waiting · One GPU worker"
+        : jobs.length + " jobs in this workspace";
+  $("job-count").textContent = count || "";
+}
+function ordered() {
+  let entries = assets.filter(
+    (a) =>
+      (!category || a.category === category) &&
+      (a.name + " " + a.category + " " + a.versions[0].path)
+        .toLowerCase()
+        .includes($("search").value.toLowerCase()),
+  );
+  if ($("sort").value === "date")
+    return entries.sort((a, b) => b.versions[0].created - a.versions[0].created);
+  if ($("sort").value === "name") return entries.sort((a, b) => a.name.localeCompare(b.name));
+  const groups = Object.keys(categories).map((c) =>
+    entries
+      .filter((a) => a.category === c)
+      .sort((a, b) => {
+        const rank = (x) =>
+          x.versions[0].source_job ? 4 : /^(characters|equipment)\//.test(x.versions[0].path) ? 3 : 1;
+        return rank(b) - rank(a) || a.name.localeCompare(b.name);
+      }),
+  );
+  const items = [];
+  for (let i = 0; i < Math.max(0, ...groups.map((g) => g.length)); i++)
+    groups.forEach((g) => {
+      if (g[i]) items.push(g[i]);
+    });
+  return items;
+}
+function renderCards() {
+  const list = ordered();
+  $("collection-title").textContent = category || "All assets";
+  $("asset-count").textContent = list.length;
+  $("empty").hidden = !!list.length;
+  $("empty").textContent = assets.length
+    ? "No matching assets."
+    : "Generate your first prop or add a GLB to the workspace.";
+  $("cards").innerHTML = list
+    .map((a) => {
+      const v = a.versions[0];
+      return (
+        '<button class="card ' +
+        (a.id === current ? "selected" : "") +
+        '" data-id="' +
+        a.id +
+        '" aria-label="Preview ' +
+        esc(a.name) +
+        '"><div class="thumb">' +
+        (v.thumbnail
+          ? '<img loading="lazy" src="' + v.thumbnail + '" alt="">'
+          : '<span class="pending">' + icon(categories[a.category]) + "</span>") +
+        '<span class="thumb-tag">GLB</span></div><div class="card-info"><span class="card-title">' +
+        esc(a.name) +
+        '</span><span class="card-meta"><span>' +
+        esc(a.category) +
+        "</span><span>" +
+        short(v.triangles) +
+        " tris</span></span></div></button>"
+      );
+    })
+    .join("");
+}
+function renderInspector() {
+  const a = asset(),
+    v = vOf(a);
+  if (!a) {
+    $("inspect").textContent = "Select an asset.";
+    if (previewId !== null) {
+      viewer?.(null);
+      previewId = null;
+    }
+    return;
+  }
+  $("inspect").innerHTML =
+    "<h2>" +
+    esc(a.name) +
+    '</h2><span class="kind">' +
+    icon(categories[a.category]) +
+    esc(a.category) +
+    '</span><dl class="data">' +
+    [
+      ["Triangles", fmt(v.triangles)],
+      ["Meshes", v.meshes],
+      ["Materials", v.materials],
+      ["File size", (v.bytes / 1048576).toFixed(1) + " MB"],
+    ]
+      .map(([k, n]) => "<div><dt>" + k + "</dt><dd>" + n + "</dd></div>")
+      .join("") +
+    '</dl><div class="versions"><label for="version">Version history</label><select id="version">' +
+    a.versions
+      .map(
+        (ver) =>
+          '<option value="' +
+          ver.id +
+          '" ' +
+          (ver.id === v.id ? "selected" : "") +
+          ">v" +
+          ver.number +
+          " · " +
+          (ver.source_job ? "Generated" : "Discovered") +
+          "</option>",
+      )
+      .join("") +
+    '</select></div><div class="inspector-actions"><a class="secondary" href="/api/versions/' +
+    v.id +
+    '/model?download=true">' +
+    icon("download") +
+    "Export GLB</a>" +
+    (a.category === "Props"
+      ? '<button id="new-version" class="square" aria-label="Generate a new version" title="Generate a new version">' +
+        icon("plus") +
+        "</button>"
+      : "") +
+    "</div>";
+  $("version").onchange = (e) => {
+    version = e.target.value;
+    renderInspector();
+  };
+  if ($("new-version")) $("new-version").onclick = () => openForm(a);
+  if (previewId !== v.id && viewer) {
+    previewId = v.id;
+    viewer(v);
+  }
+  if (!$("poster").hidden && v.thumbnail) $("poster").style.backgroundImage = "url(" + v.thumbnail + ")";
+}
+function choose(id) {
+  current = id;
+  version = asset()?.versions[0].id;
+  renderInspector();
+  renderCards();
+}
+function renderLibrary() {
+  $("categories").innerHTML = Object.entries(categories)
+    .map(
+      ([c, i]) =>
+        '<button class="category ' +
+        (c === category ? "active" : "") +
+        '" data-cat="' +
+        c +
+        '" title="' +
+        c +
+        '">' +
+        icon(i) +
+        c +
+        '<span class="counter">' +
+        assets.filter((a) => a.category === c).length +
+        "</span></button>",
+    )
+    .join("");
+  if (!asset()) current = ordered()[0]?.id;
+  renderCards();
+  renderInspector();
+  subtitle();
+}
+$("categories").onclick = (e) => {
+  const b = e.target.closest("[data-cat]");
+  if (b) {
+    category = b.dataset.cat;
+    switchPage("library");
+    renderLibrary();
+    if (asset()?.category !== category && ordered()[0]) choose(ordered()[0].id);
+  }
+};
+document.querySelectorAll("[data-page]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      category = "";
+      switchPage(b.dataset.page);
+      renderLibrary();
+    }),
+);
+document.querySelector(".brand").onclick = () => {
+  category = "";
+  switchPage("library");
+  renderLibrary();
+};
+$("cards").onclick = (e) => {
+  const b = e.target.closest(".card");
+  if (b) {
+    choose(b.dataset.id);
+    if (innerWidth < 800) $("viewer-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+};
+$("search").oninput = renderCards;
+$("sort").onchange = renderCards;
+async function library(force = false) {
+  const data = await api("/api/library" + (force ? "/scan" : ""), force ? { method: "POST" } : undefined);
+  const k = JSON.stringify(data);
+  if (k !== libraryKey) {
+    libraryKey = k;
+    assets = data.assets;
+    $("workspace-name").textContent = data.workspace;
+    renderLibrary();
+  }
+}
+$("scan").onclick = async () => {
+  try {
+    await library(true);
+    toast("Workspace rescanned");
+  } catch (e) {
+    toast(e.message);
+  }
+};
+function openForm(a) {
+  target = a?.id || "";
+  $("generate-form").reset();
+  $("asset-name").value = a?.name || "";
+  $("asset-name").readOnly = !!a;
+  $("file-name").textContent = "Choose an image or drop it here";
+  $("image-preview").hidden = true;
+  $("form-title").textContent = a ? "Generate a new version" : "Generate a prop";
+  $("form-error").textContent = "";
+  $("generate-dialog").showModal();
+}
+$("create").onclick = () => openForm();
+$("close").onclick = () => $("generate-dialog").close();
+let blobUrl;
+$("image").onchange = () => {
+  const f = $("image").files[0];
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  if (f) {
+    blobUrl = URL.createObjectURL(f);
+    $("image-preview").src = blobUrl;
+    $("image-preview").hidden = false;
+    $("file-name").textContent = f.name;
+    if (!$("asset-name").value) $("asset-name").value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ");
+  }
+};
+$("generate-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = e.submitter;
+  btn.disabled = true;
+  const data = new FormData(e.target);
+  if (target) data.set("asset", target);
+  try {
+    const j = await api("/api/jobs", { method: "POST", body: data });
+    $("generate-dialog").close();
+    category = "";
+    selectJob(j.id);
+    await getJobs();
+    switchPage("jobs");
+  } catch (err) {
+    $("form-error").textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+function selectJob(id) {
+  selectedJob = id;
+  offset = 0;
+  log = "";
+}
+function renderJobs() {
+  if (!selectedJob && jobs.length) selectJob(jobs[0].id);
+  $("jobs-list").innerHTML = jobs.length
+    ? jobs
+        .map(
+          (j) =>
+            '<button class="job-row ' +
+            (j.id === selectedJob ? "selected" : "") +
+            '" data-job="' +
+            j.id +
+            '"><span><strong>' +
+            esc(j.name) +
+            "</strong><small>" +
+            new Date(j.created * 1000).toLocaleString() +
+            '</small></span><span class="job-state ' +
+            esc(j.state) +
+            '">' +
+            esc(j.state) +
+            "</span>" +
+            icon("arrow") +
+            "</button>",
+        )
+        .join("")
+    : '<p class="empty">No jobs yet. Generate a prop from a reference image to get started.</p>';
+  const j = jobs.find((j) => j.id === selectedJob);
+  $("job-detail").hidden = !j;
+  if (!j) return;
+  const active = j.state === "running" || j.state === "queued";
+  const node = j.progress,
+    steps = node?.total > 0;
+  const duration = j.started && j.finished ? Math.max(0, Math.round(j.finished - j.started)) : null;
+  const timeText = duration === null ? "" : " · " + Math.floor(duration / 60) + "m " + (duration % 60) + "s";
+  const detail = node
+    ? " · " + esc(node.node) + (steps ? " (" + Number(node.value) + " / " + Number(node.total) + ")" : "")
+    : "";
+
+  $("job-detail").innerHTML =
+    "<h2>" +
+    esc(j.name) +
+    "</h2><p>" +
+    esc(j.stage) +
+    detail +
+    timeText +
+    " · " +
+    fmt(j.params.triangles) +
+    " target triangles · " +
+    j.params.steps +
+    " steps · Seed " +
+    j.params.seed +
+    "</p>" +
+    (active
+      ? '<progress aria-label="' +
+        esc(node?.node || j.stage) +
+        '" ' +
+        (steps ? 'value="' + Number(node.value) + '" max="' + Number(node.total) + '"' : "") +
+        "></progress>"
+      : "") +
+    (j.error ? "<p>" + esc(j.error) + "</p>" : "") +
+    (j.state === "completed"
+      ? '<button id="view-result" class="secondary">Open generated version ' + icon("arrow") + "</button>"
+      : !active
+        ? '<button id="retry" class="secondary">Retry job</button>'
+        : "") +
+    '<p>Execution log</p><pre id="log"></pre>';
+  $("log").textContent = log || "Waiting for worker output…";
+  if ($("view-result"))
+    $("view-result").onclick = async () => {
+      await library();
+      category = "";
+      switchPage("library");
+      choose(j.asset);
+      version = j.id;
+      renderInspector();
+    };
+  if ($("retry"))
+    $("retry").onclick = async () => {
+      try {
+        const next = await api("/api/jobs/" + j.id + "/retry", { method: "POST" });
+        selectJob(next.id);
+        await getJobs();
+      } catch (e) {
+        toast(e.message);
+      }
+    };
+}
+$("jobs-list").onclick = (e) => {
+  const b = e.target.closest("[data-job]");
+  if (b) {
+    selectJob(b.dataset.job);
+    renderJobs();
+  }
+};
+async function getJobs() {
+  const list = await api("/api/jobs");
+  const k = JSON.stringify(list);
+  if (k !== jobKey) {
+    jobs = list;
+    jobKey = k;
+    subtitle();
+    if (page === "jobs") renderJobs();
+  }
+}
+async function poll() {
+  try {
+    await getJobs();
+    if (page === "jobs" && selectedJob) {
+      const id = selectedJob,
+        from = offset;
+      const d = await api("/api/jobs/" + id + "/logs?offset=" + from);
+      if (id === selectedJob && from === offset) {
+        offset = d.offset;
+        log = (log + d.text).slice(-150000);
+        const el = $("log");
+        if (el && log && (d.text || el.textContent !== log)) {
+          const bottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 20;
+          el.textContent = log;
+          if (bottom) el.scrollTop = el.scrollHeight;
+        }
+      }
+    }
+    $("connection").textContent = "Local session";
+  } catch (e) {
+    $("connection").textContent = "Disconnected";
+  }
+  setTimeout(poll, 1200);
+}
+try {
+  const { createViewer } = await import("./viewer.js");
+  viewer = createViewer();
+} catch (e) {
+  for (const id of ["grid", "wire", "reset"]) $(id).disabled = true;
+  viewer = (v) => {
+    $("poster").style.backgroundImage = v?.thumbnail ? "url(" + v.thumbnail + ")" : "none";
+    $("view-message").textContent = "WebGL unavailable · Static preview";
+  };
+}
+try {
+  await library();
+} catch (e) {
+  toast(e.message);
+}
+poll();
+setInterval(() => library().catch(() => {}), 4500);

@@ -29,3 +29,7 @@
 __pycache__/
 *.pyc
 /experiments/equipment/**/build.lock
+
+# Local Studio database, worker logs, thumbnails and user-built props
+/.asset-factory/
+/props/
