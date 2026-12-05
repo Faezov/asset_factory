@@ -11,6 +11,8 @@ Open [the local Studio](http://127.0.0.1:8000). Use `--port 8001` if the default
 
 Studio generates props from PNG, JPEG or WebP images. Choose **Generate asset**, set the triangle budget, sampling steps and seed, then **Add to queue**. Open **Job queue** to follow progress and read the execution log. To make a new version of an existing prop, select it and use the plus button in its version history. Select a version to preview or export its GLB. Existing characters and equipment can also be previewed and exported. The viewport supports orbit, zoom, animation playback and scrubbing.
 
+To curate the library, select an asset and choose **Remove from library** in the inspector. The confirmation applies to all versions of the named asset. The GLBs stay in their original locations. Studio remembers the choice across rescans and restarts. Open **Removed assets** in the sidebar and choose **Restore** to bring the asset back with its version history. If a queued job finishes after removal, its output becomes available when you restore the asset.
+
 | Component | Responsibility |
 | --- | --- |
 | `studio/server.py`, `studio/catalog.py` | Serve the loopback FastAPI app and index GLBs under `characters/`, `equipment/`, `generated/` and `props/`. Discovery runs at startup, every 30 seconds and on manual rescan. |

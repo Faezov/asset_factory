@@ -560,6 +560,37 @@ h1 {
   width: 32px;
   height: 32px;
 }
+.remove-link {
+  margin-top: 8px;
+  padding: 5px 0;
+  font-size: 12px;
+  background: transparent;
+}
+.remove-link:hover {
+  color: #ffae97;
+}
+.remove-link svg {
+  width: 14px;
+  height: 14px;
+}
+.removed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.removed-row small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+#remove-description {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 .collection-head {
   margin: 27px 0 15px;
 }

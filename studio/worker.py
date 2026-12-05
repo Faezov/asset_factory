@@ -203,8 +203,8 @@ def main(root):
                         (time.time(), row["id"]),
                     )
                 else:
-                    preview = db.execute("""SELECT v.* FROM versions v JOIN assets a ON a.id=v.asset
-                       WHERE present=1 AND thumbnail='pending'
+                    preview = db.execute("""SELECT v.* FROM library_versions v JOIN assets a ON a.id=v.asset
+                       WHERE thumbnail='pending'
                        ORDER BY (source_job IS NOT NULL) DESC,(a.category='Props') DESC,
                        (v.path LIKE 'equipment/%' OR v.path LIKE 'characters/%') DESC,created DESC LIMIT 1""").fetchone()
             if row:

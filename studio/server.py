@@ -32,7 +32,7 @@ def app_for(workspace):
             if proc is None or proc.poll() is not None:
                 with c.db() as db:
                     pending = db.execute("""SELECT EXISTS(SELECT 1 FROM jobs WHERE state IN ('queued','running')) OR
-                              EXISTS(SELECT 1 FROM versions WHERE present=1 AND thumbnail='pending')""").fetchone()[
+                              EXISTS(SELECT 1 FROM library_versions WHERE thumbnail='pending')""").fetchone()[
                         0
                     ]
                 if pending:
@@ -77,7 +77,22 @@ def app_for(workspace):
 
     @app.get("/api/library")
     def library():
-        return {"assets": c.assets(), "workspace": c.root.name}
+        return {"assets": c.assets(), "removed": c.removed_assets(), "workspace": c.root.name}
+
+    def change_removal(key, removed):
+        try:
+            c.set_removed(key, removed)
+        except KeyError:
+            raise HTTPException(404, "Asset not found")
+        return {"removed": removed}
+
+    @app.post("/api/assets/{key}/remove")
+    def remove(key: str):
+        return change_removal(key, True)
+
+    @app.post("/api/assets/{key}/restore")
+    def restore(key: str):
+        return change_removal(key, False)
 
     @app.post("/api/library/scan")
     def scan():
@@ -91,7 +106,7 @@ def app_for(workspace):
     def version(key):
         with c.db() as db:
             v = db.execute(
-                "SELECT v.*,a.name FROM versions v JOIN assets a ON a.id=v.asset WHERE v.id=? AND present=1",
+                "SELECT v.*,a.name FROM library_versions v JOIN assets a ON a.id=v.asset WHERE v.id=?",
                 (key,),
             ).fetchone()
         if not v:
@@ -174,11 +189,14 @@ def app_for(workspace):
         # Reuse the reference, parameters and intended asset identity, including a first version.
         new = uuid.uuid4().hex
         with c.db() as db:
-            db.execute(
+            inserted = db.execute(
                 """INSERT INTO jobs(id,asset,name,image,params,state,stage,created)
-                SELECT ?,asset,name,image,params,'queued','Waiting',? FROM jobs WHERE id=?""",
+                SELECT ?,asset,name,image,params,'queued','Waiting',? FROM jobs WHERE id=?
+                AND asset NOT IN (SELECT asset FROM removed_assets)""",
                 (new, time.time(), key),
             )
+            if not inserted.rowcount:
+                raise HTTPException(409, "Restore the asset before retrying this job")
         return c.job(new)
 
     @app.get("/api/jobs/{key}/logs")

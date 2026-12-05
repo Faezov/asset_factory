@@ -21,6 +21,7 @@ const paths = {
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
   upload: '<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  trash: '<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
   play: '<path d="m7 4 13 8-13 8z"/>',
   pause: '<path d="M8 4v16m8-16v16"/>',
   history: '<path d="M4 5v5h5M4 10a8 8 0 1 1 .6 6M12 7v5l3 2"/>',
@@ -40,6 +41,7 @@ const fmt = (n) => Number(n).toLocaleString(),
   short = (n) =>
     n >= 1000000 ? (n / 1e6).toFixed(1) + "M" : n >= 1000 ? (n / 1000).toFixed(n < 10000 ? 1 : 0) + "k" : n;
 let assets = [],
+  removed = [],
   jobs = [],
   current,
   version,
@@ -74,22 +76,26 @@ function switchPage(next) {
   page = next;
   $("library-page").hidden = page !== "library";
   $("jobs-page").hidden = page !== "jobs";
-  $("heading").textContent = page === "library" ? "Asset library" : "Job queue";
+  $("removed-page").hidden = page !== "removed";
+  $("heading").textContent = { library: "Asset library", jobs: "Job queue", removed: "Removed assets" }[page];
   $("crumb").textContent = $("heading").textContent;
   document
     .querySelectorAll(".nav")
     .forEach((b) => b.classList.toggle("active", b.dataset.page === page && !category));
   subtitle();
   if (page === "jobs") renderJobs();
+  if (page === "removed") renderRemoved();
 }
 function subtitle() {
   const count = jobs.filter((j) => j.state === "queued" || j.state === "running").length;
   $("subtitle").textContent =
     page === "library"
       ? fmt(assets.length) + " assets in your local workspace"
-      : count
-        ? count + " active or waiting · One GPU worker"
-        : jobs.length + " jobs in this workspace";
+      : page === "removed"
+        ? "Restore an asset to bring its versions back into the library."
+        : count
+          ? count + " active or waiting · One GPU worker"
+          : jobs.length + " jobs in this workspace";
   $("job-count").textContent = count || "";
 }
 function ordered() {
@@ -203,12 +209,22 @@ function renderInspector() {
         icon("plus") +
         "</button>"
       : "") +
-    "</div>";
+    '</div><button class="link remove-link" id="remove-asset">' + icon("trash") + "Remove from library</button>";
   $("version").onchange = (e) => {
     version = e.target.value;
     renderInspector();
   };
   if ($("new-version")) $("new-version").onclick = () => openForm(a);
+  $("remove-asset").onclick = () => {
+    const dialog = $("remove-dialog");
+    $("remove-description").textContent =
+      "“" + a.name + "” and all its versions will move to Removed assets. The files stay on disk.";
+    dialog.returnValue = "";
+    dialog.onclose = () => {
+      if (dialog.returnValue === "remove") changeRemoval(a, true);
+    };
+    dialog.showModal();
+  };
   if (previewId !== v.id && viewer) {
     previewId = v.id;
     viewer(v);
@@ -239,18 +255,41 @@ function renderLibrary() {
         "</span></button>",
     )
     .join("");
-  if (!asset()) current = ordered()[0]?.id;
+  const visible = ordered();
+  if (!visible.some((a) => a.id === current)) current = visible[0]?.id;
   renderCards();
   renderInspector();
   subtitle();
 }
+function renderRemoved() {
+  $("removed-list").innerHTML = removed.map((a) => `
+    <div class="removed-row">
+      <div><strong>${esc(a.name)}</strong><small>${esc(a.path)}</small></div>
+      <button class="secondary" data-restore="${esc(a.id)}" aria-label="Restore ${esc(a.name)}">Restore</button>
+    </div>`).join("") || '<p class="empty">No removed assets.</p>';
+}
+async function changeRemoval(a, remove) {
+  try {
+    await api("/api/assets/" + a.id + (remove ? "/remove" : "/restore"), { method: "POST" });
+    await library();
+    toast(a.name + (remove ? " removed from library." : " restored to library."));
+  } catch (e) {
+    toast(e.message);
+  }
+}
+$("removed-list").onclick = (event) => {
+  const button = event.target.closest("[data-restore]");
+  if (button) {
+    const a = removed.find((entry) => entry.id === button.dataset.restore);
+    if (a) changeRemoval(a, false);
+  }
+};
 $("categories").onclick = (e) => {
   const b = e.target.closest("[data-cat]");
   if (b) {
     category = b.dataset.cat;
     switchPage("library");
     renderLibrary();
-    if (asset()?.category !== category && ordered()[0]) choose(ordered()[0].id);
   }
 };
 document.querySelectorAll("[data-page]").forEach(
@@ -273,7 +312,7 @@ $("cards").onclick = (e) => {
     if (innerWidth < 800) $("viewer-panel").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 };
-$("search").oninput = renderCards;
+$("search").oninput = renderLibrary;
 $("sort").onchange = renderCards;
 async function library(force = false) {
   const data = await api("/api/library" + (force ? "/scan" : ""), force ? { method: "POST" } : undefined);
@@ -281,8 +320,11 @@ async function library(force = false) {
   if (k !== libraryKey) {
     libraryKey = k;
     assets = data.assets;
+    removed = data.removed;
     $("workspace-name").textContent = data.workspace;
     renderLibrary();
+    if (page === "removed") renderRemoved();
+    if (page === "jobs") renderJobs();
   }
 }
 $("scan").onclick = async () => {
@@ -370,6 +412,7 @@ function renderJobs() {
   $("job-detail").hidden = !j;
   if (!j) return;
   const active = j.state === "running" || j.state === "queued";
+  const isRemoved = removed.some((a) => a.id === j.asset);
   const node = j.progress,
     steps = node?.total > 0;
   const duration = j.started && j.finished ? Math.max(0, Math.round(j.finished - j.started)) : null;
@@ -400,17 +443,21 @@ function renderJobs() {
         "></progress>"
       : "") +
     (j.error ? "<p>" + esc(j.error) + "</p>" : "") +
-    (j.state === "completed"
-      ? '<button id="view-result" class="secondary">Open generated version ' + icon("arrow") + "</button>"
-      : !active
-        ? '<button id="retry" class="secondary">Retry job</button>'
-        : "") +
+    (isRemoved
+      ? "<p>This asset is in Removed assets.</p>"
+      : j.state === "completed"
+        ? '<button id="view-result" class="secondary">Open generated version ' + icon("arrow") + "</button>"
+        : !active
+          ? '<button id="retry" class="secondary">Retry job</button>'
+          : "") +
     '<p>Execution log</p><pre id="log"></pre>';
   $("log").textContent = log || "Waiting for worker output…";
   if ($("view-result"))
     $("view-result").onclick = async () => {
       await library();
+      if (!assets.some((a) => a.id === j.asset)) return toast("This asset is unavailable in the library.");
       category = "";
+      $("search").value = "";
       switchPage("library");
       choose(j.asset);
       version = j.id;

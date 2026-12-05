@@ -107,6 +107,39 @@ class StudioTest(unittest.TestCase):
         self.store.scan()
         self.assertEqual(self.store.assets(), [])
 
+    def test_removal_survives_rescan_and_queued_version_publication(self):
+        original = self.root / "generated" / "crate.glb"
+        original.parent.mkdir()
+        original.write_bytes(triangle())
+        self.store.scan()
+        (asset,) = self.store.assets()
+        key = asset["id"]
+        job = self.store.create_job("Crate", key, "unused.png", {})
+        self.store.set_removed(key, True)
+        self.store.set_removed(key, True)
+        with self.assertRaises(ValueError):
+            self.store.create_job("Crate", key, "unused.png", {})
+
+        # Publish a version already queued at removal time, using a staged GLB.
+        output = self.store.home / "jobs" / job / "output"
+        output.mkdir(parents=True)
+        (output / "crate.glb").write_bytes(triangle())
+        with patch("studio.worker.thumbnail", side_effect=AssertionError("Removed asset preview")):
+            worker(self.root)
+        reopened = Catalog(self.root)
+        reopened.init()
+        reopened.scan()
+        self.assertEqual(reopened.assets(), [])
+        self.assertEqual([r["id"] for r in reopened.removed_assets()], [key])
+        self.assertEqual(reopened.job(job)["state"], "completed")
+        reopened.set_removed(key, False)
+        reopened.set_removed(key, False)
+        self.assertEqual(reopened.removed_assets(), [])
+        (restored,) = reopened.assets()
+        self.assertEqual([v["id"] for v in restored["versions"]], [job, key])
+        for v in restored["versions"]:
+            self.assertEqual((self.root / v["path"]).read_bytes(), triangle())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -77,6 +77,12 @@ CREATE TABLE IF NOT EXISTS versions (
  info TEXT NOT NULL, present INTEGER NOT NULL DEFAULT 1, thumbnail TEXT NOT NULL DEFAULT 'pending',
  source_job TEXT, UNIQUE(asset,number)
 );
+CREATE TABLE IF NOT EXISTS removed_assets (
+ asset TEXT PRIMARY KEY REFERENCES assets(id), removed_at REAL NOT NULL
+);
+CREATE VIEW IF NOT EXISTS library_versions AS
+ SELECT v.* FROM versions v WHERE v.present=1
+ AND NOT EXISTS (SELECT 1 FROM removed_assets r WHERE r.asset=v.asset);
 CREATE TABLE IF NOT EXISTS jobs (
  id TEXT PRIMARY KEY, asset TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'prop',
  image TEXT NOT NULL, params TEXT NOT NULL, state TEXT NOT NULL, stage TEXT NOT NULL,
@@ -178,8 +184,8 @@ class Catalog:
 
     def assets(self):
         with self.db() as db:
-            rows = db.execute("""SELECT a.name,a.category,v.* FROM assets a JOIN versions v ON v.asset=a.id
-                               WHERE present=1 ORDER BY a.name COLLATE NOCASE,number DESC""").fetchall()
+            rows = db.execute("""SELECT a.name,a.category,v.* FROM assets a JOIN library_versions v ON v.asset=a.id
+                               ORDER BY a.name COLLATE NOCASE,number DESC""").fetchall()
         groups = {}
         for row in rows:
             r = dict(row)
@@ -196,6 +202,25 @@ class Catalog:
                 }
             )
         return list(groups.values())
+
+    def removed_assets(self):
+        with self.db() as db:
+            return [dict(row) for row in db.execute("""
+                SELECT a.id, a.name, (SELECT path FROM versions WHERE asset=a.id
+                                     ORDER BY number LIMIT 1) AS path
+                FROM removed_assets r JOIN assets a ON a.id=r.asset
+                ORDER BY r.removed_at DESC, a.id
+            """)]
+
+    def set_removed(self, key, removed):
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT 1 FROM assets WHERE id=?", (key,)).fetchone():
+                raise KeyError(key)
+            if removed:
+                db.execute("INSERT OR IGNORE INTO removed_assets VALUES(?,?)", (key, time.time()))
+            else:
+                db.execute("DELETE FROM removed_assets WHERE asset=?", (key,))
 
     def job(self, key):
         with self.db() as db:
@@ -225,7 +250,9 @@ class Catalog:
         key = uuid.uuid4().hex
         with self.db() as db:
             if asset:
-                row = db.execute("SELECT name,category FROM assets WHERE id=?", (asset,)).fetchone()
+                db.execute("BEGIN IMMEDIATE")
+                row = db.execute("""SELECT name,category FROM assets WHERE id=?
+                    AND id NOT IN (SELECT asset FROM removed_assets)""", (asset,)).fetchone()
                 if not row or row["category"] != "Props":
                     raise ValueError("Select an existing prop for a new version")
                 name = row["name"]

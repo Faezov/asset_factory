@@ -22,6 +22,7 @@
         <button class="nav" data-page="jobs">
           <i data-icon="queue"></i>Job queue<span id="job-count" class="counter"></span>
         </button>
+        <button class="nav" data-page="removed" title="Removed assets"><i data-icon="trash"></i>Removed assets</button>
         <div class="section-label categories-label">Categories</div>
         <div id="categories"></div>
       </div>
@@ -136,8 +137,21 @@
           <div id="jobs-list"></div>
           <section id="job-detail" hidden></section>
         </section>
+        <section id="removed-page" hidden aria-label="Removed assets">
+          <div id="removed-list"></div>
+        </section>
       </div>
     </main>
+    <dialog id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-description">
+      <form method="dialog">
+        <div class="dialog-heading"><h2 id="remove-title">Remove from library?</h2></div>
+        <p id="remove-description"></p>
+        <div class="form-footer">
+          <button class="secondary" value="cancel" autofocus>Cancel</button>
+          <button class="primary" value="remove">Remove from library</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="generate-dialog">
       <form id="generate-form">
         <div class="dialog-heading">
