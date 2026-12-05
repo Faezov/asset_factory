@@ -562,14 +562,23 @@ h1 {
 }
 .remove-link {
   margin-top: 8px;
-  padding: 5px 0;
+  width: 100%;
+  padding: 8px;
   font-size: 12px;
-  background: transparent;
 }
-.remove-link:hover {
-  color: #ffae97;
+.remove-link,
+.card-remove {
+  color: #f2c6b5;
+  border: 1px solid #735c54;
+  background: #302a29;
 }
-.remove-link svg {
+.remove-link:hover,
+.card-remove:hover {
+  background: #44342f;
+  border-color: #ba8976;
+}
+.remove-link svg,
+.card-remove svg {
   width: 14px;
   height: 14px;
 }
@@ -587,9 +596,12 @@ h1 {
   margin-top: 4px;
   overflow-wrap: anywhere;
 }
+#remove-title,
+#remove-description {
+  overflow-wrap: anywhere;
+}
 #remove-description {
   line-height: 1.5;
-  overflow-wrap: anywhere;
 }
 .collection-head {
   margin: 27px 0 15px;
@@ -663,7 +675,13 @@ select {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
+.asset-tile {
+  position: relative;
+  min-width: 0;
+}
 .card {
+  display: block;
+  width: 100%;
   min-width: 0;
   padding: 0;
   overflow: hidden;
@@ -708,18 +726,22 @@ select {
   height: 34px;
   stroke-width: 1;
 }
-.thumb-tag {
+.card-remove {
   position: absolute;
   right: 8px;
   top: 8px;
-  font:
-    9px ui-monospace,
-    monospace;
-  letter-spacing: 0.5px;
-  color: #c7cbc8;
-  background: #232728b3;
-  padding: 3px 5px;
-  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+@media (pointer: coarse) {
+  .card-remove {
+    min-height: 44px;
+  }
 }
 .card-info {
   padding: 10px 12px 11px;

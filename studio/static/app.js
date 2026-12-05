@@ -137,7 +137,7 @@ function renderCards() {
     .map((a) => {
       const v = a.versions[0];
       return (
-        '<button class="card ' +
+        '<div class="asset-tile"><button class="card ' +
         (a.id === current ? "selected" : "") +
         '" data-id="' +
         a.id +
@@ -147,13 +147,15 @@ function renderCards() {
         (v.thumbnail
           ? '<img loading="lazy" src="' + v.thumbnail + '" alt="">'
           : '<span class="pending">' + icon(categories[a.category]) + "</span>") +
-        '<span class="thumb-tag">GLB</span></div><div class="card-info"><span class="card-title">' +
+        '</div><div class="card-info"><span class="card-title">' +
         esc(a.name) +
         '</span><span class="card-meta"><span>' +
         esc(a.category) +
         "</span><span>" +
         short(v.triangles) +
-        " tris</span></span></div></button>"
+        ' tris</span></span></div></button><button class="card-remove" data-remove="' +
+        esc(a.id) + '" aria-label="Remove ' + esc(a.name) + ' from library" aria-haspopup="dialog">' +
+        icon("trash") + 'Remove</button></div>'
       );
     })
     .join("");
@@ -209,22 +211,14 @@ function renderInspector() {
         icon("plus") +
         "</button>"
       : "") +
-    '</div><button class="link remove-link" id="remove-asset">' + icon("trash") + "Remove from library</button>";
+    '</div><button class="secondary remove-link" id="remove-asset" aria-haspopup="dialog">' +
+    icon("trash") + "Remove from library</button>";
   $("version").onchange = (e) => {
     version = e.target.value;
     renderInspector();
   };
   if ($("new-version")) $("new-version").onclick = () => openForm(a);
-  $("remove-asset").onclick = () => {
-    const dialog = $("remove-dialog");
-    $("remove-description").textContent =
-      "“" + a.name + "” and all its versions will move to Removed assets. The files stay on disk.";
-    dialog.returnValue = "";
-    dialog.onclose = () => {
-      if (dialog.returnValue === "remove") changeRemoval(a, true);
-    };
-    dialog.showModal();
-  };
+  $("remove-asset").onclick = () => confirmRemoval(a);
   if (previewId !== v.id && viewer) {
     previewId = v.id;
     viewer(v);
@@ -268,6 +262,15 @@ function renderRemoved() {
       <button class="secondary" data-restore="${esc(a.id)}" aria-label="Restore ${esc(a.name)}">Restore</button>
     </div>`).join("") || '<p class="empty">No removed assets.</p>';
 }
+function confirmRemoval(a) {
+  const dialog = $("remove-dialog");
+  $("remove-title").textContent = "Remove “" + a.name + "” from the library?";
+  dialog.returnValue = "";
+  dialog.onclose = () => {
+    if (dialog.returnValue === "remove") changeRemoval(a, true);
+  };
+  dialog.showModal();
+}
 async function changeRemoval(a, remove) {
   try {
     await api("/api/assets/" + a.id + (remove ? "/remove" : "/restore"), { method: "POST" });
@@ -306,6 +309,12 @@ document.querySelector(".brand").onclick = () => {
   renderLibrary();
 };
 $("cards").onclick = (e) => {
+  const remove = e.target.closest("[data-remove]");
+  if (remove) {
+    const a = assets.find((entry) => entry.id === remove.dataset.remove);
+    if (a) confirmRemoval(a);
+    return;
+  }
   const b = e.target.closest(".card");
   if (b) {
     choose(b.dataset.id);
