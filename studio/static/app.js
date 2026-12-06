@@ -92,7 +92,7 @@ function subtitle() {
     page === "library"
       ? fmt(assets.length) + " assets in your local workspace"
       : page === "removed"
-        ? "Restore an asset to bring its versions back into the library."
+        ? "Restore assets to the library or delete their GLBs from disk."
         : count
           ? count + " active or waiting · One GPU worker"
           : jobs.length + " jobs in this workspace";
@@ -259,32 +259,48 @@ function renderRemoved() {
   $("removed-list").innerHTML = removed.map((a) => `
     <div class="removed-row">
       <div><strong>${esc(a.name)}</strong><small>${esc(a.path)}</small></div>
-      <button class="secondary" data-restore="${esc(a.id)}" aria-label="Restore ${esc(a.name)}">Restore</button>
+      <div class="removed-actions">
+        <button class="secondary" data-restore="${esc(a.id)}" aria-label="Restore ${esc(a.name)}" ${a.deleting ? "disabled" : ""}>Restore</button>
+        <button class="secondary delete-button" data-delete="${esc(a.id)}" aria-haspopup="dialog" aria-label="Delete ${esc(a.name)} permanently">${icon("trash")}${a.deleting ? "Finish deletion" : "Delete permanently"}</button>
+      </div>
     </div>`).join("") || '<p class="empty">No removed assets.</p>';
 }
-function confirmRemoval(a) {
+function confirmRemoval(a, permanent = false) {
   const dialog = $("remove-dialog");
-  $("remove-title").textContent = "Remove “" + a.name + "” from the library?";
+  $("remove-title").textContent = permanent ? "Permanently delete “" + a.name + "”?" : "Remove “" + a.name + "” from the library?";
+  $("remove-description").textContent = permanent
+    ? (a.version_count === 1
+        ? "This deletes 1 GLB version from disk."
+        : "This deletes all " + a.version_count + " GLB versions from disk, including the file below.") +
+      " This cannot be undone."
+    : "All versions move to Removed assets, where you can restore them. The files stay on disk.";
+  $("delete-path").textContent = permanent ? a.path : "";
+  $("delete-path").hidden = !permanent;
+  $("confirm-remove").textContent = permanent ? "Delete permanently" : "Remove from library";
+  $("confirm-remove").classList.toggle("delete-button", permanent);
   dialog.returnValue = "";
   dialog.onclose = () => {
-    if (dialog.returnValue === "remove") changeRemoval(a, true);
+    if (dialog.returnValue === "remove") changeRemoval(a, permanent ? "delete" : "remove");
   };
   dialog.showModal();
 }
-async function changeRemoval(a, remove) {
+async function changeRemoval(a, action) {
   try {
-    await api("/api/assets/" + a.id + (remove ? "/remove" : "/restore"), { method: "POST" });
+    await api("/api/assets/" + a.id + "/" + action, { method: "POST" });
     await library();
-    toast(a.name + (remove ? " removed from library." : " restored to library."));
+    toast(a.name + { remove: " removed from library.", restore: " restored to library.", delete: " permanently deleted." }[action]);
   } catch (e) {
     toast(e.message);
+    await library().catch(() => {});
   }
 }
 $("removed-list").onclick = (event) => {
-  const button = event.target.closest("[data-restore]");
+  const button = event.target.closest("[data-restore], [data-delete]");
   if (button) {
-    const a = removed.find((entry) => entry.id === button.dataset.restore);
-    if (a) changeRemoval(a, false);
+    const a = removed.find((entry) => entry.id === (button.dataset.delete || button.dataset.restore));
+    if (!a) return;
+    if (button.dataset.delete) confirmRemoval(a, true);
+    else changeRemoval(a, "restore");
   }
 };
 $("categories").onclick = (e) => {
@@ -452,7 +468,9 @@ function renderJobs() {
         "></progress>"
       : "") +
     (j.error ? "<p>" + esc(j.error) + "</p>" : "") +
-    (isRemoved
+    (!j.asset
+      ? "<p>This asset was permanently deleted.</p>"
+      : isRemoved
       ? "<p>This asset is in Removed assets.</p>"
       : j.state === "completed"
         ? '<button id="view-result" class="secondary">Open generated version ' + icon("arrow") + "</button>"

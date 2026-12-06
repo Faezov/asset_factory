@@ -84,6 +84,8 @@ def app_for(workspace):
             c.set_removed(key, removed)
         except KeyError:
             raise HTTPException(404, "Asset not found")
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
         return {"removed": removed}
 
     @app.post("/api/assets/{key}/remove")
@@ -93,6 +95,18 @@ def app_for(workspace):
     @app.post("/api/assets/{key}/restore")
     def restore(key: str):
         return change_removal(key, False)
+
+    @app.post("/api/assets/{key}/delete")
+    def delete(key: str):
+        try:
+            c.delete_removed(key)
+        except KeyError:
+            raise HTTPException(404, "Asset not found")
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except OSError as exc:
+            raise HTTPException(409, f"Could not finish deletion: {exc}. Check the file and retry.") from exc
+        return {"deleted": True}
 
     @app.post("/api/library/scan")
     def scan():
@@ -192,11 +206,11 @@ def app_for(workspace):
             inserted = db.execute(
                 """INSERT INTO jobs(id,asset,name,image,params,state,stage,created)
                 SELECT ?,asset,name,image,params,'queued','Waiting',? FROM jobs WHERE id=?
-                AND asset NOT IN (SELECT asset FROM removed_assets)""",
+                AND asset<>'' AND asset NOT IN (SELECT asset FROM removed_assets)""",
                 (new, time.time(), key),
             )
             if not inserted.rowcount:
-                raise HTTPException(409, "Restore the asset before retrying this job")
+                raise HTTPException(409, "This job belongs to a removed or deleted asset")
         return c.job(new)
 
     @app.get("/api/jobs/{key}/logs")

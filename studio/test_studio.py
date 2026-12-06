@@ -2,6 +2,7 @@
 
 import fcntl
 import json
+import os
 from pathlib import Path
 import struct
 import tempfile
@@ -139,6 +140,98 @@ class StudioTest(unittest.TestCase):
         self.assertEqual([v["id"] for v in restored["versions"]], [job, key])
         for v in restored["versions"]:
             self.assertEqual((self.root / v["path"]).read_bytes(), triangle())
+
+    def test_permanent_deletion_all_versions_and_interruption(self):
+        source = self.root / "generated" / "crate.glb"
+        source.parent.mkdir()
+        source.write_bytes(triangle())
+        sibling = source.with_suffix(".blend")
+        sibling.write_bytes(b"keep")
+        self.store.scan()
+        (asset,) = self.store.assets()
+        key = asset["id"]
+        with self.assertRaisesRegex(ValueError, "Removed assets"):
+            self.store.delete_removed(key)
+        job = self.store.create_job("Crate", key, "ref.png", {})
+        self.store.set_removed(key, True)
+        with self.assertRaisesRegex(ValueError, "jobs"):
+            self.store.delete_removed(key)
+        self.assertTrue(source.is_file())
+        output = self.store.home / "jobs" / job / "output"
+        output.mkdir(parents=True)
+        (output / "generated.glb").write_bytes(triangle())
+        worker(self.root)
+        version = self.root / "props" / key / (job + ".glb")
+        thumb = self.store.home / "thumbs" / (key + ".webp")
+        thumb.write_bytes(b"preview")
+
+        unlink = os.unlink
+        def interrupt(name, *, dir_fd):
+            if name == job + ".glb":
+                raise PermissionError("Disk error")
+            unlink(name, dir_fd=dir_fd)
+
+        with patch("studio.catalog.os.unlink", side_effect=interrupt), self.assertRaises(PermissionError):
+            self.store.delete_removed(key)
+        reopened = Catalog(self.root)
+        reopened.init()
+        reopened.scan()
+        (entry,) = reopened.removed_assets()
+        self.assertTrue(entry["deleting"])
+        self.assertEqual(entry["version_count"], 2)
+        with self.assertRaisesRegex(ValueError, "deletion has started"):
+            reopened.set_removed(key, False)
+        reopened.delete_removed(key)
+        reopened.scan()
+        self.assertEqual(reopened.assets(), [])
+        self.assertEqual(reopened.removed_assets(), [])
+        for path in (source, version, thumb):
+            self.assertFalse(path.exists())
+        self.assertEqual(sibling.read_bytes(), b"keep")
+        self.assertEqual(reopened.job(job)["asset"], "")
+        self.assertTrue((output.parent / "output.log").is_file())
+
+    def test_deleting_a_link_preserves_the_other_asset(self):
+        folder = self.root / "equipment"
+        folder.mkdir()
+        target = folder / "vest.glb"
+        target.write_bytes(triangle())
+        link = folder / "vest_copy.glb"
+        link.symlink_to(target)
+        self.store.scan()
+        ids = {v["versions"][0]["path"]: v["id"] for v in self.store.assets()}
+        key = ids["equipment/vest.glb"]
+        self.store.set_removed(key, True)
+        with self.assertRaisesRegex(ValueError, "Another asset links"):
+            self.store.delete_removed(key)
+        self.store.set_removed(key, False)
+        copy = ids["equipment/vest_copy.glb"]
+        self.store.set_removed(copy, True)
+        self.store.delete_removed(copy)
+        self.assertFalse(link.is_symlink())
+        self.assertEqual(target.read_bytes(), triangle())
+
+    def test_deletion_rejects_changed_file_and_redirected_directory(self):
+        folder = self.root / "generated"
+        folder.mkdir()
+        path = folder / "crate.glb"
+        path.write_bytes(triangle())
+        self.store.scan()
+        (asset,) = self.store.assets()
+        self.store.set_removed(asset["id"], True)
+        later = path.stat().st_mtime_ns + 2_000_000_000
+        os.utime(path, ns=(later, later))
+        with self.assertRaisesRegex(ValueError, "changed on disk"):
+            self.store.delete_removed(asset["id"])
+        self.store.scan()
+        with tempfile.TemporaryDirectory() as outside:
+            folder.rename(self.root / "original")
+            folder.symlink_to(outside, target_is_directory=True)
+            path.write_bytes(b"unrelated")
+            with self.assertRaises(OSError):
+                self.store.delete_removed(asset["id"])
+            self.assertEqual(path.read_bytes(), b"unrelated")
+        self.assertFalse(self.store.removed_assets()[0]["deleting"])
 
 
 if __name__ == "__main__":

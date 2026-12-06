@@ -3,12 +3,16 @@
 import contextlib
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
+import stat
 import struct
 import time
 import uuid
+
+ASSET_FOLDERS = ("characters", "equipment", "generated", "props")
 
 
 def glb_info(path):
@@ -80,6 +84,9 @@ CREATE TABLE IF NOT EXISTS versions (
 CREATE TABLE IF NOT EXISTS removed_assets (
  asset TEXT PRIMARY KEY REFERENCES assets(id), removed_at REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS pending_deletions (
+ asset TEXT PRIMARY KEY REFERENCES removed_assets(asset) ON DELETE CASCADE
+);
 CREATE VIEW IF NOT EXISTS library_versions AS
  SELECT v.* FROM versions v WHERE v.present=1
  AND NOT EXISTS (SELECT 1 FROM removed_assets r WHERE r.asset=v.asset);
@@ -132,7 +139,7 @@ class Catalog:
                 r["path"]: r
                 for r in db.execute("SELECT path,stamp,present,thumbnail,id FROM versions")
             }
-            for folder in ("characters", "equipment", "generated", "props"):
+            for folder in ASSET_FOLDERS:
                 for path in (self.root / folder).rglob("*.glb"):
                     # Equipped body sidecars belong to the character rather than the garment library.
                     if path.name.endswith(".body.glb") or not path.resolve().is_relative_to(
@@ -207,7 +214,9 @@ class Catalog:
         with self.db() as db:
             return [dict(row) for row in db.execute("""
                 SELECT a.id, a.name, (SELECT path FROM versions WHERE asset=a.id
-                                     ORDER BY number LIMIT 1) AS path
+                                     ORDER BY number LIMIT 1) AS path,
+                       (SELECT count(*) FROM versions WHERE asset=a.id) AS version_count,
+                       EXISTS(SELECT 1 FROM pending_deletions WHERE asset=a.id) AS deleting
                 FROM removed_assets r JOIN assets a ON a.id=r.asset
                 ORDER BY r.removed_at DESC, a.id
             """)]
@@ -220,7 +229,84 @@ class Catalog:
             if removed:
                 db.execute("INSERT OR IGNORE INTO removed_assets VALUES(?,?)", (key, time.time()))
             else:
+                if db.execute("SELECT 1 FROM pending_deletions WHERE asset=?", (key,)).fetchone():
+                    raise ValueError("Permanent deletion has started. Retry deletion to finish.")
                 db.execute("DELETE FROM removed_assets WHERE asset=?", (key,))
+
+    def delete_removed(self, key):
+        with self.db() as db, contextlib.ExitStack() as handles:
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT 1 FROM assets WHERE id=?", (key,)).fetchone():
+                raise KeyError(key)
+            if not db.execute("SELECT 1 FROM removed_assets WHERE asset=?", (key,)).fetchone():
+                raise ValueError("Move the asset to Removed assets first.")
+            if db.execute("SELECT 1 FROM jobs WHERE asset=? AND state IN ('queued','running')",
+                          (key,)).fetchone():
+                raise ValueError("Wait for the asset’s queued or running jobs to finish.")
+
+            files = {}
+            for v in db.execute("SELECT id,path,stamp FROM versions WHERE asset=?", (key,)):
+                path = Path(v["path"])
+                if (not path.parts or path.parts[0] not in ASSET_FOLDERS or ".." in path.parts
+                        or path.suffix != ".glb" or not re.fullmatch(r"[0-9a-f]+", v["id"])):
+                    raise ValueError("Invalid version path in the catalog.")
+                files[path] = v["stamp"]
+                for suffix in (".webp", ".log"):
+                    files[Path(".asset-factory/thumbs") / (v["id"] + suffix)] = None
+
+            # A second catalogued path may be a symlink to this GLB.
+            models = {self.root / path for path in files if path.suffix == ".glb"}
+            for row in db.execute("SELECT path FROM versions WHERE asset<>?", (key,)):
+                other = self.root / row["path"]
+                seen = set()
+                while True:
+                    other = Path(os.path.realpath(other.parent)) / other.name
+                    if other in models:
+                        raise ValueError(f"Another asset links to this model: {row['path']}")
+                    if other in seen or not other.is_symlink():
+                        break
+                    seen.add(other)
+                    other = other.parent / other.readlink()
+
+            # Open and validate every parent before deleting anything. Unlink by directory
+            # descriptor so a renamed directory or a symlink cannot redirect deletion.
+            flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY
+            dirs = {Path("."): os.open(self.root, flags)}
+            handles.callback(os.close, dirs[Path(".")])
+            entries = []
+            for path, stamp in files.items():
+                parent = Path(".")
+                try:
+                    for part in path.parts[:-1]:
+                        child = parent / part
+                        if child not in dirs:
+                            dirs[child] = os.open(part, flags, dir_fd=dirs[parent])
+                            handles.callback(os.close, dirs[child])
+                        parent = child
+                except FileNotFoundError:
+                    continue
+                with contextlib.suppress(FileNotFoundError):
+                    info = os.stat(path.name, dir_fd=dirs[parent], follow_symlinks=False)
+                    if not (stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)):
+                        raise ValueError(f"Expected a file at {path}.")
+                    if stamp is not None and stat.S_ISREG(info.st_mode) and info.st_mtime_ns != stamp:
+                        raise ValueError(f"{path} has changed on disk. Rescan and review it before deleting.")
+                entries.append((dirs[parent], path.name))
+
+            # Record the confirmed intent before the first unlink. If interrupted, the
+            # entry stays in Removed assets and only a deletion retry can finish it.
+            db.execute("INSERT OR IGNORE INTO pending_deletions VALUES(?)", (key,))
+            db.commit()
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT 1 FROM pending_deletions WHERE asset=?", (key,)).fetchone():
+                return  # Another request already completed this deletion.
+            for parent_fd, name in entries:
+                with contextlib.suppress(FileNotFoundError):
+                    os.unlink(name, dir_fd=parent_fd)
+            db.execute("UPDATE jobs SET asset='' WHERE asset=?", (key,))
+            db.execute("DELETE FROM versions WHERE asset=?", (key,))
+            db.execute("DELETE FROM removed_assets WHERE asset=?", (key,))
+            db.execute("DELETE FROM assets WHERE id=?", (key,))
 
     def job(self, key):
         with self.db() as db:

@@ -13,6 +13,8 @@ Studio generates props from PNG, JPEG or WebP images. Choose **Generate asset**,
 
 To curate the library, click **Remove** on the asset's thumbnail or **Remove from library** in its inspector. Confirm the asset name in the dialog. The action covers all versions. The GLBs stay in their original locations. Studio remembers the choice across rescans and restarts. Open **Removed assets** in the sidebar and choose **Restore** to bring the asset back with its version history. If a queued job finishes after removal, its output becomes available when you restore the asset.
 
+To free disk space, choose **Delete permanently** beside **Restore**. Verify the name, GLB path and version count, then confirm. This deletes every cataloged GLB version at its workspace path, including discovered originals, and clears its Studio thumbnails. Source images, sibling files and generation logs are retained. Deletion becomes available when the asset's generation jobs finish. If disk cleanup is interrupted, use **Finish deletion** in Removed assets to retry.
+
 | Component | Responsibility |
 | --- | --- |
 | `studio/server.py`, `studio/catalog.py` | Serve the loopback FastAPI app and index GLBs under `characters/`, `equipment/`, `generated/` and `props/`. Discovery runs at startup, every 30 seconds and on manual rescan. |

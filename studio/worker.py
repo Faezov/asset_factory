@@ -164,7 +164,11 @@ def thumbnail(c, row, lock):
             print(str(exc), file=log)
         state = "failed"
     with c.db() as db:
-        db.execute("UPDATE versions SET thumbnail=? WHERE id=? AND stamp=?", (state, key, stamp))
+        updated = db.execute("UPDATE versions SET thumbnail=? WHERE id=? AND stamp=?", (state, key, stamp))
+        if not updated.rowcount and not db.execute("SELECT 1 FROM versions WHERE id=?", (key,)).fetchone():
+            # The asset was permanently deleted while Blender rendered the preview.
+            target.unlink(missing_ok=True)
+            target.with_suffix(".log").unlink(missing_ok=True)
 
 
 def main(root):

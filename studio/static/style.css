@@ -584,11 +584,31 @@ h1 {
 }
 .removed-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 14px 0;
   border-bottom: 1px solid var(--border);
+}
+.removed-row > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.removed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.delete-button {
+  color: #ffd2c9;
+  background: #492a27;
+  border-color: #976459;
+}
+#delete-path {
+  display: block;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
 }
 .removed-row small {
   display: block;
