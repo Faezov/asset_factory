@@ -217,11 +217,14 @@ def main():
                 worker('shirt_pose_views',release['scene'],args.running.resolve(),review/'visibility.json',review)
                 record(textured,{**read(textured),'recipe':art_recipe})
             if args.godot_check:
-                command=['godot4','--rendering-method','gl_compatibility','--audio-driver','Dummy','--resolution','96x96',
-                         '--path',APP_ROOT/'config/godot','--script',WORKERS/'check_outfit.gd','--',
-                         character,trousers,best/artifact,review/'godot.json',review/'godot.png']
-                if args.body_mask:command += [review/'body_when_equipped.glb',review/'body_variant.json']
-                subprocess.run(command,check=True,timeout=120)
+                with tempfile.TemporaryDirectory(prefix='outfit_godot_') as project:
+                    for resource in (APP_ROOT/'config/godot/project.godot', WORKERS/'check_outfit.gd', WORKERS/'shirt_mask.gd'):
+                        shutil.copy(resource, project)
+                    command=['godot4','--rendering-method','gl_compatibility','--audio-driver','Dummy','--resolution','96x96',
+                             '--path',project,'--script','res://check_outfit.gd','--',
+                             character,trousers,best/artifact,review/'godot.json',review/'godot.png']
+                    if args.body_mask:command += [review/'body_when_equipped.glb',review/'body_variant.json']
+                    subprocess.run(command,check=True,timeout=120)
                 engine=read(review/'godot.json')
                 if not engine['shirt_visibility_test'] or engine['skeletons']!=1 or engine['body_mask_toggle']!=args.body_mask:
                     raise ValueError('Godot outfit verification failed')

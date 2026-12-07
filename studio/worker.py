@@ -10,9 +10,11 @@ import sys
 import tempfile
 import time
 from PIL import Image
-from config.paths import WORKSPACE_ENV
-from .builds import CATEGORIES, STAGES, TOOLS, command, publication, staged_model
-from .catalog import Catalog, glb_info
+from config.paths import APP_ROOT, WORKSPACE_ENV
+from pipelines.jobs import build_command, staged_model
+from shared.assets import CATEGORIES, glb_info, publication
+from .builds import STAGES
+from .catalog import Catalog
 
 
 
@@ -34,14 +36,14 @@ def generate(c, j, lock):
         if not target.exists():
             model = staged_model(directory, j)
             if model is None:
-                cmd = command(c, j, directory)
+                cmd = build_command(c.root, j, directory)
                 print(f"Build: {j['kind']}\nSettings: {json.dumps(j['params'])}", file=stream)
                 stage(c, key, "Waiting for GPU")
                 runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir())
                 with (runtime / f"asset-factory-gpu-{os.getuid()}.lock").open("a") as gpu:
                     fcntl.flock(gpu, fcntl.LOCK_EX)
                     stage(c, key, STAGES[j["kind"]])
-                    result = subprocess.run(cmd, cwd=TOOLS, env={**os.environ, WORKSPACE_ENV: str(c.root)}, stdout=stream, stderr=subprocess.STDOUT,
+                    result = subprocess.run(cmd, cwd=APP_ROOT, env={**os.environ, WORKSPACE_ENV: str(c.root)}, stdout=stream, stderr=subprocess.STDOUT,
                                             pass_fds=(lock.fileno(), gpu.fileno()))
                 if result.returncode:
                     raise RuntimeError(f"{Path(cmd[2]).name} exited with code {result.returncode}; see execution log")
@@ -123,7 +125,7 @@ def thumbnail(c, row, lock):
         with tempfile.TemporaryDirectory(dir=c.home / "tmp") as tmp:
             cmd = [
                 sys.executable,
-                str(TOOLS / "render3d.py"),
+                str(APP_ROOT / "render3d.py"),
                 str(c.file(row["path"])),
                 "--preview",
                 "--start",

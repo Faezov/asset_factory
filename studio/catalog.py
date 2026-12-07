@@ -1,76 +1,16 @@
 """Workspace-local SQLite catalog. Only GLB headers are read during discovery."""
 
 import contextlib
-import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import sqlite3
 import stat
-import struct
 import time
 import uuid
-from .builds import CATEGORIES, publication
-
-ASSET_FOLDERS = ("characters", "equipment", "generated", "props")
-
-
-def glb_info(path):
-    with path.open("rb") as stream:
-        header = stream.read(20)
-        if len(header) != 20:
-            raise ValueError("Incomplete GLB")
-        magic, version, length, n, tag = struct.unpack("<4sIII4s", header)
-        if (
-            (magic, version, tag) != (b"glTF", 2, b"JSON")
-            or length != path.stat().st_size
-            or not 0 < n <= min(length - 20, 32 * 1024**2)
-        ):
-            raise ValueError("Invalid GLB header")
-        doc = json.loads(stream.read(n))
-        if not isinstance(doc, dict) or not isinstance(doc.get("meshes"), list):
-            raise ValueError("Invalid GLB mesh inventory")
-    primitives = [p for m in doc.get("meshes", []) for p in m["primitives"]]
-    triangles = 0
-    for p in primitives:
-        key = p.get("indices", p["attributes"]["POSITION"])
-        count = doc["accessors"][key]["count"]
-        mode = p.get("mode", 4)
-        triangles += count // 3 if mode == 4 else max(0, count - 2) if mode in (5, 6) else 0
-    if not primitives:
-        raise ValueError("GLB contains no mesh")
-    return dict(
-        triangles=triangles,
-        meshes=len(doc["meshes"]),
-        skins=len(doc.get("skins", [])),
-        materials=len(doc.get("materials", [])),
-        clips=[a.get("name") or f"Clip {i + 1}" for i, a in enumerate(doc.get("animations", []))],
-        bytes=length,
-    )
-
-
-def describe(rel):
-    top = rel.parts[0]
-    stem = re.sub(r"_[0-9a-f]{8}$", "", rel.stem)
-    if top == "equipment":
-        stem = rel.parent.name if rel.parent.name != "equipment" else stem
-    name = re.sub(r"[_-]+", " ", stem).strip().capitalize()
-    if stem.lower() == "uaz452":
-        name = "UAZ-452"
-    if top == "characters":
-        category = "Characters"
-    elif top == "equipment":
-        category = "Equipment"
-    elif re.search(r"birch|pine|terrain|tree|forest", stem, re.I):
-        category = "Environments"
-    elif re.search(r"shirt|trousers|armor|armour|vest|helmet", stem, re.I):
-        category = "Equipment"
-    elif re.search(r"human|male|female|ranger|villager|dwarf|bald|character", stem, re.I):
-        category = "Characters"
-    else:
-        category = "Props"
-    return name, category
+from config.paths import workspace_file
+from shared.assets import ASSET_FOLDERS, CATEGORIES, describe, discovered_id, glb_info, publication
 
 
 SCHEMA = """
@@ -124,10 +64,7 @@ class Catalog:
             db.executescript(SCHEMA)
 
     def file(self, relative):
-        path = (self.root / relative).resolve()
-        if not path.is_relative_to(self.root):
-            raise ValueError("Path outside workspace")
-        return path
+        return workspace_file(self.root, relative)
 
     def scan(self):
         found = set()
@@ -182,7 +119,7 @@ class Catalog:
                             (stat.st_mtime_ns, json.dumps(info), str(rel)),
                         )
                         continue
-                    key = hashlib.sha256(str(rel).encode()).hexdigest()[:24]
+                    key = discovered_id(rel)
                     name, category = describe(rel)
                     db.execute("INSERT OR IGNORE INTO assets VALUES(?,?,?)", (key, name, category))
                     db.execute(

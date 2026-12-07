@@ -11,10 +11,20 @@ def workspace_path(explicit=None):
     if selected:
         return Path(selected).expanduser().resolve()
     # Existing installations keep their catalog, relative paths and release history.
-    if any((APP_ROOT / name).is_dir() for name in (".asset-factory", "generated", "characters", "input")):
+    legacy_dirs = (".asset-factory", "input", "animations", "generated", "characters", "equipment", "props")
+    if any((APP_ROOT / name).is_dir() for name in legacy_dirs):
         return APP_ROOT
     data = os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share"
     return (Path(data).expanduser() / "asset-factory").resolve()
+
+
+def workspace_file(root, relative):
+    """Resolve a catalog or job input inside its workspace, including symlink targets."""
+    root = Path(root).resolve()
+    path = (root / relative).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError("Path outside workspace")
+    return path
 
 
 def configured_path(name, default):

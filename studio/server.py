@@ -15,7 +15,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from PIL import Image, ImageOps
-from .catalog import Catalog, glb_info
+from shared.assets import CATEGORIES, glb_info
+from .catalog import Catalog
 
 HERE = Path(__file__).resolve().parent
 
@@ -277,10 +278,10 @@ def app_for(workspace):
                     raise ValueError("Body masking requires a torso garment")
                 if layer and procedural:
                     raise ValueError("The procedural vest is fitted directly to the character")
-                params.update(character=pin_version(character, "character", "Characters"), character_version=character, slot=slot,
+                params.update(character=pin_version(character, "character", CATEGORIES["character"]), character_version=character, slot=slot,
                               clearance=clearance, method="cage" if slot == "torso" else "auto", body_mask=body_mask)
                 if layer:
-                    params["layer"] = pin_version(layer, "layer", "Equipment")
+                    params["layer"] = pin_version(layer, "layer", CATEGORIES["equipment"])
                     params["layer_version"] = layer
                 if source.endswith(".glb") and glb_info(c.file(source))["skins"]:
                     raise ValueError("Select an unrigged source garment GLB")
