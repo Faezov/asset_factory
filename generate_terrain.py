@@ -33,7 +33,8 @@ def arguments():
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--texture-size', type=int, choices=(512, 1024, 2048, 4096), default=2048)
     p.add_argument('--repeat-length', type=float, default=12.5, help='Texture repeat distance along X in meters')
-    p.add_argument('-o', '--output', type=Path, default=Path('generated/terrain.glb'))
+    from config.paths import workspace_path
+    p.add_argument('-o', '--output', type=Path, default=workspace_path()/'generated/terrain.glb')
     p.add_argument('--blender', help='Blender executable (or BLENDER_BIN)')
     p.add_argument('--overwrite', action='store_true')
     a = p.parse_args()

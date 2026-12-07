@@ -36,7 +36,8 @@ def arguments(argv):
             if not val.is_file(): p.error(f'Missing {k} texture: {val}')
             setattr(a, k, str(val))
     if not a.output:
-        a.output = Path(__file__).resolve().parent / 'generated' / f'{a.species}_{a.seed}.glb'
+        from config.paths import workspace_path
+        a.output = workspace_path() / 'generated' / f'{a.species}_{a.seed}.glb'
     a.output = str(a.output.expanduser().resolve())
     return a
 

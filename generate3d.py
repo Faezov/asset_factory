@@ -13,11 +13,13 @@ import urllib.error
 import urllib.request
 import uuid
 
-ROOT = Path(__file__).resolve().parent
-COMFY = Path(__file__).resolve().parent.parent / 'ComfyUI'
-CONDA = Path.home() / 'miniconda3/bin/conda'
+from config.paths import APP_ROOT, COMFY_DIR, CONDA_ROOT, workspace_path
+
+ROOT = workspace_path()
+COMFY = COMFY_DIR
+CONDA = CONDA_ROOT / 'bin/conda'
 BASE = 'http://127.0.0.1:8188'
-TEMPLATE = ROOT / 'workflows' / 'workflow.json'
+TEMPLATE = APP_ROOT / 'workflows' / 'workflow.json'
 LOG = ROOT / 'logs' / 'comfyui.log'
 SHAPE = 'trellis_2_shape_vae_bf16.safetensors'
 TEXTURE = 'trellis_2_texture_vae_bf16.safetensors'
@@ -156,7 +158,7 @@ def main():
     try:
         if not ready():
             if not CONDA.is_file() or not (COMFY / 'main.py').is_file():
-                raise RuntimeError('Check CONDA and COMFY paths at the top of this script.')
+                raise RuntimeError('Check ASSET_FACTORY_CONDA and ASSET_FACTORY_COMFYUI.')
             LOG.parent.mkdir(parents=True, exist_ok=True)
             log = LOG.open('w')
             print(f'Starting ComfyUI; server log: {LOG}', flush=True)

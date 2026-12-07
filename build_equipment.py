@@ -15,8 +15,10 @@ from build_character import run
 from equipment_builder.slots import GARMENTS
 from finish_character import restore,verify_payloads
 
-ROOT=Path(__file__).resolve().parent
-WORKERS=ROOT/'equipment_builder'
+from config.paths import APP_ROOT, CONDA_ROOT, workspace_path
+
+ROOT=workspace_path()
+WORKERS=APP_ROOT/'equipment_builder'
 def working_directory(output):
     output = output.expanduser().resolve()
     library = ROOT / 'equipment'
@@ -44,7 +46,7 @@ def checkpoint(work,message):
 
 def image_source(image,work):
     image_hash=digest(image)
-    workflow_hash=digest(ROOT/'workflows/workflow.json')
+    workflow_hash=digest(APP_ROOT/'workflows/workflow.json')
     cache=ROOT/'generated/equipment_sources'/(image_hash+'_'+workflow_hash)
     cache.mkdir(parents=True,exist_ok=True)
     with (cache/'build.lock').open('a') as lock:
@@ -101,7 +103,7 @@ def main():
     cli.add_argument('--body-mask',action='store_true',help='Build and validate a reversible opaque-shirt body mesh variant')
     cli.add_argument('--godot-check',action='store_true',help='Render the cage shirt over the supplied trousers and verify equipment toggling in Godot')
     cli.add_argument('--running',type=Path,default=ROOT/'animations/running.fbx',help='Held-out running animation for shirt cage validation')
-    cli.add_argument('--analysis-python',type=Path,default=Path.home()/'miniconda3/envs/mia/bin/python')
+    cli.add_argument('--analysis-python',type=Path,default=CONDA_ROOT/'envs/mia/bin/python')
     cli.add_argument('--source-glb',type=Path,help='Use this archived Pixal3D result with the input image')
     cli.add_argument('--trousers',type=Path,help='Skinned lower garment to wear underneath a torso item')
     cli.add_argument('--yaw',type=float,default=0,help='Additional source rotation in degrees about its detected up axis')
@@ -146,7 +148,7 @@ def main():
         checkpoint(work,f"Retained source GLB {info['source_sha256']}.")
         run_blender=[args.blender,'-b','--factory-startup','--python-exit-code','1','-P']
         def worker(name,*params):
-            subprocess.run([*run_blender,str(WORKERS/(name+'.py')),'--',*map(str,params)],cwd=ROOT,check=True)
+            subprocess.run([*run_blender,str(WORKERS/(name+'.py')),'--',*map(str,params)],cwd=APP_ROOT,check=True)
         prep=dict(source=info['source_sha256'],triangles=args.triangles,yaw=args.yaw)
         if args.slot=='torso': prep['slot']=args.slot
         key=hashlib.sha256(json.dumps(prep,sort_keys=True).encode()).hexdigest()[:12]
@@ -226,7 +228,7 @@ def main():
                 record(textured,{**read(textured),'recipe':art_recipe})
             if args.godot_check:
                 command=['godot4','--rendering-method','gl_compatibility','--audio-driver','Dummy','--resolution','96x96',
-                         '--path',ROOT/'experiments/character_pipeline/godot','--script',WORKERS/'check_outfit.gd','--',
+                         '--path',APP_ROOT/'experiments/character_pipeline/godot','--script',WORKERS/'check_outfit.gd','--',
                          character,trousers,best/artifact,review/'godot.json',review/'godot.png']
                 if args.body_mask:command += [review/'body_when_equipped.glb',review/'body_variant.json']
                 subprocess.run(command,check=True,timeout=120)

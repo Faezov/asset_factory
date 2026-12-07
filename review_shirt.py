@@ -7,8 +7,10 @@ import subprocess
 import tempfile
 from build_equipment import digest, record
 
-ROOT=Path(__file__).resolve().parent
-WORKERS=ROOT/'equipment_builder'
+from config.paths import APP_ROOT, CONDA_ROOT, workspace_path
+
+ROOT=workspace_path()
+WORKERS=APP_ROOT/'equipment_builder'
 
 
 def recipe(scene,running,character,garment,mask):
@@ -60,7 +62,7 @@ def main():
     parser.add_argument('scene',type=Path)
     parser.add_argument('--running',type=Path,default=ROOT/'animations/running.fbx')
     parser.add_argument('-o','--output',type=Path,required=True)
-    parser.add_argument('--analysis-python',type=Path,default=Path.home()/'miniconda3/envs/mia/bin/python')
+    parser.add_argument('--analysis-python',type=Path,default=CONDA_ROOT/'envs/mia/bin/python')
     parser.add_argument('--character',type=Path,help='Canonical GLB for optional body masking')
     parser.add_argument('--garment',type=Path,help='Opaque shirt GLB paired with --character')
     args=parser.parse_args()

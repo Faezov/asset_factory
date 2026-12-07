@@ -121,7 +121,8 @@ def main():
         if importlib.util.find_spec('PIL'):
             pack(result, out)
         else:
-            mia = Path.home() / 'miniconda3/envs/mia/bin/python'
+            from config.paths import CONDA_ROOT
+            mia = CONDA_ROOT / 'envs/mia/bin/python'
             if not mia.is_file():
                 raise SystemExit('PNG frames rendered. Install Pillow in your current Python to assemble the sheet, then retry with --overwrite.')
             subprocess.run([str(mia), str(Path(__file__).resolve()), '--pack', str(result), str(out)], check=True)

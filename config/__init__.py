@@ -1,0 +1,1 @@
+"""Asset Factory runtime configuration."""

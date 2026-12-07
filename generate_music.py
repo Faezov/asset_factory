@@ -23,7 +23,9 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-ROOT = Path(__file__).resolve().parent
+from config.paths import COMFY_DIR, CONDA_ROOT, workspace_path
+
+ROOT = workspace_path()
 MODEL_REPO = 'https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/main/split_files/'
 DIFFUSION_MODELS = {
     'turbo': 'diffusion_models/acestep_v1.5_turbo.safetensors',
@@ -194,8 +196,8 @@ def main():
     parser.add_argument('--overwrite', action='store_true')
     parser.add_argument('--download-models', action='store_true')
     parser.add_argument('--check', action='store_true', help='Verify local files and node schemas, without inference')
-    parser.add_argument('--comfy-dir', type=Path, default=Path(__file__).resolve().parent.parent / 'ComfyUI')
-    parser.add_argument('--comfy-python', type=Path, default=Path.home() / 'miniconda3/envs/asset3d/bin/python')
+    parser.add_argument('--comfy-dir', type=Path, default=COMFY_DIR)
+    parser.add_argument('--comfy-python', type=Path, default=CONDA_ROOT / 'envs/asset3d/bin/python')
     parser.add_argument('--port', type=int, default=8188)
     parser.add_argument('--timeout', type=int, default=3600, help='Generation timeout in seconds')
     args = parser.parse_args()

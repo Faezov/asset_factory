@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 from PIL import Image
+from config.paths import WORKSPACE_ENV
 from .builds import CATEGORIES, STAGES, TOOLS, command, publication, staged_model
 from .catalog import Catalog, glb_info
 
@@ -40,7 +41,7 @@ def generate(c, j, lock):
                 with (runtime / f"asset-factory-gpu-{os.getuid()}.lock").open("a") as gpu:
                     fcntl.flock(gpu, fcntl.LOCK_EX)
                     stage(c, key, STAGES[j["kind"]])
-                    result = subprocess.run(cmd, cwd=TOOLS, stdout=stream, stderr=subprocess.STDOUT,
+                    result = subprocess.run(cmd, cwd=TOOLS, env={**os.environ, WORKSPACE_ENV: str(c.root)}, stdout=stream, stderr=subprocess.STDOUT,
                                             pass_fds=(lock.fileno(), gpu.fileno()))
                 if result.returncode:
                     raise RuntimeError(f"{Path(cmd[2]).name} exited with code {result.returncode}; see execution log")
@@ -152,7 +153,7 @@ def thumbnail(c, row, lock):
             # Snap launchers cannot inherit a log descriptor in a hidden directory.
             with (c.home / "thumbs" / (key + ".log")).open("wb") as log:
                 with subprocess.Popen(
-                    cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, pass_fds=(lock.fileno(),)
+                    cmd, env={**os.environ, WORKSPACE_ENV: str(c.root)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, pass_fds=(lock.fileno(),)
                 ) as process:
                     shutil.copyfileobj(process.stdout, log)
                     if process.wait():

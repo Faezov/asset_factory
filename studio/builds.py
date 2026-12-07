@@ -2,8 +2,9 @@
 
 from pathlib import Path
 import sys
+from config.paths import APP_ROOT, MIA_DIR
 
-TOOLS = Path(__file__).resolve().parents[1]
+TOOLS = APP_ROOT
 CATEGORIES = {"prop": "Props", "character": "Characters", "equipment": "Equipment"}
 FOLDERS = {"prop": "props", "character": "characters", "equipment": "equipment"}
 STAGES = {
@@ -61,7 +62,7 @@ def command(catalog, job, directory):
             "--normals",
             "--preserve-source",
             "--rig-repo",
-            TOOLS.parent / "Make-It-Animatable",
+            MIA_DIR,
             "--triangles",
             str(params["triangles"]),
             "-o",

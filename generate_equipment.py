@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 import subprocess
 
-ROOT = Path(__file__).resolve().parent
+from config.paths import APP_ROOT, workspace_path
+
+ROOT = workspace_path()
 
 
 def main():
@@ -33,9 +35,9 @@ def main():
     maps.mkdir(exist_ok=True)
     textures(maps)
     cmd=[a.blender,'-b','--factory-startup','--python-exit-code','1','-P']
-    subprocess.run([*cmd,str(ROOT/'procedural_vest/mesh.py'),'--',str(character),str(out),str(review),
+    subprocess.run([*cmd,str(APP_ROOT/'procedural_vest/mesh.py'),'--',str(character),str(out),str(review),
                     str(a.clearance),str(a.thickness)],check=True)
-    subprocess.run([*cmd,str(ROOT/'procedural_vest/review.py'),'--',str(character),str(out),str(review)],check=True)
+    subprocess.run([*cmd,str(APP_ROOT/'procedural_vest/review.py'),'--',str(character),str(out),str(review)],check=True)
     make_sheet(review)
     metrics=json.loads((review/'metrics.json').read_text())
     walk=[item for key,item in metrics['frames'].items() if key!='rest']

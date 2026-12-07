@@ -155,7 +155,8 @@ def main():
     p.add_argument('--height',type=float,default=8.0,help='Tree height in metres (default 8)')
     p.add_argument('--seed',type=int,default=42)
     p.add_argument('--density',type=float,default=1.,help='Leaf density multiplier (default 1)')
-    p.add_argument('-o','--output',type=Path,default=Path(__file__).resolve().parent/'generated'/'birch.glb')
+    from config.paths import workspace_path
+    p.add_argument('-o','--output',type=Path,default=workspace_path()/'generated'/'birch.glb')
     args=p.parse_args()
     if not 2 <= args.height <= 30 or not .2 <= args.density <= 2: p.error('height must be 2..30; density .2..2')
     scene=generate(args.height,args.seed,args.density)

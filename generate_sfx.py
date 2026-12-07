@@ -18,7 +18,9 @@ from urllib.error import HTTPError, URLError
 LOADER = 'MOSS_SoundEffectV2Loader'
 GENERATOR = 'MOSS_SoundEffectV2Generate'
 REPO = 'OpenMOSS-Team/MOSS-SoundEffect-v2.0'
-ROOT = Path(__file__).resolve().parent
+from config.paths import SFX_DIR, CONDA_ROOT, workspace_path
+
+ROOT = workspace_path()
 
 
 def api(base, route, payload=None, timeout=30):
@@ -142,12 +144,12 @@ def main():
     parser.add_argument('--negative', default='music, speech, voices')
     parser.add_argument('--quantization', choices=['auto', 'off', 'int8_convrot'], default='auto')
     parser.add_argument('--port', type=int, default=8189)
-    parser.add_argument('--comfy-dir', type=Path, default=Path(__file__).resolve().parent.parent / 'ComfyUI-sfx')
-    parser.add_argument('--comfy-python', type=Path, default=Path.home() / 'miniconda3/envs/sfx/bin/python')
+    parser.add_argument('--comfy-dir', type=Path, default=SFX_DIR)
+    parser.add_argument('--comfy-python', type=Path, default=CONDA_ROOT / 'envs/sfx/bin/python')
     parser.add_argument('--startup-timeout', type=int, default=180)
     parser.add_argument('--timeout', type=int, default=3600)
     parser.add_argument('--overwrite', action='store_true')
-    parser.add_argument('-o', '--output', type=Path, default=Path('generated/sfx/test.flac'))
+    parser.add_argument('-o', '--output', type=Path, default=ROOT / 'generated/sfx/test.flac')
     args = parser.parse_args()
     if not args.prompt and not args.check:
         parser.error('Supply a prompt or --check.')

@@ -12,13 +12,14 @@ Examples:
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import struct
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parent
+from config.paths import APP_ROOT as ROOT, WORKSPACE_ENV, workspace_path
 IMAGES = {'.png', '.jpg', '.jpeg', '.webp'}
 
 
@@ -28,14 +29,15 @@ def absolute(value):
 
 def run(script, *args, capture=False, python=sys.executable):
     cmd = [str(python), '-u', str(ROOT / script), *map(str, args)]
+    env = {**os.environ, WORKSPACE_ENV: str(workspace_path())}
     print(f'\n=== {script} ===', flush=True)
     if not capture:
-        subprocess.run(cmd, cwd=ROOT, check=True)
+        subprocess.run(cmd, cwd=ROOT, env=env, check=True)
         return []
     # Stream generation logs and collect the exact filenames it reports.
     # Universal newline handling also handles the progress carriage returns.
     saved = []
-    with subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE,
+    with subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, errors='replace',
                           bufsize=1) as proc:
         try:
@@ -134,7 +136,7 @@ def main():
     reference = a.reference or (a.source if a.source.suffix.lower() in IMAGES else None)
     if a.atlas_profile and (not a.atlas_profile.is_file() or not reference or not reference.is_file()):
         p.error('--atlas-profile requires an existing profile and its reference image.')
-    out = a.output or ROOT / 'generated' / f'{a.source.stem}_{a.animation.stem}_optimized.glb'
+    out = a.output or workspace_path() / 'generated' / f'{a.source.stem}_{a.animation.stem}_optimized.glb'
     out = out.resolve()
     if out.suffix.lower() != '.glb' or out == a.source:
         p.error('Output must be a different GLB file from the source.')

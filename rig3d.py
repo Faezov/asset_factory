@@ -8,9 +8,10 @@ import sys
 import tempfile
 import time
 
-HOME = Path.home()
-DEFAULT_REPO = HOME / 'AI/Make-It-Animatable'
-DEFAULT_ENV = HOME / 'miniconda3/envs/mia'
+from config.paths import CONDA_ROOT, MIA_DIR
+
+DEFAULT_REPO = MIA_DIR
+DEFAULT_ENV = CONDA_ROOT / 'envs/mia'
 CHECKPOINTS = ('bw.pth', 'bw_normal.pth', 'joints.pth', 'joints_coarse.pth', 'pose.pth')
 
 
@@ -48,7 +49,7 @@ def main():
 
     # Run in the dedicated environment, even when started from system Python.
     if Path(sys.prefix).resolve() != args.env.resolve():
-        conda = HOME / 'miniconda3/bin/conda'
+        conda = CONDA_ROOT / 'bin/conda'
         if not conda.is_file():
             sys.exit(f'Conda executable not found: {conda}')
         os.execv(str(conda), [str(conda), 'run', '--no-capture-output', '-p', str(args.env),
