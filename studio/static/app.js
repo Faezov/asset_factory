@@ -32,6 +32,7 @@ const icon = (n) =>
 window.icon = icon;
 document.querySelectorAll("[data-icon]").forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
 const categories = { Props: "cube", Characters: "person", Equipment: "equip", Environments: "tree" };
+const buildKinds = { Props: "prop", Characters: "character", Equipment: "equipment" };
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,
@@ -42,6 +43,7 @@ const fmt = (n) => Number(n).toLocaleString(),
     n >= 1000000 ? (n / 1e6).toFixed(1) + "M" : n >= 1000 ? (n / 1000).toFixed(n < 10000 ? 1 : 0) + "k" : n;
 let assets = [],
   removed = [],
+  motions = [],
   jobs = [],
   current,
   version,
@@ -206,13 +208,15 @@ function renderInspector() {
     '/model?download=true">' +
     icon("download") +
     "Export GLB</a>" +
-    (a.category === "Props"
+    (buildKinds[a.category]
       ? '<button id="new-version" class="square" aria-label="Generate a new version" title="Generate a new version">' +
         icon("plus") +
         "</button>"
       : "") +
     '</div><button class="secondary remove-link" id="remove-asset" aria-haspopup="dialog">' +
-    icon("trash") + "Remove from library</button>";
+    icon("trash") + "Remove from library</button>" +
+    (v.fit_preview ? '<a class="build-product" target="_blank" rel="noopener" href="/api/versions/' + v.id + '/files/preview">View fitted preview</a>' : "") +
+    (v.body_mask ? '<a class="build-product" href="/api/versions/' + v.id + '/files/body">Export masked body GLB</a><a class="build-product" href="/api/versions/' + v.id + '/files/manifest">Export mask manifest</a>' : "");
   $("version").onchange = (e) => {
     version = e.target.value;
     renderInspector();
@@ -346,6 +350,7 @@ async function library(force = false) {
     libraryKey = k;
     assets = data.assets;
     removed = data.removed;
+    motions = data.motions || [];
     $("workspace-name").textContent = data.workspace;
     renderLibrary();
     if (page === "removed") renderRemoved();
@@ -360,17 +365,81 @@ $("scan").onclick = async () => {
     toast(e.message);
   }
 };
+function versionOptions(select, include, first, prefer) {
+  select.replaceChildren(new Option(first, ""));
+  for (const a of assets) {
+    for (const v of a.versions.filter((v) => include(a, v))) {
+      select.add(new Option(a.name + " · v" + v.number + " · " + v.path, v.id));
+      if (v.path === prefer) select.value = v.id;
+    }
+  }
+}
+function showFields(el, show) {
+  el.hidden = !show;
+  el.querySelectorAll("input, select").forEach((field) => { field.disabled = !show; });
+}
+function configureForm(resetBudget = false) {
+  const form = $("generate-form"), k = $("build-kind").value, slot = $("slot").value;
+  const equipment = k === "equipment", vest = equipment && slot === "vest";
+  showFields($("character-options"), k === "character");
+  showFields($("equipment-options"), equipment);
+  showFields($("layer-field"), equipment && !vest);
+  showFields($("mask-field"), equipment && slot === "torso");
+  $("layer-label").textContent = slot === "legs" ? "Vest layer (optional)" : "Trouser layer (optional)";
+  $("fit-character").required = equipment;
+  $("motion").required = k === "character";
+  showFields($("source-field"), k !== "prop" && !vest);
+  const librarySource = !$("source-version").disabled && $("source-version").value;
+  showFields($("upload-field"), !vest && !librarySource);
+  $("upload-label").textContent = k === "prop" ? "Reference image" : "Reference image or unrigged GLB";
+  $("image").accept = "image/png,image/jpeg,image/webp" + (k === "prop" ? "" : ",.glb");
+  $("upload-limits").textContent = k === "prop" ? "PNG, JPG or WebP · Up to 20 MB" : "Images up to 20 MB · GLB up to 512 MB";
+  $("image").required = !$("image").disabled;
+  showFields(form.elements.triangles.closest("label"), !vest);
+  showFields(form.elements.steps.closest("label"), k === "prop");
+  showFields(form.elements.seed.closest("label"), k === "prop");
+  if (resetBudget) form.elements.triangles.value = equipment ? (slot === "torso" ? 24000 : 18000) : 50000;
+  $("form-engine").textContent = {prop: "Local Pixal3D", character: "MIA + Blender", equipment: "Blender"}[k];
+}
 function openForm(a) {
   target = a?.id || "";
   $("generate-form").reset();
+  $("build-kind").value = buildKinds[a?.category] || "prop";
+  $("build-kind").disabled = !!a;
   $("asset-name").value = a?.name || "";
   $("asset-name").readOnly = !!a;
-  $("file-name").textContent = "Choose an image or drop it here";
+  $("file-name").textContent = "Choose a file or drop it here";
   $("image-preview").hidden = true;
-  $("form-title").textContent = a ? "Generate a new version" : "Generate a prop";
+  $("form-title").textContent = a ? "Generate a new version" : "Generate asset";
   $("form-error").textContent = "";
+  versionOptions($("source-version"), (_, v) => !v.clips.length && !v.skins, "Upload a file");
+  versionOptions($("fit-character"), (a, v) => a.category === "Characters" && v.skins && v.clips.length,
+    "Choose an animated character", "characters/human_male/bald_guy_walking.glb");
+  versionOptions($("fit-layer"), (a, v) => a.category === "Equipment" && v.skins && v.clips.length, "None");
+  $("motion").replaceChildren(...motions.map((m) => new Option(m, m)));
+  if (motions.includes("walking.fbx")) $("motion").value = "walking.fbx";
+  if (!motions.length) $("motion").add(new Option("Add an FBX to animations/", ""));
+  const previous = a && jobs.find((job) => job.id === vOf(a)?.source_job)?.params;
+  if (previous) {
+    const form = $("generate-form");
+    if (previous.slot) $("slot").value = previous.slot;
+    if (previous.pose) form.elements.pose.value = previous.pose;
+    if (previous.clearance) form.elements.clearance.value = previous.clearance;
+    form.elements.body_mask.checked = !!previous.body_mask;
+    for (const [id, value] of [["fit-character", previous.character_version], ["fit-layer", previous.layer_version],
+                               ["source-version", previous.source_version], ["motion", previous.motion?.split("/").pop()]]) {
+      if (value && Array.from($(id).options).some((o) => o.value === value)) $(id).value = value;
+    }
+    if (previous.steps) form.elements.steps.value = previous.steps;
+    if (previous.seed !== undefined) form.elements.seed.value = previous.seed;
+  }
+  configureForm(true);
+  if (previous?.triangles) $("triangle-budget").value = previous.triangles;
   $("generate-dialog").showModal();
 }
+$("build-kind").onchange = () => configureForm(true);
+$("slot").onchange = () => { $("fit-layer").value = ""; configureForm(true); };
+$("source-version").onchange = () => configureForm();
 $("create").onclick = () => openForm();
 $("close").onclick = () => $("generate-dialog").close();
 let blobUrl;
@@ -378,9 +447,11 @@ $("image").onchange = () => {
   const f = $("image").files[0];
   if (blobUrl) URL.revokeObjectURL(blobUrl);
   if (f) {
-    blobUrl = URL.createObjectURL(f);
-    $("image-preview").src = blobUrl;
-    $("image-preview").hidden = false;
+    $("image-preview").hidden = !f.type.startsWith("image/");
+    if (!$("image-preview").hidden) {
+      blobUrl = URL.createObjectURL(f);
+      $("image-preview").src = blobUrl;
+    }
     $("file-name").textContent = f.name;
     if (!$("asset-name").value) $("asset-name").value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ");
   }
@@ -390,6 +461,7 @@ $("generate-form").onsubmit = async (e) => {
   const btn = e.submitter;
   btn.disabled = true;
   const data = new FormData(e.target);
+  data.set("kind", $("build-kind").value);
   if (target) data.set("asset", target);
   try {
     const j = await api("/api/jobs", { method: "POST", body: data });
@@ -454,11 +526,10 @@ function renderJobs() {
     detail +
     timeText +
     " · " +
-    fmt(j.params.triangles) +
-    " target triangles · " +
-    j.params.steps +
-    " steps · Seed " +
-    j.params.seed +
+    esc([j.kind, j.params.slot, j.params.motion?.split("/").pop(),
+      j.params.triangles && fmt(j.params.triangles) + " target triangles",
+      j.kind === "prop" && j.params.steps + " steps · Seed " + j.params.seed,
+      j.kind === "equipment" && j.params.clearance + " m clearance"].filter(Boolean).join(" · ")) +
     "</p>" +
     (active
       ? '<progress aria-label="' +

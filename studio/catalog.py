@@ -11,6 +11,7 @@ import stat
 import struct
 import time
 import uuid
+from .builds import CATEGORIES, publication
 
 ASSET_FOLDERS = ("characters", "equipment", "generated", "props")
 
@@ -42,6 +43,7 @@ def glb_info(path):
     return dict(
         triangles=triangles,
         meshes=len(doc["meshes"]),
+        skins=len(doc.get("skins", [])),
         materials=len(doc.get("materials", [])),
         clips=[a.get("name") or f"Clip {i + 1}" for i, a in enumerate(doc.get("animations", []))],
         bytes=length,
@@ -132,12 +134,13 @@ class Catalog:
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
             publishing = {
-                str(Path("props") / r["asset"] / (r["id"] + ".glb"))
-                for r in db.execute("SELECT asset,id FROM jobs WHERE state IN ('queued','running')")
+                str(publication(r))
+                for r in db.execute("SELECT asset,id,kind FROM jobs WHERE asset<>''")
             }
             known = {
                 r["path"]: r
-                for r in db.execute("SELECT path,stamp,present,thumbnail,id FROM versions")
+                for r in db.execute("""SELECT path,stamp,present,thumbnail,id,
+                    json_type(info,'$.skins') IS NOT NULL AS rig_indexed FROM versions""")
             }
             for folder in ASSET_FOLDERS:
                 for path in (self.root / folder).rglob("*.glb"):
@@ -153,6 +156,9 @@ class Catalog:
                     try:
                         stat = path.stat()
                         if str(rel) in known and known[str(rel)]["stamp"] == stat.st_mtime_ns:
+                            if not known[str(rel)]["rig_indexed"]:
+                                db.execute("UPDATE versions SET info=? WHERE path=?",
+                                           (json.dumps(glb_info(path)), str(rel)))
                             if (
                                 known[str(rel)]["thumbnail"] == "ready"
                                 and not (
@@ -191,7 +197,8 @@ class Catalog:
 
     def assets(self):
         with self.db() as db:
-            rows = db.execute("""SELECT a.name,a.category,v.* FROM assets a JOIN library_versions v ON v.asset=a.id
+            rows = db.execute("""SELECT a.name,a.category,v.*,json_extract(j.params,'$.body_mask') AS masked
+                               FROM assets a JOIN library_versions v ON v.asset=a.id LEFT JOIN jobs j ON j.id=v.source_job
                                ORDER BY a.name COLLATE NOCASE,number DESC""").fetchall()
         groups = {}
         for row in rows:
@@ -203,6 +210,8 @@ class Catalog:
                 {k: r[k] for k in ("id", "number", "path", "created", "source_job")}
                 | json.loads(r["info"])
                 | {
+                    "body_mask": bool(r["masked"]),
+                    "fit_preview": bool(r["source_job"] and (self.home / "jobs" / r["source_job"] / "preview.jpg").is_file()),
                     "thumbnail": f"/api/versions/{r['id']}/thumbnail?t={r['stamp']}"
                     if r["thumbnail"] == "ready"
                     else None
@@ -245,12 +254,16 @@ class Catalog:
                 raise ValueError("Wait for the asset’s queued or running jobs to finish.")
 
             files = {}
-            for v in db.execute("SELECT id,path,stamp FROM versions WHERE asset=?", (key,)):
+            for v in db.execute("""SELECT v.id,path,stamp,json_extract(j.params,'$.body_mask') AS masked
+                    FROM versions v LEFT JOIN jobs j ON j.id=v.source_job WHERE v.asset=?""", (key,)):
                 path = Path(v["path"])
                 if (not path.parts or path.parts[0] not in ASSET_FOLDERS or ".." in path.parts
                         or path.suffix != ".glb" or not re.fullmatch(r"[0-9a-f]+", v["id"])):
                     raise ValueError("Invalid version path in the catalog.")
                 files[path] = v["stamp"]
+                if v["masked"]:
+                    files[path.with_suffix(".body.glb")] = None
+                    files[path.with_suffix(".body.json")] = None
                 for suffix in (".webp", ".log"):
                     files[Path(".asset-factory/thumbs") / (v["id"] + suffix)] = None
 
@@ -339,8 +352,8 @@ class Catalog:
                 db.execute("BEGIN IMMEDIATE")
                 row = db.execute("""SELECT name,category FROM assets WHERE id=?
                     AND id NOT IN (SELECT asset FROM removed_assets)""", (asset,)).fetchone()
-                if not row or row["category"] != "Props":
-                    raise ValueError("Select an existing prop for a new version")
+                if not row or row["category"] != CATEGORIES[kind]:
+                    raise ValueError("Select a library asset of the same type for a new version")
                 name = row["name"]
             db.execute(
                 """INSERT INTO jobs(id,asset,name,kind,image,params,state,stage,created)

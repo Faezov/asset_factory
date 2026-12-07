@@ -825,6 +825,20 @@ dialog::backdrop {
   padding: 8px 10px;
   min-width: 0;
 }
+.field select {
+  width: 100%;
+  min-width: 0;
+  height: 37px;
+}
+#generate-dialog {
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+.build-product {
+  display: block;
+  padding: 6px 0;
+  color: var(--accent);
+}
 .drop {
   position: relative;
   display: flex;

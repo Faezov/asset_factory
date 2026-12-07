@@ -157,13 +157,16 @@
       <form id="generate-form">
         <div class="dialog-heading">
           <div>
-            <div class="section-label">Image to 3D</div>
-            <h2 id="form-title">Generate a prop</h2>
+            <h2 id="form-title">Generate asset</h2>
           </div>
           <button type="button" class="square" id="close" aria-label="Close dialog">
             <i data-icon="close"></i>
           </button>
         </div>
+        <label class="field">Asset type<select name="kind" id="build-kind">
+          <option value="prop">Prop</option><option value="character">Animated character</option>
+          <option value="equipment">Fitted equipment</option>
+        </select></label>
         <label class="field"
           >Asset name<input
             id="asset-name"
@@ -172,8 +175,22 @@
             required
             placeholder="e.g. Field lantern"
         /></label>
-        <label class="field"
-          >Reference image<span class="drop" id="drop"
+        <div id="equipment-options" hidden>
+          <label class="field">Equipment type<select id="slot" name="slot">
+            <option value="legs">Trousers</option><option value="torso">Shirt</option><option value="vest">Procedural leather vest</option>
+          </select></label>
+          <label class="field">Fit to character<select id="fit-character" name="character"></select></label>
+          <label class="field" id="layer-field"><span id="layer-label">Vest layer</span><select name="layer" id="fit-layer"></select></label>
+          <label class="field">Clearance (metres)<input name="clearance" type="number" min=".0001" max=".08" step="any" value=".010" required></label>
+          <label id="mask-field" hidden><input type="checkbox" name="body_mask" value="true"> Export reversible body mask for opaque shirt</label>
+        </div>
+        <div id="character-options" hidden>
+          <label class="field">Animation<select name="motion" id="motion"></select></label>
+          <label class="field">Source pose<select name="pose"><option>T-pose</option><option>A-pose</option><option value="No">Keep source pose</option></select></label>
+        </div>
+        <label class="field" id="source-field" hidden>Source<select id="source-version" name="source_version"></select></label>
+        <label class="field" id="upload-field"
+          ><span id="upload-label">Reference image</span><span class="drop" id="drop"
             ><input
               type="file"
               name="image"
@@ -182,12 +199,12 @@
               required
             /><img id="image-preview" hidden alt="" /><i data-icon="upload"></i
             ><strong id="file-name">Choose an image or drop it here</strong
-            ><small>PNG, JPG or WebP · Up to 20 MB</small></span
+            ><small id="upload-limits">PNG, JPG or WebP · Up to 20 MB</small></span
           ></label
         >
         <div class="fields">
           <label class="field"
-            >Triangle budget<input
+            >Triangle budget<input id="triangle-budget"
               type="number"
               name="triangles"
               value="50000"
@@ -202,8 +219,8 @@
         </div>
         <p id="form-error" role="alert"></p>
         <div class="form-footer">
-          <span><span class="dot"></span>Local Pixal3D</span
-          ><button type="submit" class="primary"><i data-icon="queue"></i>Add to queue</button>
+          <span><span class="dot"></span><span id="form-engine">Local Pixal3D</span></span>
+          <button type="submit" class="primary"><i data-icon="queue"></i>Add to queue</button>
         </div>
       </form>
     </dialog>

@@ -10,9 +10,9 @@ import sys
 import tempfile
 import time
 from PIL import Image
+from .builds import CATEGORIES, STAGES, TOOLS, command, publication, staged_model
 from .catalog import Catalog, glb_info
 
-TOOLS = Path(__file__).resolve().parents[1]
 
 
 def stage(c, key, text):
@@ -27,52 +27,60 @@ def generate(c, j, lock):
     log = directory / "output.log"
     raw = directory / "output"
     raw.mkdir(exist_ok=True)
-    target = c.root / "props" / j["asset"] / (key + ".glb")
+    target = c.root / publication(j)
     target.parent.mkdir(parents=True, exist_ok=True)
     with log.open("a", buffering=1) as stream:
         if not target.exists():
-            files = list(raw.glob("*.glb"))
-            if not files:
-                image = c.file(j["image"])
-                cmd = [
-                    sys.executable,
-                    "-u",
-                    str(TOOLS / "generate3d.py"),
-                    str(image),
-                    "--output-dir",
-                    str(raw),
-                    "--progress-file",
-                    str(directory / "progress.json"),
-                ]
-                for k, v in j["params"].items():
-                    cmd.extend(["--" + k, str(v)])
-                print(f"Reference: {image.name}\nSettings: {json.dumps(j['params'])}", file=stream)
+            model = staged_model(directory, j)
+            if model is None:
+                cmd = command(c, j, directory)
+                print(f"Build: {j['kind']}\nSettings: {json.dumps(j['params'])}", file=stream)
                 stage(c, key, "Waiting for GPU")
-                # All Studio workspaces share the workstation's local generation service.
                 runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir())
                 with (runtime / f"asset-factory-gpu-{os.getuid()}.lock").open("a") as gpu:
                     fcntl.flock(gpu, fcntl.LOCK_EX)
-                    stage(c, key, "Generating mesh and textures")
-                    result = subprocess.run(
-                        cmd,
-                        cwd=TOOLS,
-                        stdout=stream,
-                        stderr=subprocess.STDOUT,
-                        pass_fds=(lock.fileno(), gpu.fileno()),
-                    )
+                    stage(c, key, STAGES[j["kind"]])
+                    result = subprocess.run(cmd, cwd=TOOLS, stdout=stream, stderr=subprocess.STDOUT,
+                                            pass_fds=(lock.fileno(), gpu.fileno()))
                 if result.returncode:
-                    raise RuntimeError(
-                        f"Pixal3D exited with code {result.returncode}; see execution log"
-                    )
-                files = list(raw.glob("*.glb"))
-            if len(files) != 1:
-                raise ValueError("Generator did not produce exactly one GLB")
-            stage(c, key, "Validating GLB")
-            info = glb_info(files[0])
-            if not info["triangles"]:
-                raise ValueError("Generated GLB has no triangles")
-            files[0].replace(target)
-        info = glb_info(target)
+                    raise RuntimeError(f"{Path(cmd[2]).name} exited with code {result.returncode}; see execution log")
+                if j["kind"] == "equipment" and j["params"]["slot"] == "vest":
+                    (directory / "vest/vest.glb").replace(raw / "model.glb")
+                model = staged_model(directory, j)
+            if model is None:
+                raise ValueError("Builder did not produce its final GLB")
+        else:
+            model = target
+        stage(c, key, "Validating GLB")
+        info = glb_info(model)
+        if not info["triangles"]:
+            raise ValueError("Generated GLB has no triangles")
+        if j["kind"] != "prop":
+            from build_character import verify
+            verify(model, j["params"].get("triangles", info["triangles"]))
+        if j["params"].get("body_mask"):
+            from build_equipment import digest
+            # A crash can leave a sidecar at its destination before the main GLB moves.
+            body, manifest = (target.with_suffix(suffix) for suffix in (".body.glb", ".body.json"))
+            variant = body if body.is_file() else raw / "model.body.glb"
+            receipt = manifest if manifest.is_file() else raw / "model.body.json"
+            hashes = json.loads(receipt.read_text())
+            for label, path in (("shirt", model), ("body", c.file(j["params"]["character"])), ("variant", variant)):
+                if hashes.get(label + "_sha256") != digest(path):
+                    raise ValueError(f"Body mask manifest mismatch for {label}")
+            if variant != body:
+                variant.replace(body)
+            if receipt != manifest:
+                receipt.replace(manifest)
+        if j["kind"] == "equipment":
+            preview = directory / "review/preview.jpg"
+            release = directory / "fit/release.json"
+            if release.is_file():
+                preview = Path(json.loads(release.read_text())["candidate"]) / "preview.jpg"
+            if preview.is_file() and preview.resolve().is_relative_to(directory):
+                shutil.copyfile(preview, directory / "preview.jpg")
+        if model != target:
+            model.replace(target)
         print(
             f"Validated {info['triangles']:,} triangles; {info['materials']} materials.",
             file=stream,
@@ -80,7 +88,7 @@ def generate(c, j, lock):
         now = time.time()
         with c.db() as db:
             db.execute(
-                "INSERT OR IGNORE INTO assets VALUES(?,?,?)", (j["asset"], j["name"], "Props")
+                "INSERT OR IGNORE INTO assets VALUES(?,?,?)", (j["asset"], j["name"], CATEGORIES[j["kind"]])
             )
             number = db.execute(
                 "SELECT COALESCE(MAX(number),0)+1 FROM versions WHERE asset=?", (j["asset"],)
@@ -181,9 +189,11 @@ def main(root):
         # A generator inherits the lock, so recovery cannot race a surviving GPU process.
         with c.db() as db:
             for j in db.execute("SELECT * FROM jobs WHERE state='running'").fetchall():
-                saved = c.root / "props" / j["asset"] / (j["id"] + ".glb")
-                raw = list((c.home / "jobs" / j["id"] / "output").glob("*.glb"))
-                recoverable = saved.is_file() or len(raw) == 1
+                saved = c.root / publication(j)
+                try:
+                    recoverable = saved.is_file() or staged_model(c.home / "jobs" / j["id"], j) is not None
+                except ValueError:
+                    recoverable = False
                 state = "queued" if recoverable else "interrupted"
                 db.execute(
                     "UPDATE jobs SET state=?,stage=?,error=? WHERE id=?",

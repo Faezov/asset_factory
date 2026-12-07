@@ -9,7 +9,15 @@ cd ~/app/AI/asset_factory
 
 Open [the local Studio](http://127.0.0.1:8000). Use `--port 8001` if the default port is occupied. The launcher uses this checkout as the asset workspace by default. To index another workspace, pass `--workspace /path/to/workspace`. The existing `mia` environment has the web dependencies. To install them in a fresh environment, run `python -m pip install -r studio/requirements.txt` with that environment's interpreter.
 
-Studio generates props from PNG, JPEG or WebP images. Choose **Generate asset**, set the triangle budget, sampling steps and seed, then **Add to queue**. Open **Job queue** to follow progress and read the execution log. To make a new version of an existing prop, select it and use the plus button in its version history. Select a version to preview or export its GLB. Existing characters and equipment can also be previewed and exported. The viewport supports orbit, zoom, animation playback and scrubbing.
+Choose **Generate asset** and select an **Asset type**. Open **Job queue** for subprocess logs and progress. The plus button in the inspector creates another version of the selected prop, character or equipment asset. Select a version to preview, play its animation or export its GLB.
+
+| Asset type | Inputs and output |
+| --- | --- |
+| Prop | Upload a PNG, JPEG or WebP. Set the triangle target, sampling steps and seed for Pixal3D. |
+| Animated character | Upload a reference image or an unrigged textured GLB, or select an unrigged library version. Choose a motion from the workspace’s `animations/*.fbx`, a source pose and a triangle budget. `build_character.py` rigs and optimizes with normals and `--preserve-source`. Each GLB contains one animation. Subject-specific atlas repair is available through the CLI. |
+| Fitted equipment | Choose a skinned, animated target from **Fit to character**. The canonical walking male is preselected when available. Trousers use the existing automatic fitting method with an optional vest layer. Shirts use the cage fitter with an optional trouser layer and reversible opaque-shirt mask. Both accept an image, an uploaded unrigged GLB or an unrigged library version. The procedural leather vest needs only the target character and clearance. |
+
+A completed Studio equipment version offers **View fitted preview** for the builder’s review sheet. The viewport shows the independently removable garment. For masked shirts, export the garment, masked body GLB and mask manifest together. The pinned target body, shirt and body variant must match the hashes in that manifest.
 
 To curate the library, click **Remove** on the asset's thumbnail or **Remove from library** in its inspector. Confirm the asset name in the dialog. The action covers all versions. The GLBs stay in their original locations. Studio remembers the choice across rescans and restarts. Open **Removed assets** in the sidebar and choose **Restore** to bring the asset back with its version history. If a queued job finishes after removal, its output becomes available when you restore the asset.
 
@@ -19,10 +27,12 @@ To free disk space, choose **Delete permanently** beside **Restore**. Verify the
 | --- | --- |
 | `studio/server.py`, `studio/catalog.py` | Serve the loopback FastAPI app and index GLBs under `characters/`, `equipment/`, `generated/` and `props/`. Discovery runs at startup, every 30 seconds and on manual rescan. |
 | `studio/static/` | Browser UI and bundled Three.js viewer. The viewer loads from the local server. |
-| `studio/worker.py`, `studio/progress.py` | Run `generate3d.py` and `render3d.py` in subprocesses. A local lock serializes Studio GPU jobs. Generation uses the existing ComfyUI and Pixal3D installation. After an interruption the worker can publish a staged GLB or mark the job for retry in the job queue. |
-| `.asset-factory/`, `props/` | SQLite catalog and queue, uploaded images, logs and thumbnail cache live in the former. Each generated version has its own `props/<asset-id>/<job-id>.glb`. Keep both directories when moving a Studio library. |
+| `studio/builds.py`, `studio/worker.py`, `studio/progress.py` | Dispatch `generate3d.py`, `build_character.py`, `build_equipment.py` and `generate_equipment.py` in subprocesses. `render3d.py` creates thumbnails. A local lock serializes Studio GPU jobs. Generation uses the existing ComfyUI and Pixal3D installation. After an interruption the worker can publish a staged GLB or mark the job for retry in the job queue. |
+| `.asset-factory/`, `props/`, `characters/`, `equipment/` | Studio stores its SQLite queue, pinned inputs, fitting checkpoints, logs and previews under `.asset-factory/`. Each published GLB has its own `<category-folder>/<asset-id>/<job-id>.glb`. Keep these directories together when moving a library. Image-based character and garment jobs use the builders’ existing raw Pixal3D output and source cache in the tools checkout. |
 
 The saved Studio smoke test generated a 34,986-triangle UAZ-452 prop from a 35,000-triangle request. Browser checks covered orbit, zoom, character animation, job logs, two versioned exports and the mobile layout. Results and screenshots are in `.asset-factory/qa/`. To check catalog and worker changes without GPU inference, run `~/miniconda3/envs/mia/bin/python -m unittest studio.test_studio -v`.
+
+The Studio integration check used a separate workspace and copied releases. Chrome queued a character and a layered, masked shirt, played both published animations and verified both downloads byte for byte. The character job recovered the validated staged 50k GLB. The real equipment builder reused the saved cage and pose-review checkpoints and published a 23,219-triangle garment, matching body variant, manifest and fitted preview. The local results are in `.asset-factory/qa/studio-build-integration.json`.
 
 ## Start here
 

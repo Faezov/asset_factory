@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from .builds import command, publication
 from .catalog import Catalog
 from .worker import main as worker
 
@@ -49,6 +50,44 @@ class StudioTest(unittest.TestCase):
         self.root = Path(temp.name)
         self.store = Catalog(self.root)
         self.store.init()
+
+    def test_build_commands_use_pinned_inputs_and_per_kind_destinations(self):
+        directory = self.store.home / "jobs" / "job"
+        job = dict(asset="asset", id="job", image="source.glb", kind="character",
+                   params=dict(motion="animations/test.fbx", pose="A-pose", triangles=27000))
+        cmd = command(self.store, job, directory)
+        self.assertEqual(cmd[2].name, "build_character.py")
+        self.assertEqual(cmd[cmd.index("--animation") + 1], self.root / "animations/test.fbx")
+        self.assertIn("--preserve-source", cmd)
+        self.assertEqual(publication(job), Path("characters/asset/job.glb"))
+        job.update(kind="equipment", params=dict(character="body.glb", slot="legs", method="auto",
+                                                 clearance=.013, triangles=18000))
+        cmd = command(self.store, job, directory)
+        self.assertIn("--no-vest", cmd)
+        self.assertEqual(publication(job), Path("equipment/asset/job.glb"))
+        job["params"].update(slot="torso", method="cage", body_mask=True, layer="legs.glb")
+        cmd = command(self.store, job, directory)
+        self.assertEqual(cmd[2].name, "build_equipment.py")
+        self.assertEqual(cmd[cmd.index("--trousers") + 1], self.root / "legs.glb")
+        self.assertIn("--body-mask", cmd)
+        job.update(image="", params=dict(slot="vest", character="body.glb", clearance=.01))
+        cmd = command(self.store, job, directory)
+        self.assertEqual(cmd[2].name, "generate_equipment.py")
+        self.assertEqual(cmd[cmd.index("--experiment-dir") + 1], directory / "review")
+
+    def test_recovery_rejects_an_unrigged_character(self):
+        job = self.store.create_job("Actor", None, "unused.glb", {"triangles": 50000}, "character")
+        raw = self.store.home / "jobs" / job / "output"
+        raw.mkdir(parents=True)
+        (raw / "model.glb").write_bytes(triangle())
+        with self.store.db() as db:
+            db.execute("UPDATE jobs SET state='running' WHERE id=?", (job,))
+        with patch("studio.worker.subprocess.run", side_effect=AssertionError("Unexpected generation")):
+            worker(self.root)
+        self.assertEqual(self.store.job(job)["state"], "failed")
+        self.assertIn("skin", self.store.job(job)["error"])
+        self.store.scan()
+        self.assertEqual(self.store.assets(), [])
 
     def test_discovery_and_staged_generation_recovery(self):
         original = self.root / "generated" / "crate.glb"

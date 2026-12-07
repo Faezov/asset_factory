@@ -4,6 +4,8 @@ import asyncio
 from contextlib import asynccontextmanager
 import io
 from pathlib import Path
+import shutil
+from typing import Literal
 import subprocess
 import sys
 import time
@@ -13,9 +15,44 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from PIL import Image, ImageOps
-from .catalog import Catalog
+from .catalog import Catalog, glb_info
 
 HERE = Path(__file__).resolve().parent
+
+
+def save_upload(upload, folder, kind):
+    if Path(upload.filename or "").suffix.lower() == ".glb":
+        if kind == "prop":
+            raise ValueError("Prop generation requires an image")
+        path = folder / "source.glb"
+        with path.open("xb") as out:
+            while chunk := upload.file.read(1024**2):
+                if out.tell() + len(chunk) > 512 * 1024**2:
+                    raise HTTPException(413, "GLB exceeds 512 MB")
+                out.write(chunk)
+        try:
+            glb_info(path)
+        except (KeyError, IndexError, TypeError, AttributeError) as exc:
+            raise ValueError("Invalid GLB mesh") from exc
+        return path
+    data = upload.file.read(20 * 1024**2 + 1)
+    if len(data) > 20 * 1024**2:
+        raise HTTPException(413, "Image exceeds 20 MB")
+    try:
+        with Image.open(io.BytesIO(data)) as im:
+            suffix = {"PNG": ".png", "JPEG": ".jpg", "WEBP": ".webp"}.get(im.format)
+            if not suffix or im.width * im.height > 20000000:
+                raise ValueError()
+            if kind == "prop":
+                path = folder / "source.png"
+                ImageOps.exif_transpose(im).convert("RGBA").save(path)
+            else:
+                im.verify()
+                path = folder / ("source" + suffix)
+                path.write_bytes(data)
+            return path
+    except (OSError, ValueError, Image.DecompressionBombError) as exc:
+        raise ValueError("Choose a PNG, JPEG or WebP under 20 megapixels") from exc
 
 
 def app_for(workspace):
@@ -77,7 +114,9 @@ def app_for(workspace):
 
     @app.get("/api/library")
     def library():
-        return {"assets": c.assets(), "removed": c.removed_assets(), "workspace": c.root.name}
+        motions = sorted(p.name for p in (c.root / "animations").glob("*.fbx")
+                         if p.is_file() and p.resolve().is_relative_to(c.root))
+        return {"assets": c.assets(), "removed": c.removed_assets(), "workspace": c.root.name, "motions": motions}
 
     def change_removal(key, removed):
         try:
@@ -120,7 +159,7 @@ def app_for(workspace):
     def version(key):
         with c.db() as db:
             v = db.execute(
-                "SELECT v.*,a.name FROM library_versions v JOIN assets a ON a.id=v.asset WHERE v.id=?",
+                "SELECT v.*,a.name,a.category FROM library_versions v JOIN assets a ON a.id=v.asset WHERE v.id=?",
                 (key,),
             ).fetchone()
         if not v:
@@ -147,6 +186,22 @@ def app_for(workspace):
             raise HTTPException(404, "Thumbnail pending")
         return FileResponse(p, media_type="image/webp")
 
+    @app.get("/api/versions/{key}/files/{role}")
+    def product(key: str, role: Literal["body", "manifest", "preview"]):
+        v = version(key)
+        if not v["source_job"]:
+            raise HTTPException(404, "Build product unavailable")
+        j = c.job(v["source_job"])
+        if role == "preview":
+            path = c.home / "jobs" / j["id"] / "preview.jpg"
+        elif j["params"].get("body_mask"):
+            path = c.file(v["path"]).with_suffix(".body.glb" if role == "body" else ".body.json")
+        else:
+            raise HTTPException(404, "Body mask unavailable")
+        if not path.is_file():
+            raise HTTPException(404, "Build product unavailable")
+        return FileResponse(path, filename=path.name if role != "preview" else None)
+
     @app.get("/api/jobs")
     def jobs():
         return c.jobs()
@@ -154,39 +209,90 @@ def app_for(workspace):
     @app.post("/api/jobs", status_code=201)
     def submit(
         name: str = Form(..., min_length=1, max_length=80),
-        image: UploadFile = File(...),
+        image: UploadFile | None = File(None),
+        kind: Literal["prop", "character", "equipment"] = Form("prop"),
         triangles: int = Form(50000, ge=1000, le=1000000),
         steps: int = Form(12, ge=1, le=64),
         seed: int = Form(42, ge=0, le=4294967295),
         asset: str = Form(""),
+        source_version: str = Form(""),
+        character: str = Form(""),
+        layer: str = Form(""),
+        motion: str = Form("walking.fbx"),
+        pose: Literal["T-pose", "A-pose", "No"] = Form("T-pose"),
+        slot: Literal["torso", "legs", "vest"] = Form("legs"),
+        clearance: float = Form(.010, ge=.0001, le=.08),
+        body_mask: bool = Form(False),
     ):
         name = name.strip()
         if not name or any(ord(ch) < 32 for ch in name):
             raise HTTPException(422, "Enter an asset name")
-        data = image.file.read(20 * 1024**2 + 1)
-        if len(data) > 20 * 1024**2:
-            raise HTTPException(413, "Image exceeds 20 MB")
+        procedural = kind == "equipment" and slot == "vest"
+        if (int(bool(image)) + int(bool(source_version))) != (0 if procedural else 1):
+            raise HTTPException(422, "Choose one source image or mesh for an image-based build")
+        folder = c.home / "inputs" / uuid.uuid4().hex
+        folder.mkdir(parents=True)
+        def relative(path):
+            return str(path.relative_to(c.root))
+
+        def pin_version(key, label, category=None):
+            v = version(key)
+            if category and v["category"] != category:
+                raise ValueError(f"Choose a version from {category}")
+            src = c.file(v["path"])
+            dst = folder / label / src.name
+            dst.parent.mkdir()
+            shutil.copyfile(src, dst)
+            info = glb_info(dst)
+            if category and not (info["skins"] and info["clips"]):
+                raise ValueError(f"The {label} must be skinned and animated")
+            return relative(dst)
+
         try:
-            with Image.open(io.BytesIO(data)) as im:
-                if im.format not in ("PNG", "JPEG", "WEBP") or im.width * im.height > 20000000:
-                    raise ValueError()
-                im = ImageOps.exif_transpose(im).convert("RGBA")
-        except (OSError, ValueError, Image.DecompressionBombError):
-            raise HTTPException(422, "Choose a PNG, JPEG or WebP under 20 megapixels")
-        folder = c.home / "images"
-        folder.mkdir(exist_ok=True)
-        path = folder / (uuid.uuid4().hex + ".png")
-        im.save(path)
-        try:
-            key = c.create_job(
-                name,
-                asset,
-                str(path.relative_to(c.root)),
-                dict(triangles=triangles, steps=steps, seed=seed),
-            )
-        except ValueError as exc:
-            path.unlink()
-            raise HTTPException(422, str(exc))
+            source = ""
+            if source_version:
+                if kind == "prop":
+                    raise ValueError("Prop generation requires an image")
+                source = pin_version(source_version, "source")
+            elif image:
+                source = relative(save_upload(image, folder, kind))
+            params = {"triangles": triangles}
+            if source_version:
+                params["source_version"] = source_version
+            if kind == "prop":
+                params.update(steps=steps, seed=seed)
+            elif kind == "character":
+                if motion != Path(motion).name or not motion.endswith(".fbx"):
+                    raise ValueError("Choose a workspace animation")
+                src = c.file(Path("animations") / motion)
+                if not src.is_file():
+                    raise ValueError("Animation unavailable")
+                dst = folder / motion
+                shutil.copyfile(src, dst)
+                params.update(motion=relative(dst), pose=pose)
+            else:
+                if not character:
+                    raise ValueError("Choose an animated character to fit")
+                if body_mask and slot != "torso":
+                    raise ValueError("Body masking requires a torso garment")
+                if layer and procedural:
+                    raise ValueError("The procedural vest is fitted directly to the character")
+                params.update(character=pin_version(character, "character", "Characters"), character_version=character, slot=slot,
+                              clearance=clearance, method="cage" if slot == "torso" else "auto", body_mask=body_mask)
+                if layer:
+                    params["layer"] = pin_version(layer, "layer", "Equipment")
+                    params["layer_version"] = layer
+                if source.endswith(".glb") and glb_info(c.file(source))["skins"]:
+                    raise ValueError("Select an unrigged source garment GLB")
+                if procedural:
+                    del params["triangles"]
+            key = c.create_job(name, asset, source, params, kind)
+        except (ValueError, OSError) as exc:
+            shutil.rmtree(folder)
+            raise HTTPException(422, str(exc)) from exc
+        except Exception:
+            shutil.rmtree(folder)
+            raise
         return c.job(key)
 
     def get_job(key):
@@ -204,8 +310,8 @@ def app_for(workspace):
         new = uuid.uuid4().hex
         with c.db() as db:
             inserted = db.execute(
-                """INSERT INTO jobs(id,asset,name,image,params,state,stage,created)
-                SELECT ?,asset,name,image,params,'queued','Waiting',? FROM jobs WHERE id=?
+                """INSERT INTO jobs(id,asset,name,kind,image,params,state,stage,created)
+                SELECT ?,asset,name,kind,image,params,'queued','Waiting',? FROM jobs WHERE id=?
                 AND asset<>'' AND asset NOT IN (SELECT asset FROM removed_assets)""",
                 (new, time.time(), key),
             )
