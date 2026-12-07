@@ -4,9 +4,9 @@ from pathlib import Path
 import sys
 import bpy
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from equipment_builder.capture_shirt import arm_pose,running
-from equipment_builder.common import draw
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
+from pipelines.equipment.equipment_builder.capture_shirt import arm_pose,running
+from pipelines.equipment.equipment_builder.common import draw
 
 
 def render(scene_path,motion,review,output):

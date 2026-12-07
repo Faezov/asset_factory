@@ -5,12 +5,12 @@ import sys
 import bpy
 import numpy as np
 from mathutils import Vector
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from equipment_builder.common import load,opt,triangles,tree,attach,bind,skin_weights,clear_surface,export_piece
-from equipment_builder.legs import Legs
-from equipment_builder.torso import Torso,open_plugs
-from equipment_builder.slots import GARMENTS
-from procedural_vest.review import edge_ids,length
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
+from pipelines.equipment.equipment_builder.common import load,opt,triangles,tree,attach,bind,skin_weights,clear_surface,export_piece
+from pipelines.equipment.equipment_builder.legs import Legs
+from pipelines.equipment.equipment_builder.torso import Torso,open_plugs
+from pipelines.equipment.equipment_builder.slots import GARMENTS
+from pipelines.equipment.procedural_vest.review import edge_ids,length
 
 SLOTS={'legs':Legs,'torso':Torso}
 
@@ -30,7 +30,7 @@ def main(cfg):
     shirt=cfg['slot']=='torso'
     if shirt:
         if cfg['method']=='cage':
-            from equipment_builder.shirt_repair import prepare
+            from pipelines.equipment.equipment_builder.shirt_repair import prepare
             raw,repair,changed=prepare(source,raw,src_faces,rule)
             if changed:
                 rule=Torso(body,rig,raw,triangles(source),cfg['clearance'])
@@ -40,7 +40,7 @@ def main(cfg):
         openings={}
     else: openings=rule.apertures(raw,src_faces)
     if cfg['method']=='template':
-        from equipment_builder.appearance import transfer
+        from pipelines.equipment.equipment_builder.appearance import transfer
         raw,faces,uvs=rule.template(cfg['triangles'])
         data=bpy.data.meshes.new('Procedural trouser surface')
         data.from_pydata(raw.tolist(),[],faces);data.update()
@@ -61,7 +61,7 @@ def main(cfg):
     if trousers: trousers.name='Outfit Trousers'
     cage_audit=None
     if cfg['method']=='cage':
-        from equipment_builder.shirt_cage import fit
+        from pipelines.equipment.equipment_builder.shirt_cage import fit
         names,_=rule.skin_rule(p)
         q,weights,cage_audit=fit(rule,raw,body,rig,trousers,names,folder)
     else:
@@ -84,7 +84,7 @@ def main(cfg):
             np.put_along_axis(weights,discard,0.,axis=1)
             weights/=weights.sum(1)[:,None]
         if cfg.get('motion_fit'):
-            from equipment_builder.motion import correct
+            from pipelines.equipment.equipment_builder.motion import correct
             q=correct(q,faces,body,rig,names,weights,cfg['clearance'],articulated=shirt)
         if trousers: q=rule.over_trousers(q,trousers)
     if shirt: openings=rule.apertures(q,faces)

@@ -27,3 +27,9 @@ CONDA_ROOT = configured_path("ASSET_FACTORY_CONDA", Path.home() / "miniconda3")
 _legacy_mia = Path.home() / "AI/Make-It-Animatable"
 _sibling_mia = APP_ROOT.parent / "Make-It-Animatable"
 MIA_DIR = configured_path("ASSET_FACTORY_MIA", _sibling_mia if _sibling_mia.exists() or not _legacy_mia.exists() else _legacy_mia)
+
+
+def pixal_workflow():
+    """Use the bundled API workflow, or the workspace copy recovered from ComfyUI."""
+    bundled = APP_ROOT / "config/workflows/workflow.json"
+    return bundled if bundled.is_file() else workspace_path() / ".asset-factory/workflows/workflow.json"

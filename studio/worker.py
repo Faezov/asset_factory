@@ -57,10 +57,10 @@ def generate(c, j, lock):
         if not info["triangles"]:
             raise ValueError("Generated GLB has no triangles")
         if j["kind"] != "prop":
-            from build_character import verify
+            from pipelines.characters.build_character import verify
             verify(model, j["params"].get("triangles", info["triangles"]))
         if j["params"].get("body_mask"):
-            from build_equipment import digest
+            from shared.files import digest
             # A crash can leave a sidecar at its destination before the main GLB moves.
             body, manifest = (target.with_suffix(suffix) for suffix in (".body.glb", ".body.json"))
             variant = body if body.is_file() else raw / "model.body.glb"

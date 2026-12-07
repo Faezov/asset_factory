@@ -1,8 +1,8 @@
 """Section-based fitting for upright shirts with two extended sleeves."""
 import numpy as np
 
-from equipment_builder.legs import sections, mesh_edges
-from equipment_builder.common import opt, triangles, tree
+from pipelines.equipment.equipment_builder.legs import sections, mesh_edges
+from pipelines.equipment.equipment_builder.common import opt, triangles, tree
 
 
 def orient(points, faces, yaw):

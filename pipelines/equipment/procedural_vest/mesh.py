@@ -10,10 +10,10 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
-import optimized3d_v2 as opt
-from procedural_vest.leather import uv, BUCKLES
+from pipelines.characters import optimized3d_v2 as opt
+from pipelines.equipment.procedural_vest.leather import uv, BUCKLES
 
 NX, NY, PIT = 48, 32, 19
 SIDE_JOIN = 11

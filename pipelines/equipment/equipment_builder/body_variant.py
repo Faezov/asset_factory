@@ -6,8 +6,8 @@ import sys
 import numpy as np
 from scipy.spatial import cKDTree
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from character_glb import Glb
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
+from shared.character_glb import Glb
 
 
 def signature(uv):

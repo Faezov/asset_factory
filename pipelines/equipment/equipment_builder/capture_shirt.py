@@ -5,9 +5,9 @@ import json
 import bpy
 import numpy as np
 from mathutils import Quaternion,Vector
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from equipment_builder.common import opt,triangles,tree
-from procedural_vest.review import edge_ids,length,strain
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
+from pipelines.equipment.equipment_builder.common import opt,triangles,tree
+from pipelines.equipment.procedural_vest.review import edge_ids,length,strain
 
 
 def running(rig,path):

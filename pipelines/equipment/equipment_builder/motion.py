@@ -2,7 +2,7 @@
 import bpy
 import numpy as np
 from .common import opt,triangles,tree,distances,graph_field
-from experiments.armor_fit.fit_armor_v3 import lattice_field
+from shared.deformation import lattice_field
 
 
 def correct(p,faces,body,rig,names,weights,clearance,articulated=False):

@@ -6,9 +6,9 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Matrix
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from equipment_builder.common import draw,load,opt,triangles
-from equipment_builder.legs import orient,sections,mesh_edges,gap
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
+from pipelines.equipment.equipment_builder.common import draw,load,opt,triangles
+from pipelines.equipment.equipment_builder.legs import orient,sections,mesh_edges,gap
 
 
 def prepare(src,folder,budget,yaw,slot="legs"):
@@ -19,7 +19,7 @@ def prepare(src,folder,budget,yaw,slot="legs"):
     p=opt.world_vertices(ob);faces=triangles(ob)
     source_orientation=orient
     if slot=="torso":
-        from equipment_builder.torso import orient as source_orientation
+        from pipelines.equipment.equipment_builder.torso import orient as source_orientation
     q,axes=source_orientation(p,faces,yaw)
     ob.parent=None;ob.matrix_world=Matrix.Identity(4)
     ob.data.vertices.foreach_set('co',np.asarray(q,np.float32).ravel());ob.data.update()

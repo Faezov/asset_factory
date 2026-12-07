@@ -11,10 +11,10 @@ import numpy as np
 from mathutils import Vector
 from mathutils.kdtree import KDTree
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
-from procedural_vest.mesh import opt,triangles,tree,unit
-from experiments.character_pipeline.review import studio
+from pipelines.equipment.procedural_vest.mesh import opt,triangles,tree,unit
+from shared.blender_scene import studio
 
 
 def render(scene,rig,vest,folder):

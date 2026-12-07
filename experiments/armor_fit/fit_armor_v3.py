@@ -12,6 +12,9 @@ from mathutils.kdtree import KDTree
 from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from shared.deformation import lattice_field
+
 EXPERIMENTS = ROOT/'experiments/armor_fit'
 # Source heights are in the imported mesh's Blender coordinates. The collar and
 # armholes are measured landmarks. Each row maps an entire cross-section, so
@@ -131,29 +134,6 @@ def body_tree(body):
     tri=np.empty(len(mesh.loop_triangles)*3,np.int32)
     mesh.loop_triangles.foreach_get('vertices',tri)
     return BVHTree.FromPolygons(pos.tolist(),tri.reshape(-1,3).tolist(),all_triangles=True)
-
-
-def lattice_field(samples,vectors,points,step=.018):
-    # Local averages extended over a smooth grid. This applies a common
-    # correction to the inner and outer skins, straps and buckle relief.
-    origin=np.minimum(points.min(0),samples.min(0))-3*step
-    lim=np.maximum(points.max(0),samples.max(0))+3*step
-    size=np.ceil((lim-origin)/step).astype(int)+1
-    index=np.rint((samples-origin)/step).astype(int).T
-    grid=np.zeros((*size,4))
-    np.add.at(grid,tuple(index),np.column_stack((vectors,np.ones(len(samples)))))
-    for axis in range(3):
-        for _ in range(2):
-            grid=(np.roll(grid,1,axis)+2*grid+np.roll(grid,-1,axis))*.25
-    grid=grid[:,:,:,:3]/np.maximum(grid[:,:,:,3:],1e-9)
-    coord=(points-origin)/step
-    base=coord.astype(int)
-    f=coord-base
-    out=np.zeros_like(points)
-    for off in np.ndindex(2,2,2):
-        idx=tuple((base+off).T)
-        out+=grid[idx]*np.where(off,f,1-f).prod(1)[:,None]
-    return out
 
 
 def clear_rest(body,points,iteration):

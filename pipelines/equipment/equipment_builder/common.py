@@ -7,9 +7,9 @@ import numpy as np
 from mathutils import Vector
 from mathutils.kdtree import KDTree
 
-import optimized3d_v2 as opt
-from procedural_vest.mesh import triangles, tree, unit
-from experiments.character_pipeline.review import studio
+from pipelines.characters import optimized3d_v2 as opt
+from pipelines.equipment.procedural_vest.mesh import triangles, tree, unit
+from shared.blender_scene import studio
 
 
 def load(path, empty=False):

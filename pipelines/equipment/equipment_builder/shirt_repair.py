@@ -4,7 +4,7 @@ import bpy
 import bmesh
 from .torso import open_plugs
 from .common import opt, triangles
-from procedural_vest.review import surface_topology
+from pipelines.equipment.procedural_vest.review import surface_topology
 
 
 def vertex_colours(mesh):

@@ -6,10 +6,10 @@ import sys
 import struct
 import bpy
 import numpy as np
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from equipment_builder.slots import GARMENTS
-from equipment_builder.common import opt,load,draw,attach,triangles,tree,distances
-from procedural_vest.review import edge_ids,length,strain,nearest_error,body_fingerprint,surface_topology
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
+from pipelines.equipment.equipment_builder.slots import GARMENTS
+from pipelines.equipment.equipment_builder.common import opt,load,draw,attach,triangles,tree,distances
+from pipelines.equipment.procedural_vest.review import edge_ids,length,strain,nearest_error,body_fingerprint,surface_topology
 
 
 def inventory(path):
