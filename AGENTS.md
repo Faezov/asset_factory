@@ -1,5 +1,7 @@
 # Asset Factory
 
+Asset Factory is a standalone local application. Use the source and workspace map when changing a pipeline or moving a library. [Project layout and interfaces](ASSET_FACTORY_LAYOUT.md)
+
 ## Run Asset Factory Studio
 
 ```bash
@@ -7,7 +9,7 @@ cd ~/app/AI/asset_factory
 ~/miniconda3/envs/mia/bin/python -m studio
 ```
 
-Open [the local Studio](http://127.0.0.1:8000). Use `--port 8001` if the default port is occupied. The launcher uses this checkout as the asset workspace by default. To index another workspace, pass `--workspace /path/to/workspace`. The existing `mia` environment has the web dependencies. To install them in a fresh environment, run `python -m pip install -r studio/requirements.txt` with that environment's interpreter.
+Open [the local Studio](http://127.0.0.1:8000). Use `--port 8001` if the default port is occupied. This checkout opens its existing asset library by default. Pass `--workspace /path/to/workspace` to select another library. A clean checkout defaults to the user data directory. The existing `mia` environment has the web dependencies. To install them in a fresh environment, run `python -m pip install -r studio/requirements.txt` with that environment's interpreter.
 
 Choose **Generate asset** and select an **Asset type**. Open **Job queue** for subprocess logs and progress. The plus button in the inspector creates another version of the selected prop, character or equipment asset. Select a version to preview, play its animation or export its GLB.
 
@@ -27,16 +29,16 @@ To free disk space, choose **Delete permanently** beside **Restore**. Verify the
 | --- | --- |
 | `studio/server.py`, `studio/catalog.py` | Serve the loopback FastAPI app and index GLBs under `characters/`, `equipment/`, `generated/` and `props/`. Discovery runs at startup, every 30 seconds and on manual rescan. |
 | `studio/static/` | Browser UI and bundled Three.js viewer. The viewer loads from the local server. |
-| `studio/builds.py`, `studio/worker.py`, `studio/progress.py` | Dispatch `generate3d.py`, `build_character.py`, `build_equipment.py` and `generate_equipment.py` in subprocesses. `render3d.py` creates thumbnails. A local lock serializes Studio GPU jobs. Generation uses the existing ComfyUI and Pixal3D installation. After an interruption the worker can publish a staged GLB or mark the job for retry in the job queue. |
+| `pipelines/jobs.py`, `studio/worker.py`, `backends/progress.py` | Dispatch `generate3d.py`, `build_character.py`, `build_equipment.py` and `generate_equipment.py` in subprocesses. `render3d.py` creates thumbnails. A local lock serializes Studio GPU jobs. Generation uses the existing ComfyUI and Pixal3D installation. After an interruption the worker can publish a staged GLB or mark the job for retry in the job queue. |
 | `.asset-factory/`, `props/`, `characters/`, `equipment/` | Studio stores its SQLite queue, pinned inputs, fitting checkpoints, logs and previews under `.asset-factory/`. Each published GLB has its own `<category-folder>/<asset-id>/<job-id>.glb`. Keep these directories together when moving a library. Raw Pixal3D output, the equipment source cache and generation logs follow the selected workspace. |
 
-The saved Studio smoke test generated a 34,986-triangle UAZ-452 prop from a 35,000-triangle request. Browser checks covered orbit, zoom, character animation, job logs, two versioned exports and the mobile layout. Results and screenshots are in `.asset-factory/qa/`. To check catalog and worker changes without GPU inference, run `~/miniconda3/envs/mia/bin/python -m unittest studio.test_studio -v`.
+The saved Studio smoke test generated a 34,986-triangle UAZ-452 prop from a 35,000-triangle request. Browser checks covered orbit, zoom, character animation, job logs, two versioned exports and the mobile layout. Results and screenshots are in `.asset-factory/qa/`. Run `~/miniconda3/envs/mia/bin/python -m unittest discover -s tests -v` for the Studio and workspace regressions.
 
 The Studio integration check used a separate workspace and copied releases. Chrome queued a character and a layered, masked shirt, played both published animations and verified both downloads byte for byte. The character job recovered the validated staged 50k GLB. The real equipment builder reused the saved cage and pose-review checkpoints and published a 23,219-triangle garment, matching body variant, manifest and fitted preview. The local results are in `.asset-factory/qa/studio-build-integration.json`.
 
 ## Start here
 
-Work in `~/app/AI/asset_factory` on Ubuntu. Read `experiments/character_pipeline/progress.md` before running a character job. The selected character is `characters/human_male/bald_guy_walking.glb`. Its generation, rig, budget comparison, reference-guided texture repair and walking review are complete. The local release can be reconstructed from three assets and a registration JSON in seconds.
+The original Ubuntu workstation keeps its checkout and historical library in `~/app/AI/asset_factory`. The reproduction commands below assume this in-place layout. Read `experiments/character_pipeline/progress.md` before running a character job. The selected character is `characters/human_male/bald_guy_walking.glb`. Its generation, rig, budget comparison, reference-guided texture repair and walking review are complete. The local release can be reconstructed from three assets and a registration JSON in seconds.
 
 ## Architecture and environment
 
@@ -62,7 +64,7 @@ Blender 5.3 is available as `blender`. The workstation has a 12 GB RTX 5070 Ti L
 | `characters/`, `equipment/` | Selected game assets. Publish to a new name. |
 | `experiments/mpfb/`, `experiments/armor_fit/`, `archive/`, `mpfb_packs/` | Historical hybrid and armour work and asset packs. They are independent of the character path. |
 
-Root-level tree, terrain, music and sound-effect launchers have their own CLIs. Inspect `--help` before running a different stage.
+The root launchers retain their original CLI and import names. Character and equipment algorithms live under `pipelines/`, external model launchers under `backends/`, and common GLB and Blender code under `shared/`. The bundled workflows and Godot project template live under `config/`. Tree, terrain, music and sound-effect launchers have their own CLIs. Inspect `--help` before running a different stage.
 
 ## Reproduce the selected release
 
@@ -260,3 +262,8 @@ The separately exported shirt.glb has one skinned garment and the original walk.
 ## Workspace selection
 
 `python -m studio --workspace DIR` selects a data directory explicitly. The production CLIs and Studio also accept `ASSET_FACTORY_WORKSPACE`. Existing checkouts containing a library keep their current workspace by default. Clean checkouts use `$XDG_DATA_HOME/asset-factory` or `~/.local/share/asset-factory`. Backend installations can be configured independently with `ASSET_FACTORY_COMFYUI`, `ASSET_FACTORY_COMFYUI_SFX`, `ASSET_FACTORY_MIA` and `ASSET_FACTORY_CONDA`.
+
+
+Studio and CLI default outputs follow the selected library. Explicit paths follow the calling directory. Use `pipelines.jobs.build_command` when adding a local job caller and `shared.assets` for GLB inventory, version paths and discovery IDs. Keep generator-specific arguments in their existing CLIs. Keep new research under the workspace's `experiments/`. Production modules import their reusable helpers from the source packages.
+
+During the source-layout migration, Blender reproduced the canonical 50k character byte for byte from its saved checkpoints. All 1,068 inventoried asset and working files matched their pre-migration hashes. The character checksum list passed. The historical trousers, linen-shirt and shirt-cage lists referenced seven distinct files already absent on this workstation. Read the applicable progress file and verify local inputs before using those release commands.

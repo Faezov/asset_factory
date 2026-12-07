@@ -1,83 +1,57 @@
-# Asset Factory — project layout
+# Asset Factory layout
 
-The root contains the established MPFB-independent asset pipeline. The experimental
-MPFB hybrid and armour-fitting work is retained separately; no fitting algorithm
-has been rewritten or promoted to production.
+Asset Factory runs locally from a source checkout. One checkout can serve several independent asset libraries. The checkout supplies the application, Blender workers and workflow definitions. Each workspace holds its inputs, outputs and Studio catalog.
 
-## Active tools (run from the project root)
+## Source tree
 
-| Script | Purpose |
+| Location | Responsibility |
 | --- | --- |
-| `generate3d.py` | Pixal3D / ComfyUI image-to-3D |
-| `rig3d.py` | MIA automatic rigging and animation |
-| `optimized3d_v2.py` | Skinned mesh optimization and GLB validation |
-| `build_character.py` | Image/GLB → rigged, optimized character (one animation) |
-| `render3d.py` | Asset previews and sprite sheets |
-| `generate_music.py` | ACE-Step music |
-| `generate_sfx.py` | MOSS sound effects |
-| `generate_terrain.py` | Forest path/terrain |
-| `generate_tree.py` | Sapling trees |
-| `generate_birch.py` | Procedural silver birch |
+| `studio/` | FastAPI routes, SQLite catalog and queue, subprocess supervision, and the bundled Three.js client under `static/`. |
+| `pipelines/jobs.py` | Convert a prop, character or equipment job into CLI arguments and locate the staged GLB. |
+| `pipelines/characters/` | Character orchestration, optimization, registration, atlas correction and material restoration. |
+| `pipelines/equipment/` | Image-to-equipment builds, procedural vests and pose review. `equipment_builder/` holds garment fitting and validation. `procedural_vest/` holds vest geometry and materials. |
+| `pipelines/environment/`, `pipelines/render3d.py` | Procedural birch, Sapling trees, terrain and GLB previews. |
+| `backends/` | Local Pixal3D, Make-It-Animatable, ACE-Step and MOSS launchers and the ComfyUI progress reader. Model installations and weights live outside the checkout. |
+| `shared/` | GLB metadata and binary payloads, file fingerprints, subprocess execution, the deformation lattice and the Blender review scene. |
+| `config/` | Path resolution, bundled ComfyUI workflows and the Godot validation project template. |
+| `tests/` | Workspace, CLI and Studio regressions runnable with Python's standard unittest runner. |
+| `experiments/`, `archive/` | Historical research scripts, reports, release receipts and archived prototypes. See each experiment's progress file for its inputs and release state. |
 
-`workflows/workflow.json` is the Pixal3D workflow used by `generate3d.py`.
-`workflows/ace_xl_sft.json` is retained as a reference; `generate_music.py`
-constructs its graph in code. `logs/` contains the prior ComfyUI log and is
-the destination for subsequent Pixal3D server logs.
+The root Python scripts remain the public CLI entry points. For example, `python build_character.py --help` and `python -m pipelines.characters.build_character --help` use the same implementation. Historical paths under `equipment_builder/`, `procedural_vest/` and `workflows/` are relative links to the source tree. Edit the implementation in its package.
 
-## Experiments
+## Workspace and backend configuration
 
-- `experiments/mpfb/`: `generate_human.py` (including the useful multi-clip
-  baking and validated GLB export), `prepare_wrap.py`, `match_pose.py`,
-  `wrap_mesh.py`, `finish_wrapped.py`, `fit_equipment.py`.
-  The wrapping helper imports and generator lookup still work because the
-  related scripts are kept together. For example:
+Run these commands from the checkout to select a library for Studio and CLI jobs.
 
-  ```bash
-  python3 experiments/mpfb/generate_human.py --base generated/hybrid_male.blend --export-only --clips idle walking running -o generated/hybrid_export.glb
-  ```
+```bash
+export ASSET_FACTORY_WORKSPACE="$HOME/AssetFactory/library"
+~/miniconda3/envs/mia/bin/python -m studio
+```
 
-- `experiments/armor_fit/fit_armor_v3.py`: latest Codex prototype, retained for
-  further development. It is **not a general fitter**: it expects the original
-  13,380-vertex, 52-bone hybrid and the specific source cuirass
-  `generated/leather_armor_37d9d3ab.glb`. Its root lookup has been adjusted
-  for its new location. Existing renders, metrics, and intermediate .blend
-  files in `experiments/armor_fit/` on the workstation must be preserved.
-  Example reproduction using the sixth iteration and a new output name:
+Studio's `--workspace DIR` takes precedence over the environment. With neither setting, an existing checkout with a catalog or library directories uses its original files in place. A fresh checkout uses `$XDG_DATA_HOME/asset-factory`, falling back to `~/.local/share/asset-factory`. Explicit positional input paths and output flags resolve from the caller's working directory. Tools that historically place an output beside their input, such as the standalone rigging CLI, retain that convention.
 
-  ```bash
-  blender --background generated/hybrid_male.blend --python-exit-code 1 --python experiments/armor_fit/fit_armor_v3.py -- --iteration 6 --output generated/armor_iter06_repro.blend
-  ```
+| Workspace path | Contents |
+| --- | --- |
+| `input/`, `animations/` | Reference images and motion files. Studio lists FBXs from the selected workspace. |
+| `generated/` | Raw Pixal3D results, equipment source cache, environment models and audio outputs. |
+| `characters/`, `equipment/`, `props/` | Asset library and published GLBs. Body variants and mask manifests belong with the garment. |
+| `.asset-factory/` | Studio database, pinned inputs, jobs, logs, thumbnails and previews. |
+| `experiments/`, `logs/`, `debug/` | Build checkpoints, rendered comparisons and diagnostics. Historical research can coexist with these outputs in a legacy checkout. |
 
-## Archive
+`ASSET_FACTORY_COMFYUI`, `ASSET_FACTORY_COMFYUI_SFX`, `ASSET_FACTORY_MIA` and `ASSET_FACTORY_CONDA` select the corresponding backend installations. The defaults use sibling ComfyUI checkouts, a sibling or existing legacy MIA installation, and `~/miniconda3`. ComfyUI uses its own input/output directories during execution. The launcher publishes the result into the workspace or the explicit output directory. Godot outfit checks stage the project and scripts in the review directory so the installed Godot snap can see them.
 
-- `archive/armor_fit/`: fitting prototypes v1 and v2.
-- `archive/modular_body/`: split-body and torso-swap prototypes.
-- `archive/mpfb/`: previous `generate_human.py.bak`.
+## Metadata, versions and pipeline interfaces
 
-Archive files are preserved byte-for-byte. Their historical commands may
-need the new script paths if revisited.
+- `shared.assets.glb_info(path)` reads the GLB JSON chunk for triangle, mesh, skin and material counts, clip names and byte size. Both discovery and publication use this inventory. Character and garment builders still perform their own deformation, material and reimport checks.
+- Discovered files use the first 24 hexadecimal characters of SHA-256 of the workspace-relative path as their initial asset and version ID. Rescanning a changed file at that path updates the inventory. A Studio build creates a new version under `<folder>/<asset-id>/<job-id>.glb`. The version number is assigned on publication. The SQLite catalog retains version history, removal state and job provenance.
+- `pipelines.jobs.build_command(workspace, job, directory)` returns an argument list for a builder subprocess. Pass the resolved workspace and an absolute job directory. The job supplies `kind`, workspace-relative `image` and kind-specific `params`. Studio pins its inputs before queuing a build and passes the workspace to subprocesses through `ASSET_FACTORY_WORKSPACE`. The existing CLIs define each pipeline's options.
+- To move a Studio library, close Studio and let active jobs finish before copying the library folders and their matching `.asset-factory/` together. Some historical fit recipes, Blender scenes and research reports record absolute paths. A new workspace can use their verified GLBs directly. Moving checkpoints alone does not relocate those references.
+- Equipment source caches use image and workflow digests. Fits also fingerprint worker source files. A code change can select a fresh candidate directory. Existing published versions and previous candidate directories keep their original identifiers.
 
-## Next direction
+## Run the regressions
 
-Use the original Pixal3D human directly as a canonical character. Preserve
-its appearance, UVs and textures; reuse MIA rigging and the existing optimizer.
-Develop a general, topology-independent equipment fitter in a new experiment.
-Later, consider extracting the multi-animation GLB exporter from the MPFB
-experiment. Do not create a new canonical topology unless a concrete need
-(e.g. shared morph targets) justifies it.
+```bash
+~/miniconda3/envs/mia/bin/python -m unittest discover -s tests -v
+```
 
-## Scope and verification
-
-The source ZIP contained scripts, JSON workflows, and one log only. It did
-not include local models, `input/`, `generated/`, `animations/`, installed
-environments, or Codex's intermediate experiment outputs. The cleanup does
-not remove or replace those workstation files.
-
-All 25 original files are retained (23 byte-for-byte, two with path-only
-adjustments). Python syntax and archive integrity were checked; Blender,
-ComfyUI and MIA were not run as part of this cleanup.
-
-For an existing checkout, use the companion `cleanup_asset_factory.py`
-migration script from the project root. It previews moves by default; add
-`--apply` to perform them. Do not merely unzip over an existing checkout:
-that would leave the old root-level copies behind.
+The original `python -m unittest studio.test_studio -v` command still runs the Studio suite. The tests use temporary libraries. Character release checks, equipment checksums, backend prerequisites and reproduction commands are in [AGENTS.md](AGENTS.md).

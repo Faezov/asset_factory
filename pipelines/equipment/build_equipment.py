@@ -217,7 +217,8 @@ def main():
                 worker('shirt_pose_views',release['scene'],args.running.resolve(),review/'visibility.json',review)
                 record(textured,{**read(textured),'recipe':art_recipe})
             if args.godot_check:
-                with tempfile.TemporaryDirectory(prefix='outfit_godot_') as project:
+                # The Godot snap can read the asset workspace but has its own /tmp.
+                with tempfile.TemporaryDirectory(prefix='outfit_godot_', dir=review) as project:
                     for resource in (APP_ROOT/'config/godot/project.godot', WORKERS/'check_outfit.gd', WORKERS/'shirt_mask.gd'):
                         shutil.copy(resource, project)
                     command=['godot4','--rendering-method','gl_compatibility','--audio-driver','Dummy','--resolution','96x96',
