@@ -8,7 +8,9 @@ import struct
 # Published folder names are part of the on-disk format.
 FOLDERS = {"prop": "props", "character": "characters", "equipment": "equipment"}
 CATEGORIES = {kind: folder.title() for kind, folder in FOLDERS.items()}
-ASSET_FOLDERS = tuple(sorted((*FOLDERS.values(), "generated")))
+FOLDERS["environment"] = "generated"
+CATEGORIES["environment"] = "Environments"
+ASSET_FOLDERS = tuple(sorted(set(FOLDERS.values())))
 
 
 def discovered_id(relative):

@@ -1198,3 +1198,9 @@ body.workshop .viewer-panel { min-height: 490px; }
 .ref-versions { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px 0 18px; }
 .ref-versions small, #ref-status { color: var(--muted); font-size: 12px; }
 @media (max-width: 590px) { .ref-toolbar { grid-template-columns: 1fr; gap: 6px; } }
+.ref-edits { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 14px; }
+.ref-edits fieldset { flex: 1 1 220px; min-width: 0; margin: 0; padding: 10px 14px 14px; border: 1px solid var(--border); border-radius: 7px; }
+.ref-edits legend { padding: 0 6px; font-weight: 600; }
+.ref-edits .field { margin: 2px 0 10px; }
+.ref-factors { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.ref-factors input { width: 100%; }

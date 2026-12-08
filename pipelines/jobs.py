@@ -1,4 +1,5 @@
 """Build command and staged output conventions shared by local pipeline callers."""
+import json
 import sys
 
 from config.paths import APP_ROOT, MIA_DIR, workspace_file
@@ -21,6 +22,9 @@ def build_command(workspace, job, directory):
     kind = job["kind"]
     cli = [sys.executable, "-u"]
     out = directory / "output"
+    if "refinement" in params:
+        return [*cli, "-m", "pipelines.refine", workspace_file(workspace, job["image"]),
+                out / "model.glb", "--settings", json.dumps(params["refinement"])]
     if kind == "prop":
         return [
             *cli,

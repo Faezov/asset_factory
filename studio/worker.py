@@ -38,16 +38,21 @@ def generate(c, j, lock):
             if model is None:
                 cmd = build_command(c.root, j, directory)
                 print(f"Build: {j['kind']}\nSettings: {json.dumps(j['params'])}", file=stream)
-                stage(c, key, "Waiting for GPU")
-                runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir())
-                with (runtime / f"asset-factory-gpu-{os.getuid()}.lock").open("a") as gpu:
-                    fcntl.flock(gpu, fcntl.LOCK_EX)
-                    stage(c, key, STAGES[j["kind"]])
-                    result = subprocess.run(cmd, cwd=APP_ROOT, env={**os.environ, WORKSPACE_ENV: str(c.root)}, stdout=stream, stderr=subprocess.STDOUT,
-                                            pass_fds=(lock.fileno(), gpu.fileno()))
+                if "refinement" in j["params"]:
+                    stage(c, key, "Refining " + j["params"]["refinement"]["operation"])
+                    result = subprocess.run(cmd, cwd=APP_ROOT, stdout=stream, stderr=subprocess.STDOUT,
+                                            pass_fds=(lock.fileno(),))
+                else:
+                    stage(c, key, "Waiting for GPU")
+                    runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir())
+                    with (runtime / f"asset-factory-gpu-{os.getuid()}.lock").open("a") as gpu:
+                        fcntl.flock(gpu, fcntl.LOCK_EX)
+                        stage(c, key, STAGES[j["kind"]])
+                        result = subprocess.run(cmd, cwd=APP_ROOT, env={**os.environ, WORKSPACE_ENV: str(c.root)}, stdout=stream, stderr=subprocess.STDOUT,
+                                                pass_fds=(lock.fileno(), gpu.fileno()))
                 if result.returncode:
                     raise RuntimeError(f"{Path(cmd[2]).name} exited with code {result.returncode}; see execution log")
-                if j["kind"] == "equipment" and j["params"]["slot"] == "vest":
+                if "refinement" not in j["params"] and j["kind"] == "equipment" and j["params"]["slot"] == "vest":
                     (directory / "vest/vest.glb").replace(raw / "model.glb")
                 model = staged_model(directory, j)
             if model is None:
@@ -58,7 +63,7 @@ def generate(c, j, lock):
         info = glb_info(model)
         if not info["triangles"]:
             raise ValueError("Generated GLB has no triangles")
-        if j["kind"] != "prop":
+        if j["kind"] in ("character", "equipment") and "refinement" not in j["params"]:
             from pipelines.characters.build_character import verify
             verify(model, j["params"].get("triangles", info["triangles"]))
         if j["params"].get("body_mask"):
@@ -68,7 +73,12 @@ def generate(c, j, lock):
             variant = body if body.is_file() else raw / "model.body.glb"
             receipt = manifest if manifest.is_file() else raw / "model.body.json"
             hashes = json.loads(receipt.read_text())
-            for label, path in (("shirt", model), ("body", c.file(j["params"]["character"])), ("variant", variant)):
+            inputs = {"shirt": model, "variant": variant}
+            if j["params"].get("character"):
+                inputs["body"] = c.file(j["params"]["character"])
+            elif hashes.get("body_sha256") != j["params"].get("mask_body_sha256"):
+                raise ValueError("Body mask manifest mismatch for body")
+            for label, path in inputs.items():
                 if hashes.get(label + "_sha256") != digest(path):
                     raise ValueError(f"Body mask manifest mismatch for {label}")
             if variant != body:

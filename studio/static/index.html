@@ -165,6 +165,17 @@
             <label class="field">Reference version<select id="ref-left"></select><small id="ref-left-info"></small></label>
             <label class="field">Candidate version<select id="ref-right"></select><small id="ref-right-info"></small></label>
           </div>
+          <div class="ref-edits">
+            <fieldset><legend>Material adjustment</legend>
+              <label class="field">Candidate material<select id="ref-material"></select></label>
+              <div class="ref-factors">
+                <label class="field">Tint<input type="color" id="ref-color"></label>
+                <label class="field">Roughness<input id="ref-roughness" type="number" min="0" max="1" step="0.01"></label>
+                <label class="field">Metallic<input id="ref-metallic" type="number" min="0" max="1" step="0.01"></label>
+              </div>
+              <button class="secondary" id="ref-apply" disabled>Save material version</button>
+            </fieldset>
+          </div>
           <button class="primary" id="ref-approve" disabled>Approve candidate</button>
           <p id="ref-status" role="status"></p>
         </section>

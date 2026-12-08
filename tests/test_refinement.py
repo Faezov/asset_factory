@@ -2,8 +2,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from fastapi import HTTPException
+from shared.character_glb import Glb
+from studio.worker import generate
 from studio.catalog import Catalog
-from studio.refinement import VersionRequest, router
+from studio.refinement import MaterialEdit, VersionRequest, router
 from tests.test_studio import triangle
 
 
@@ -37,3 +39,22 @@ class RefinementTest(unittest.TestCase):
         self.c.delete_removed(self.asset["id"])
         with self.c.db() as db:
             self.assertEqual(0, db.execute("select count(*) from preferred_versions").fetchone()[0])
+
+    def test_material_worker_publishes_new_version_with_same_payload(self):
+        model = Glb(self.path)
+        model.doc["materials"] = [{"pbrMetallicRoughness":{"baseColorFactor":[.2,.4,.6,.7]}}]
+        source = self.path.with_name("painted.glb")
+        model.save(source)
+        self.c.scan()
+        v = next(a["versions"][0] for a in self.c.assets() if a["name"] == "Painted")
+        original = source.read_bytes()
+        job = self.routes["material"](v["id"], MaterialEdit(stamp=v["stamp"], material=0, color="#ff0000", roughness=.25))
+        with (self.c.home / "worker.lock").open("a") as lock:
+            generate(self.c, self.c.job(job["id"]), lock)
+        versions = next(a["versions"] for a in self.c.assets() if a["name"] == "Painted")
+        self.assertEqual([2, 1], [v["number"] for v in versions])
+        new = Glb(self.c.file(versions[0]["path"]))
+        self.assertEqual(new.binary, model.binary)
+        self.assertEqual(new.doc["materials"][0]["pbrMetallicRoughness"],
+                         {"roughnessFactor":.25, "baseColorFactor":[1,0,0,.7]})
+        self.assertEqual(source.read_bytes(), original)
