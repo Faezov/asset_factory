@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from config.paths import workspace_path
 from pipelines.equipment.equipment_builder.capture_shirt import running
 from shared.character_glb import Glb
-from shared.files import digest
+from shared.rigs import rig_document, skeleton_id
 
 
 def bake(character, motion, destination):
@@ -71,6 +71,6 @@ def bake(character, motion, destination):
 
 if __name__ == '__main__':
     character, *motions = [Path(p).resolve() for p in sys.argv[sys.argv.index('--')+1:]]
-    dest = workspace_path() / 'animations/workshop' / digest(character)
+    dest = workspace_path() / 'animations/rigs' / skeleton_id(rig_document(character))
     for motion in motions:
         bake(character, motion, dest)

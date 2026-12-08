@@ -12,9 +12,10 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
-from pipelines.characters.outfit import assemble
+from pipelines.characters.outfit import assemble, compatible_joints
 from shared.character_glb import Glb
 from shared.files import digest
+from shared.rigs import rig_document, skeleton_id
 
 
 class Outfit(BaseModel):
@@ -72,7 +73,7 @@ def inventory(c):
         if params.get("character"):
             pinned = c.file(params["character"])
             if pinned.is_file():
-                entry["target"] = fingerprint(pinned)
+                entry["target"] = pinned
         if slot == "torso":
             manifest = c.file(path.with_suffix(".body.json"))
             variant = c.file(path.with_suffix(".body.glb"))
@@ -82,9 +83,32 @@ def inventory(c):
     return entries
 
 
-def motion_files(c, body_hash):
-    directory = c.file(f"animations/workshop/{body_hash}")
-    return [c.file(p) for p in sorted(directory.glob("*.glb")) if p.is_file()]
+def fits(character, equipment):
+    try:
+        body = rig_document(character["path"])
+        for path in {equipment["path"], equipment.get("target", equipment["path"])}:
+            source = rig_document(path)
+            compatible_joints(body, source, body["skins"][0], source["skins"][0])
+        return True
+    except (ValueError, KeyError, IndexError, OSError):
+        return False
+
+
+def motion_files(c, character, entries):
+    rig = skeleton_id(rig_document(character["path"]))
+    # Earlier CLI bakes used a body file digest. Read those folders through a
+    # known character of the same skeleton, without moving user assets.
+    folders = [c.file(f"animations/rigs/{rig}")]
+    legacy = c.file("animations/workshop")
+    if legacy.is_dir():
+        for e in [character, *entries.values()]:
+            if e["slot"] == "character" and skeleton_id(rig_document(e["path"])) == rig:
+                folders.append(c.file(legacy / fingerprint(e["path"])))
+    clips = {}
+    for folder in dict.fromkeys(folders):
+        for p in sorted(folder.glob("*.glb")):
+            clips.setdefault(p.stem, c.file(p))
+    return [clips[name] for name in sorted(clips)]
 
 
 def resolve(c, state):
@@ -100,8 +124,8 @@ def resolve(c, state):
         actual = fingerprint(entry["path"])
         if state.pins.get(slot, actual) != actual:
             raise ValueError(f"The selected {slot} file has changed")
-        if slot != "character" and entry.get("target", hashes["character"]) != hashes["character"]:
-            raise ValueError("This equipment was fitted to a different character")
+        if slot != "character" and not fits(selected["character"], entry):
+            raise ValueError("This equipment was incompatible with this skeleton")
         selected[slot], hashes[slot] = entry, actual
     body = selected["character"]["path"]
     if state.mask:
@@ -114,7 +138,7 @@ def resolve(c, state):
             if manifest.get(label+"_sha256") != hashes[key] or state.pins.get(key, hashes[key]) != hashes[key]:
                 raise ValueError("Body mask does not match the selected body, shirt and variant")
         body = shirt["variant"]
-    motions = motion_files(c, hashes["character"])
+    motions = motion_files(c, selected["character"], entries)
     clips = selected["character"]["clips"] + [p.stem.replace("_", " ").title() for p in motions]
     if state.clip >= len(clips):
         raise ValueError("The selected animation is unavailable")
@@ -137,7 +161,7 @@ def router(c):
         if character and (not chosen or chosen["slot"] != "character"):
             raise HTTPException(404, "Character version unavailable")
         body_hash = fingerprint(chosen["path"]) if chosen else ""
-        garments = [e for e in entries.values() if e["slot"] != "character" and e.get("target", body_hash) == body_hash]
+        garments = [e for e in entries.values() if e["slot"] != "character" and chosen and fits(chosen,e)]
         with c.db() as db:
             saved = [dict(r) | {"outfit": json.loads(r["outfit"])} for r in
                      db.execute("SELECT id,name,outfit FROM outfits ORDER BY name COLLATE NOCASE,id")]
@@ -146,7 +170,7 @@ def router(c):
         return dict(characters=[public(e) for e in chars], character=chosen["id"] if chosen else None,
                     equipment=[public(e) for e in garments], saved=saved,
                     clips=(["Walking" if len(chosen["clips"]) == 1 and "walking" in chosen["path"].stem.lower() else name
-                            for name in chosen["clips"]] + [p.stem.replace("_"," ").title() for p in motion_files(c,body_hash)]) if chosen else [])
+                            for name in chosen["clips"]] + [p.stem.replace("_"," ").title() for p in motion_files(c,chosen,entries)]) if chosen else [])
 
     @routes.post("/save")
     def save(data: NamedOutfit):
