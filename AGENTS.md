@@ -267,3 +267,21 @@ The separately exported shirt.glb has one skinned garment and the original walk.
 Studio and CLI default outputs follow the selected library. Explicit paths follow the calling directory. Use `pipelines.jobs.build_command` when adding a local job caller and `shared.assets` for GLB inventory, version paths and discovery IDs. Keep generator-specific arguments in their existing CLIs. Keep new research under the workspace's `experiments/`. Production modules import their reusable helpers from the source packages.
 
 During the source-layout migration, Blender reproduced the canonical 50k character byte for byte from its saved checkpoints. All 1,068 inventoried asset and working files matched their pre-migration hashes. The character checksum list passed. The historical trousers, linen-shirt and shirt-cage lists referenced seven distinct files already absent on this workstation. Read the applicable progress file and verify local inputs before using those release commands.
+
+## Character Workshop
+
+Open **Character Workshop** in Studio's sidebar. Choose a character and select a shirt or vest for the torso and trousers for the legs. **Unequipped** restores that slot. A verified opaque-shirt mask can be toggled while the animation plays. The viewer can switch between rest and embedded clips, pause, scrub and change speed. Save a named outfit to recall its asset versions, mask, clip and speed in the same workspace.
+
+Workshop queries the active library. A saved configuration checks source hashes again before loading or exporting. The local demonstration workspace contains copies of validated fittings and a saved **Village scout** outfit. Launch it with:
+
+```bash
+~/miniconda3/envs/mia/bin/python -m studio --workspace .asset-factory/qa/character-workshop
+```
+
+To create a fresh demonstration library from the retained workstation checkpoints, run `python3 experiments/character_workshop/prepare_demo.py /path/to/new-demo`. It requires a new destination. To prepare additional in-place rotation clips for a compatible character, use the existing FBXs and a fresh clip name:
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P pipelines/characters/workshop_motions.py -- characters/human_male/bald_guy_walking.glb animations/idle.fbx animations/running.fbx
+```
+
+**Export GLB** contains the character's joints, one removable node per garment and each garment's original inverse bind matrices. **Outfit ZIP** also contains the original part GLBs, configuration and active mask sidecars. The masked export retains the full and filtered index accessors in the body's mesh extras under `assetFactoryBodyIndices`. An engine removing the shirt from a masked export must restore the full indices or switch back to the bundled full body. The current assembly supports fitted single-mesh skinned parts with core glTF PBR materials. Existing fit defects can remain visible, particularly at the thigh during running.

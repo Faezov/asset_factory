@@ -32,7 +32,7 @@ export function createWorkshop(api, preview, toast) {
     field("mask").disabled = !torso?.mask;
     field("mask").checked = Boolean(torso?.mask && enable);
   }
-  async function redraw() {
+  async function redraw(localSwap = false) {
     const id = ++serial, config = state();
     buttons(false);
     if (!config.character) {
@@ -43,7 +43,7 @@ export function createWorkshop(api, preview, toast) {
     $("playback").inert = true;
     status("Updating preview…");
     try {
-      await preview({workshop: true, url: "/api/workshop/model", options: request(config),
+      await preview({workshop: true, localSwap, config, url: "/api/workshop/model", options: request(config),
         preserve: displayed === config.character, clip: config.clip, speed: config.speed, labels: data.clips});
       if (!active || id !== serial) return;
       displayed = config.character;
@@ -89,9 +89,9 @@ export function createWorkshop(api, preview, toast) {
   for (const slot of slots) field(slot).onchange = () => {
     delete pins[slot];
     if (slot === "torso") { delete pins.variant; maskControl(true); }
-    redraw();
+    redraw(true);
   };
-  field("mask").onchange = redraw;
+  field("mask").onchange = () => redraw(true);
   field("character").onchange = () => open(field("character").value);
   field("list").onchange = () => {
     const s = data.saved.find(o => o.id === field("list").value);
@@ -134,5 +134,14 @@ export function createWorkshop(api, preview, toast) {
   }
   field("export").onclick = () => download(false);
   field("parts").onclick = () => download(true);
-  return {open, leave() { active = false; serial++; displayed = ""; $("playback").inert = false; }};
+  function reconcile(assets) {
+    if (!active || !data) return;
+    const visible = new Set(assets.flatMap(a => a.versions.map(v => v.id)));
+    if (!visible.has(data.character) || data.equipment.some(e => !visible.has(e.id))) {
+      displayed = "";
+      preview(null);
+      open(visible.has(data.character) ? data.character : "");
+    }
+  }
+  return {open, reconcile, leave() { active = false; serial++; displayed = ""; $("playback").inert = false; }};
 }

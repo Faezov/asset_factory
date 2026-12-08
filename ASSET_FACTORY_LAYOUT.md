@@ -55,3 +55,5 @@ Studio's `--workspace DIR` takes precedence over the environment. With neither s
 ```
 
 The original `python -m unittest studio.test_studio -v` command still runs the Studio suite. The tests use temporary libraries. Character release checks, equipment checksums, backend prerequisites and reproduction commands are in [AGENTS.md](AGENTS.md).
+
+Character Workshop uses `studio/workshop.py` for active-library lookup, SQLite outfit configurations and downloads. `pipelines/characters/outfit.py` assembles the original mesh payloads onto shared character joints. Optional prepared motions live in `animations/workshop/<character-sha256>/` in the workspace. The isolated demonstration fixture is under `experiments/character_workshop/`.

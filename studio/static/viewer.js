@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { outfitPreview } from "./outfit-preview.js";
 import { GLTFLoader } from "./vendor/three/loaders/GLTFLoader.js";
 import { OrbitControls } from "./vendor/three/controls/OrbitControls.js";
 import { RoomEnvironment } from "./vendor/three/environments/RoomEnvironment.js";
@@ -82,7 +83,8 @@ export function createViewer() {
     request = 0,
     wire = false,
     extent = new THREE.Vector3(2, 2, 2),
-    abort = null;
+    abort = null,
+    outfit = null;
   // Frame the visible shape. Box corners add excessive padding to diagonal props.
   let framingPoints = [],
     dirty = true;
@@ -216,6 +218,8 @@ export function createViewer() {
     renderer.render(scene, camera);
   });
   function clearModel() {
+    outfit?.dispose();
+    outfit = null;
     if (mixer && group) {
       mixer.stopAllAction();
       mixer.uncacheRoot(group);
@@ -234,6 +238,10 @@ export function createViewer() {
     const ticket = ++request;
     abort?.abort();
     abort = new AbortController();
+    if (v?.localSwap && outfit?.apply(v.config)) {
+      message.textContent = "";
+      return true;
+    }
     const keepView = Boolean(v?.preserve && group);
     if (!keepView) {
       clearModel();
@@ -266,10 +274,17 @@ export function createViewer() {
         dispose(gltf.scene);
         return;
       }
+      const nextOutfit = v.workshop ? await outfitPreview(gltf) : null;
+      if (ticket !== request) {
+        nextOutfit?.dispose();
+        dispose(gltf.scene);
+        return;
+      }
       const wasPlaying = keepView && playing;
       const oldTime = keepView && action ? action.time : 0;
       const priorTransform = keepView ? { scale: group.scale.clone(), position: group.position.clone() } : null;
       if (keepView) clearModel();
+      outfit = nextOutfit;
       group = new THREE.Group();
       group.add(gltf.scene);
       scene.add(group);

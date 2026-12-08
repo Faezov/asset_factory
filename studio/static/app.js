@@ -364,6 +364,7 @@ async function library(force = false) {
   if (k !== libraryKey) {
     libraryKey = k;
     assets = data.assets;
+    workshop?.reconcile(assets);
     removed = data.removed;
     motions = data.motions || [];
     $("workspace-name").textContent = data.workspace;
