@@ -29,6 +29,7 @@ export function createWorkshop(api, preview, toast) {
   }
   function maskControl(enable) {
     const torso = data.equipment.find(e => e.id === field("torso").value);
+    field("build-mask").hidden = !torso || torso.mask;
     field("mask").disabled = !torso?.mask;
     field("mask").checked = Boolean(torso?.mask && enable);
   }
@@ -90,6 +91,19 @@ export function createWorkshop(api, preview, toast) {
     delete pins[slot];
     if (slot === "torso") { delete pins.variant; maskControl(true); }
     redraw(true);
+  };
+  field("build-mask").onclick = async () => {
+    const id = serial;
+    field("build-mask").disabled = true;
+    status("Checking garment coverage across walking and arm poses…");
+    try {
+      await api("/api/workshop/mask", request(state()));
+      if (!active || id !== serial) return;
+      data.equipment.find(e=>e.id===field("torso").value).mask=true;
+      maskControl(true);
+      await redraw();
+    } catch(e) { if (active && id===serial) status(e.message,true); }
+    finally { field("build-mask").disabled=false; }
   };
   field("mask").onchange = () => redraw(true);
   field("character").onchange = () => open(field("character").value);

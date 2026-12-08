@@ -7,6 +7,8 @@ import tempfile
 import uuid
 import zipfile
 
+from . import masks
+
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -130,8 +132,10 @@ def resolve(c, state):
     body = selected["character"]["path"]
     if state.mask:
         shirt = selected.get("torso", {})
-        if not shirt.get("manifest"):
+        matched = masks.matching(c, shirt, hashes["character"], hashes["torso"]) if shirt else {}
+        if not matched:
             raise ValueError("This torso has no matching body mask")
+        shirt.update(matched)
         manifest = json.loads(shirt["manifest"].read_text())
         hashes["variant"] = fingerprint(shirt["variant"])
         for label, key in (("body", "character"), ("shirt", "torso"), ("variant", "variant")):
@@ -166,11 +170,22 @@ def router(c):
             saved = [dict(r) | {"outfit": json.loads(r["outfit"])} for r in
                      db.execute("SELECT id,name,outfit FROM outfits ORDER BY name COLLATE NOCASE,id")]
         def public(e):
-            return {k: e[k] for k in ("id", "name", "slot")} | {"mask": "manifest" in e}
+            has_mask = chosen and e["slot"] == "torso" and masks.matching(c,e,body_hash,fingerprint(e["path"]))
+            return {k: e[k] for k in ("id", "name", "slot")} | {"mask": bool(has_mask)}
         return dict(characters=[public(e) for e in chars], character=chosen["id"] if chosen else None,
                     equipment=[public(e) for e in garments], saved=saved,
                     clips=(["Walking" if len(chosen["clips"]) == 1 and "walking" in chosen["path"].stem.lower() else name
                             for name in chosen["clips"]] + [p.stem.replace("_"," ").title() for p in motion_files(c,chosen,entries)]) if chosen else [])
+
+    @routes.post("/mask")
+    def build_mask(state: Outfit):
+        try:
+            selected, hashes, body, _ = resolve(c, state.model_copy(update={"mask": False, "clip": -1}))
+            if "torso" not in selected:
+                raise ValueError("Select an opaque torso garment")
+            return masks.generate(c, body, selected["torso"]["path"], hashes["character"], hashes["torso"])
+        except (OSError, ValueError, KeyError) as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     @routes.post("/save")
     def save(data: NamedOutfit):

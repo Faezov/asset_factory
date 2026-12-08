@@ -128,9 +128,10 @@ def main(run,out,mask,only):
     outlines=[]
     for sg in (-1,1):
         levels=np.linspace(.75*shoulder,1.65*shoulder,13)
-        line=[np.percentile(rest[1][abs(sg*garment_x-v)<.009*h,2],98) for v in levels]
-        outlines.append(float(np.max(np.abs(np.diff(line,n=2)))*500))
-    info={'outline_local_peak_mm':max(outlines),'states':{}}
+        sections=[rest[1][abs(sg*garment_x-v)<.009*h,2] for v in levels]
+        line=[np.percentile(section,98) for section in sections if len(section)]
+        if len(line)>=3:outlines.append(float(np.max(np.abs(np.diff(line,n=2)))*500))
+    info={'outline_local_peak_mm':max(outlines, default=None),'states':{}}
     def save(clip,frame):
         key=f'{clip}_{frame:03d}'
         p=[opt.world_vertices(o) for o in objects]
@@ -142,7 +143,8 @@ def main(run,out,mask,only):
     if not only:
         for frame in range(round(lo),round(hi)+1):
             scene.frame_set(frame);save('walk',frame)
-        for frame in running(rig,run):save('run',frame)
+        if run:
+            for frame in running(rig,run):save('run',frame)
     for pose in (('reach','elbow') if only else ('raised','reach','elbow')):
         arm_pose(rig,pose);save(pose,0)
     (out/'poses.json').write_text(json.dumps(info))
