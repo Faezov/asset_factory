@@ -424,7 +424,7 @@ function configureForm(resetBudget = false) {
   if (resetBudget) form.elements.triangles.value = equipment ? (slot === "torso" ? 24000 : 18000) : 50000;
   $("form-engine").textContent = {prop: "Local Pixal3D", character: "MIA + Blender", equipment: "Blender"}[k];
 }
-function openForm(a) {
+function openForm(a, baseVersion) {
   target = a?.id || "";
   $("generate-form").reset();
   $("build-kind").value = buildKinds[a?.category] || "prop";
@@ -442,7 +442,8 @@ function openForm(a) {
   $("motion").replaceChildren(...motions.map((m) => new Option(m, m)));
   if (motions.includes("walking.fbx")) $("motion").value = "walking.fbx";
   if (!motions.length) $("motion").add(new Option("Add an FBX to animations/", ""));
-  const previous = a && jobs.find((job) => job.id === vOf(a)?.source_job)?.params;
+  const source = a && jobs.find(job => job.id === (baseVersion || vOf(a))?.source_job)?.params;
+  const previous = source?.refinement ? jobs.find(job => job.id === source.generator_job)?.params : source;
   if (previous) {
     const form = $("generate-form");
     if (previous.slot) $("slot").value = previous.slot;
@@ -549,10 +550,11 @@ function renderJobs() {
     detail +
     timeText +
     " · " +
-    esc([j.kind, j.params.slot, j.params.motion?.split("/").pop(),
+    esc([j.kind, j.params.refinement?.operation, j.params.slot, j.params.motion?.split("/").pop(),
+      j.params.refinement?.triangles && fmt(j.params.refinement.triangles) + " target triangles",
       j.params.triangles && fmt(j.params.triangles) + " target triangles",
-      j.kind === "prop" && j.params.steps + " steps · Seed " + j.params.seed,
-      j.kind === "equipment" && j.params.clearance + " m clearance"].filter(Boolean).join(" · ")) +
+      j.params.steps && j.params.steps + " steps · Seed " + j.params.seed,
+      j.params.clearance && j.params.clearance + " m clearance"].filter(Boolean).join(" · ")) +
     "</p>" +
     (active
       ? '<progress aria-label="' +
@@ -608,6 +610,7 @@ async function getJobs() {
   if (k !== jobKey) {
     jobs = list;
     jobKey = k;
+    refinement?.jobs(jobs);
     subtitle();
     if (page === "jobs") renderJobs();
   }
@@ -646,7 +649,7 @@ try {
     $("view-message").textContent = "WebGL unavailable · Static preview";
   };
 }
-refinement = createRefinement(api, toast, library);
+refinement = createRefinement(api, toast, library, openForm);
 workshop = createWorkshop(api, (v) => viewer?.(v), toast);
 try {
   await library();

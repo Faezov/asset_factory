@@ -2,10 +2,11 @@ import tempfile
 import unittest
 from pathlib import Path
 from fastapi import HTTPException
+from pipelines.jobs import build_command
 from shared.character_glb import Glb
 from studio.worker import generate
 from studio.catalog import Catalog
-from studio.refinement import MaterialEdit, VersionRequest, router
+from studio.refinement import MaterialEdit, Regenerate, VersionRequest, router
 from tests.test_studio import triangle
 
 
@@ -84,3 +85,35 @@ class RefinementTest(unittest.TestCase):
         primitives = result.doc["meshes"][0]["primitives"]
         self.assertNotEqual(primitives[0]["indices"], primitives[1]["indices"])
         self.assertLess(sum(result.doc["accessors"][p["indices"]]["count"] for p in primitives), 2*len(indices))
+
+    def test_regenerate_refined_version_reuses_original_generator_and_pins(self):
+        image = self.c.home / "inputs/reference.png"
+        image.parent.mkdir()
+        image.touch()
+        params = dict(triangles=24000, seed=0, steps=12)
+        job = self.c.create_job("Crate", self.asset["id"], str(image.relative_to(self.c.root)), params)
+        staged = self.c.home / "jobs" / job / "output"
+        staged.mkdir(parents=True)
+        model = Glb(self.path)
+        model.doc["materials"] = [{"name": "Paint"}]
+        model.save(staged / "crate.glb")
+        with (self.c.home / "worker.lock").open("a") as lock:
+            generate(self.c, self.c.job(job), lock)
+            original = self.c.assets()[0]["versions"][0]
+            edited = self.routes["material"](job, MaterialEdit(stamp=original["stamp"], material=0, roughness=.2))
+            generate(self.c, self.c.job(edited["id"]), lock)
+        v = self.c.assets()[0]["versions"][0]
+        self.assertEqual(self.routes["settings"](v["id"])["recipe"], params)
+        request = Regenerate(stamp=v["stamp"], seed=17, steps=9)
+        new = self.c.job(self.routes["regenerate"](v["id"], request)["id"])
+        self.assertEqual((new["state"], new["asset"]), ("queued", self.asset["id"]))
+        cmd = build_command(self.c.root, new, self.c.home / "jobs" / new["id"])
+        self.assertEqual((cmd[2].name, cmd[3]), ("generate3d.py", image))
+        self.assertEqual(cmd[-6:], ["--triangles","24000","--steps","9","--seed","17"])
+        self.assertEqual(self.c.job(job)["params"], params)
+        with self.assertRaises(HTTPException):
+            self.routes["regenerate"](v["id"], Regenerate(stamp=v["stamp"], clearance=.03))
+        image.unlink()
+        self.assertIsNone(self.routes["settings"](v["id"])["recipe"])
+        with self.assertRaises(HTTPException):
+            self.routes["regenerate"](v["id"], request)

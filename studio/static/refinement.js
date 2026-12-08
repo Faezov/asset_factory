@@ -1,8 +1,9 @@
 const field = key => document.getElementById("ref-" + key);
 
-export function createRefinement(api, toast, reload) {
-  let assets = [], selected = "", left = "", right = "", active = false, compare, serial = 0, loaded = "";
-  let settingsKey = "", materials = [], defaults = {}, pendingJob = "";
+export function createRefinement(api, toast, reload, openForm) {
+  let assets = [], selected = "", left = "", right = "", active = false, compare, serial = 0, loaded = "", requested = "";
+  let settingsKey, materials = [], defaults = {};
+  const pending = new Map();
   const asset = () => assets.find(a => a.id === selected);
   const version = id => asset()?.versions.find(v => v.id === id);
   function options(key, items, value) {
@@ -11,9 +12,14 @@ export function createRefinement(api, toast, reload) {
     field(key).disabled = !items.length;
   }
   async function draw(frame = false) {
-    const id = ++serial, versions = [version(left),version(right)];
+    const versions = [version(left),version(right)];
     const key = versions.map(v => v ? v.id + ":" + (v.stamp || v.created) : "").join("/");
-    if (loaded === key) { field("approve").disabled = !version(right) || version(right).approved; return; }
+    if (requested === key) {
+      field("approve").disabled = loaded !== key || !version(right) || version(right).approved;
+      return;
+    }
+    const id = ++serial;
+    requested = key;
     field("view-status").textContent = asset() ? "Loading comparison…" : "Add a GLB to the library to compare versions.";
     if (!asset()) { compare?.clear(); loaded = ""; return; }
     try {
@@ -29,10 +35,43 @@ export function createRefinement(api, toast, reload) {
       field("approve").disabled = version(right).approved;
       field("view-status").textContent = "";
     } catch(e) {
-      if (id === serial && active) { loaded=""; field("view-status").textContent = "Comparison unavailable · " + e.message; }
+      if (id === serial && active) { requested=loaded=""; field("view-status").textContent = "Comparison unavailable · " + e.message; }
     }
   }
   const post = (url, data) => api(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  const controls = {
+    triangles:["Triangle budget",1000,1000000,1], steps:["Sampling steps",1,64,1],
+    seed:["Seed",0,4294967295,1], clearance:["Clearance (m)",.0001,.08,"any"]
+  };
+  function showRecipe(recipe) {
+    const container = field("recipe-fields");
+    container.replaceChildren();
+    for (const [key,value] of Object.entries(recipe || {})) {
+      const [name,min,max,step] = controls[key];
+      const label = document.createElement("label"), input = document.createElement("input");
+      label.className = "field";
+      label.textContent = name;
+      Object.assign(input,{type:"number",name,min,max,step,value,required:true});
+      label.append(input); container.append(label);
+    }
+    const canBuild = ["Props","Equipment","Characters"].includes(asset()?.category);
+    field("new-inputs").hidden = !canBuild;
+    field("regenerate").hidden = !recipe;
+    field("recipe-info").textContent = recipe ? "Reuse saved generation inputs." : !asset() ? "" :
+      canBuild ? "Choose inputs to generate another version of this asset." : "No Studio generator is available for this asset category.";
+  }
+  field("new-inputs").onclick = () => openForm(asset(),version(right));
+  field("regenerate").onclick = async () => {
+    const values = {};
+    for (const input of field("recipe-fields").querySelectorAll("input")) {
+      if (!input.reportValidity()) return;
+      values[input.name] = input.valueAsNumber;
+    }
+    field("regenerate").disabled = true;
+    try { await enqueue("regenerate",values); }
+    catch(e) { field("status").textContent=e.message; }
+    finally { field("regenerate").disabled=false; }
+  };
   function factors() {
     const mat = materials[Number(field("material").value)];
     if (!mat) return;
@@ -50,21 +89,21 @@ export function createRefinement(api, toast, reload) {
     field("triangles").max = Math.max(1,(v?.triangles || 0)-1);
     field("triangles").value = v ? Math.max(1,Math.floor(v.triangles/2)) : "";
     field("optimize").disabled = !v || v.triangles<2;
-    settingsKey=key; materials=[]; options("material",[],""); field("apply").disabled=true;
+    settingsKey=key; materials=[]; options("material",[],""); field("apply").disabled=true; showRecipe(null);
     if (!v) return;
     try {
       const data=await api("/api/refinement/"+v.id+"/settings");
       if (settingsKey!==key) return;
-      materials=data.materials;
+      materials=data.materials; showRecipe(data.recipe);
       options("material",materials.map((m,i)=>[i,m.name]),"0"); factors();
     } catch(e) {if(settingsKey===key) field("status").textContent=e.message;}
   }
   async function enqueue(operation, values) {
-    const v=version(right);
+    const v=version(right), assetId=selected;
     if (!v) return;
     const job=await post("/api/refinement/"+v.id+"/"+operation,{stamp:v.stamp,...values});
-    pendingJob=job.id;
-    field("status").textContent="Queued a new version. Progress is available in Job queue.";
+    pending.set(assetId,{job:job.id, source:v.id});
+    if (selected===assetId) field("status").textContent="Queued a new version. Progress is available in Job queue.";
   }
   field("optimize").onclick=async()=>{
     if (!field("triangles").reportValidity()) return;
@@ -95,8 +134,10 @@ export function createRefinement(api, toast, reload) {
     if (previous !== selected || !version(right)) right = versions[0]?.id || "";
     if (previous !== selected || !version(left)) left = (versions[1] || versions[0])?.id || "";
     options("asset", assets.map(a=>[a.id,a.name]), selected);
-    if (pendingJob && version(pendingJob)) {
-      left=right; right=pendingJob; pendingJob="";
+    if (previous!==selected) field("status").textContent="";
+    const queued=pending.get(selected);
+    if (queued && version(queued.job)) {
+      left=version(queued.source)?.id || left; right=queued.job; pending.delete(selected);
       field("status").textContent="New version ready for comparison.";
     }
     settings(version(right));
@@ -125,5 +166,12 @@ export function createRefinement(api, toast, reload) {
   field("right").onchange = () => {right=field("right").value; refresh(assets);};
   field("frame").onclick = () => compare?.frame();
   return {open(list, prefer) {active=true; refresh(list,prefer);}, refresh,
-    leave() {active=false; serial++; loaded=""; compare?.clear();}};
+    jobs(list) {
+      const queued=pending.get(selected);
+      const job=queued && list.find(j=>j.id===queued.job);
+      if (job && ["failed","interrupted"].includes(job.state)) {
+        field("status").textContent=job.error || job.stage; pending.delete(selected);
+      }
+    },
+    leave() {active=false; serial++; requested=loaded=""; compare?.clear();}};
 }

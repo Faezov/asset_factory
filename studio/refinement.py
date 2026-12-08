@@ -1,8 +1,6 @@
 """Review and refine a pinned version of a visible library asset."""
 import json
-from pathlib import Path
 import shutil
-from typing import Literal
 import uuid
 
 from pipelines.refine import material_info
@@ -19,6 +17,38 @@ class VersionRequest(BaseModel):
 
 class GeometryEdit(VersionRequest):
     triangles: int = Field(ge=1)
+
+
+class Regenerate(VersionRequest):
+    triangles: int | None = Field(default=None, ge=1000, le=1000000)
+    steps: int | None = Field(default=None, ge=1, le=64)
+    seed: int | None = Field(default=None, ge=0, le=4294967295)
+    clearance: float | None = Field(default=None, ge=.0001, le=.08)
+
+
+def generation_recipe(c, row):
+    previous = json.loads(row["params"] or "{}")
+    key = previous.get("generator_job") if "refinement" in previous else row["source_job"]
+    if not key:
+        return None
+    try:
+        job = c.job(key)
+    except KeyError:
+        return None
+    params = job["params"]
+    if (job["asset"] != row["asset"] or job["state"] != "completed" or
+            job["kind"] not in ("prop", "equipment", "character") or "refinement" in params):
+        return None
+    inputs = [params[k] for k in ("motion", "character", "layer") if k in params]
+    if params.get("slot") != "vest":
+        inputs.append(job["image"])
+    if not all(p and c.file(p).is_file() for p in inputs):
+        return None
+    return job
+
+
+def adjustable(params):
+    return {k: params[k] for k in ("triangles", "steps", "seed", "clearance") if k in params}
 
 
 class MaterialEdit(VersionRequest):
@@ -95,7 +125,23 @@ def router(c):
     @routes.get("/{key}/settings")
     def settings(key: str):
         row, path = source_version(c, key)
-        return {"materials": material_info(Glb(path))}
+        job = generation_recipe(c, row)
+        return {"materials": material_info(Glb(path)), "recipe": adjustable(job["params"]) if job else None}
+
+    @routes.post("/{key}/regenerate", status_code=201)
+    def regenerate(key: str, request: Regenerate):
+        row, _ = source_version(c, key, request.stamp)
+        job = generation_recipe(c, row)
+        if not job:
+            raise HTTPException(409, "Saved generation inputs are unavailable. Choose new inputs.")
+        overrides = request.model_dump(exclude={"stamp"}, exclude_none=True)
+        if overrides.keys() - adjustable(job["params"]).keys():
+            raise HTTPException(422, "These controls do not apply to this generator")
+        try:
+            key = c.create_job(row["name"], row["asset"], job["image"], job["params"] | overrides, job["kind"])
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return {"id": key}
 
     @routes.post("/{key}/material", status_code=201)
     def material(key: str, request: MaterialEdit):
