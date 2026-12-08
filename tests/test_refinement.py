@@ -58,3 +58,29 @@ class RefinementTest(unittest.TestCase):
         self.assertEqual(new.doc["materials"][0]["pbrMetallicRoughness"],
                          {"roughnessFactor":.25, "baseColorFactor":[1,0,0,.7]})
         self.assertEqual(source.read_bytes(), original)
+
+    def test_geometry_preserves_shared_positions_and_other_binary_views(self):
+        import struct
+        from pipelines.geometry import reduce_geometry, simplifier
+        try:
+            simplifier()
+        except ValueError as exc:
+            self.skipTest(str(exc))
+        model = Glb(self.path)
+        positions = [(x, y, 0) for y in range(5) for x in range(5)]
+        indices = [n for y in range(4) for x in range(4)
+                   for n in (y*5+x,y*5+x+1,y*5+x+5,y*5+x+1,y*5+x+6,y*5+x+5)]
+        xyz = b"".join(struct.pack("<3f", *p) for p in positions)
+        model.doc["accessors"][0].update(bufferView=model.append_view(xyz), count=len(positions), max=[4,4,0])
+        model.doc["accessors"].append(dict(bufferView=model.append_view(bytes(indices)), count=len(indices),
+                                           componentType=5121, type="SCALAR"))
+        model.doc["meshes"][0]["primitives"] = [{"indices":1, "attributes":{"POSITION":0}} for _ in range(2)]
+        reduce_geometry(model, 32)
+        out = self.c.root / "lower.glb"
+        model.save(out)
+        result = Glb(out)
+        old = result.doc["accessors"][0]["bufferView"]
+        self.assertEqual(bytes(result.view(old)), xyz)
+        primitives = result.doc["meshes"][0]["primitives"]
+        self.assertNotEqual(primitives[0]["indices"], primitives[1]["indices"])
+        self.assertLess(sum(result.doc["accessors"][p["indices"]]["count"] for p in primitives), 2*len(indices))

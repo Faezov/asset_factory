@@ -35,7 +35,7 @@ class Glb:
         # only needs Pillow and works with the ordinary launcher interpreter.
         import numpy as np
         accessor = self.doc['accessors'][index]
-        dtype = np.dtype({5121:'u1', 5123:'<u2', 5125:'<u4', 5126:'<f4'}[accessor['componentType']])
+        dtype = np.dtype({5120:'i1', 5121:'u1', 5122:'<i2', 5123:'<u2', 5125:'<u4', 5126:'<f4'}[accessor['componentType']])
         width = {'VEC2':2, 'VEC3':3, 'VEC4':4, 'SCALAR':1}[accessor['type']]
         stride = self.doc['bufferViews'][accessor['bufferView']].get('byteStride', width*dtype.itemsize)
         return np.ndarray((accessor['count'], width), dtype, self.view(accessor['bufferView']),

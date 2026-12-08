@@ -17,6 +17,10 @@ class VersionRequest(BaseModel):
     stamp: str
 
 
+class GeometryEdit(VersionRequest):
+    triangles: int = Field(ge=1)
+
+
 class MaterialEdit(VersionRequest):
     material: int = Field(ge=0)
     color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
@@ -49,6 +53,8 @@ def queue_edit(c, key, stamp, edit):
         shutil.copyfile(source, pinned)
         if source.stat().st_mtime_ns != row["stamp"]:
             raise ValueError("Source changed during copy")
+        if edit["operation"] == "geometry" and edit["triangles"] >= json.loads(row["info"])["triangles"]:
+            raise ValueError("Choose a target below the candidate triangle count")
         if edit["operation"] == "material":
             if edit["material"] >= len(material_info(Glb(pinned))):
                 raise ValueError("Material is unavailable")
@@ -99,6 +105,13 @@ def router(c):
         try:
             return queue_edit(c, key, request.stamp, dict(operation="material", **edit))
         except (OSError, ValueError, KeyError) as ex:
+            raise HTTPException(422, str(ex)) from ex
+
+    @routes.post("/{key}/geometry", status_code=201)
+    def geometry(key: str, request: GeometryEdit):
+        try:
+            return queue_edit(c, key, request.stamp, dict(operation="geometry", triangles=request.triangles))
+        except (OSError, ValueError) as ex:
             raise HTTPException(422, str(ex)) from ex
 
     return routes

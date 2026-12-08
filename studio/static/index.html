@@ -166,6 +166,10 @@
             <label class="field">Candidate version<select id="ref-right"></select><small id="ref-right-info"></small></label>
           </div>
           <div class="ref-edits">
+            <fieldset><legend>Geometry optimization</legend>
+              <label class="field">Triangle target<input type="number" min="1" step="1" id="ref-triangles" required></label>
+              <button class="secondary" id="ref-optimize">Save optimized version</button>
+            </fieldset>
             <fieldset><legend>Material adjustment</legend>
               <label class="field">Candidate material<select id="ref-material"></select></label>
               <div class="ref-factors">

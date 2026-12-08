@@ -47,6 +47,9 @@ export function createRefinement(api, toast, reload) {
   async function settings(v) {
     const key=v ? v.id+":"+v.stamp : "";
     if (settingsKey===key) return;
+    field("triangles").max = Math.max(1,(v?.triangles || 0)-1);
+    field("triangles").value = v ? Math.max(1,Math.floor(v.triangles/2)) : "";
+    field("optimize").disabled = !v || v.triangles<2;
     settingsKey=key; materials=[]; options("material",[],""); field("apply").disabled=true;
     if (!v) return;
     try {
@@ -63,6 +66,13 @@ export function createRefinement(api, toast, reload) {
     pendingJob=job.id;
     field("status").textContent="Queued a new version. Progress is available in Job queue.";
   }
+  field("optimize").onclick=async()=>{
+    if (!field("triangles").reportValidity()) return;
+    field("optimize").disabled=true;
+    try { await enqueue("geometry",{triangles:Number(field("triangles").value)}); }
+    catch(e) { field("status").textContent=e.message; }
+    finally { field("optimize").disabled=!version(right) || version(right).triangles<2; }
+  };
   field("material").onchange=factors;
   for(const key of ["color","roughness","metallic"]) field(key).oninput=()=>{
     field("apply").disabled=!materials.length || !Object.keys(defaults).some(k=>field(k).value!==defaults[k]);

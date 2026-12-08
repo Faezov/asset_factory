@@ -42,7 +42,13 @@ def build(source, output, settings):
     if output.exists():
         raise FileExistsError(output)
     model = Glb(source)
-    edit_material(model, settings)
+    if settings["operation"] == "geometry":
+        from pipelines.geometry import reduce_geometry
+        reduce_geometry(model, settings["triangles"])
+    elif settings["operation"] == "material":
+        edit_material(model, settings)
+    else:
+        raise ValueError("Unknown refinement operation")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         staged = Path(temp) / "model.glb"
