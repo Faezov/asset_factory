@@ -8,6 +8,7 @@ Asset Factory runs locally from a source checkout. One checkout can serve severa
 | --- | --- |
 | `studio/` | FastAPI routes, SQLite catalog and queue, subprocess supervision, and the bundled Three.js client under `static/`. |
 | `pipelines/jobs.py` | Convert a prop, character or equipment job into CLI arguments and locate the staged GLB. |
+| `studio/refinement.py`, `pipelines/refine.py`, `pipelines/geometry.py` | Resolve visible source versions, queue new versions, edit embedded GLB materials and simplify geometry. Regeneration uses the existing generator's saved inputs. |
 | `pipelines/characters/` | Character orchestration, optimization, registration, atlas correction and material restoration. |
 | `pipelines/equipment/` | Image-to-equipment builds, procedural vests and pose review. `equipment_builder/` holds garment fitting and validation. `procedural_vest/` holds vest geometry and materials. |
 | `pipelines/environment/`, `pipelines/render3d.py` | Procedural birch, Sapling trees, terrain and GLB previews. |
@@ -47,6 +48,7 @@ Studio's `--workspace DIR` takes precedence over the environment. With neither s
 - `pipelines.jobs.build_command(workspace, job, directory)` returns an argument list for a builder subprocess. Pass the resolved workspace and an absolute job directory. The job supplies `kind`, workspace-relative `image` and kind-specific `params`. Studio pins its inputs before queuing a build and passes the workspace to subprocesses through `ASSET_FACTORY_WORKSPACE`. The existing CLIs define each pipeline's options.
 - To move a Studio library, close Studio and let active jobs finish before copying the library folders and their matching `.asset-factory/` together. Some historical fit recipes, Blender scenes and research reports record absolute paths. A new workspace can use their verified GLBs directly. Moving checkpoints alone does not relocate those references.
 - Equipment source caches use image and workflow digests. Fits also fingerprint worker source files. A code change can select a fresh candidate directory. Existing published versions and previous candidate directories keep their original identifiers.
+- Studio stores the reviewed version and its file stamp in `preferred_versions`. Refinement jobs record the source version and originating generation job where available. Material and geometry workers run on the CPU. The linked comparison viewport lives in `studio/static/compare.js`, with version selection and edit controls in `studio/static/refinement.js`.
 
 ## Run the regressions
 
