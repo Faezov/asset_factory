@@ -8,7 +8,7 @@ from shared.assets import CATEGORIES
 from shared.character_glb import Glb
 from shared.files import digest
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class VersionRequest(BaseModel):
@@ -20,6 +20,7 @@ class GeometryEdit(VersionRequest):
 
 
 class Regenerate(VersionRequest):
+    model_config = ConfigDict(extra="forbid")
     triangles: int | None = Field(default=None, ge=1000, le=1000000)
     steps: int | None = Field(default=None, ge=1, le=64)
     seed: int | None = Field(default=None, ge=0, le=4294967295)

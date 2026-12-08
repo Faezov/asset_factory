@@ -51,7 +51,7 @@ export function createRefinement(api, toast, reload, openForm) {
       const label = document.createElement("label"), input = document.createElement("input");
       label.className = "field";
       label.textContent = name;
-      Object.assign(input,{type:"number",name,min,max,step,value,required:true});
+      Object.assign(input,{type:"number",name:key,min,max,step,value,required:true});
       label.append(input); container.append(label);
     }
     const canBuild = ["Props","Equipment","Characters"].includes(asset()?.category);
@@ -147,7 +147,7 @@ export function createRefinement(api, toast, reload, openForm) {
     for (const [key,id] of [["left",left],["right",right]]) {
       options(key, rows, id);
       const v = version(id);
-      field(key+"-info").textContent = v ? v.triangles.toLocaleString()+" triangles · "+(v.bytes/1048576).toFixed(2)+" MiB · "+v.materials+" materials" : "";
+      field(key+"-info").textContent = v ? v.triangles.toLocaleString()+" triangles · "+(v.bytes/1048576).toFixed(2)+" MiB · "+v.materials+(v.materials===1 ? " material" : " materials") : "";
     }
     draw(previous !== selected);
   }

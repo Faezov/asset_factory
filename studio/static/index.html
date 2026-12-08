@@ -155,7 +155,10 @@
         <section id="refinement-page" hidden>
           <div class="ref-toolbar">
             <label class="field">Asset<select id="ref-asset"></select></label>
-            <button class="secondary" id="ref-frame">Frame both views</button>
+            <div class="ref-actions">
+              <button class="secondary" id="ref-frame">Frame both views</button>
+              <button class="primary" id="ref-approve" disabled>Approve candidate</button>
+            </div>
           </div>
           <div id="ref-stage" aria-label="Synchronized version comparison">
             <div class="ref-captions"><span>Reference</span><span>Candidate</span></div>
@@ -186,7 +189,6 @@
               <button class="secondary" id="ref-new-inputs" hidden>Choose new inputs…</button>
             </fieldset>
           </div>
-          <button class="primary" id="ref-approve" disabled>Approve candidate</button>
           <p id="ref-status" role="status"></p>
         </section>
         <section id="jobs-page" hidden>
