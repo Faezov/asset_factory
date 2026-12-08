@@ -162,8 +162,16 @@ export function createViewer() {
   }
   function choose(i) {
     dirty = true;
-    if (!mixer || !clips[i]) return;
-    mixer.stopAllAction();
+    mixer?.stopAllAction();
+    action = null;
+    $("clips").value = String(i);
+    $("scrub").disabled = $("play").disabled = !clips[i];
+    if (!mixer || !clips[i]) {
+      play(false);
+      $("scrub").value = 0;
+      $("clip-time").textContent = "0.0s";
+      return;
+    }
     action = mixer.clipAction(clips[i]).reset().play();
     mixer.update(0);
     $("scrub").value = 0;
@@ -200,18 +208,14 @@ export function createViewer() {
     if (!dirty && !(playing && action)) return;
     dirty = false;
     if (mixer && action) {
-      if (playing) mixer.update(delta);
+      if (playing) mixer.update(delta * Number($("speed").value));
       const total = action.getClip().duration;
       $("scrub").value = action.time / (total || 1);
       $("clip-time").textContent = action.time.toFixed(1) + "s";
     }
     renderer.render(scene, camera);
   });
-  return async function load(v) {
-    dirty = true;
-    const ticket = ++request;
-    abort?.abort();
-    abort = new AbortController();
+  function clearModel() {
     if (mixer && group) {
       mixer.stopAllAction();
       mixer.uncacheRoot(group);
@@ -224,19 +228,32 @@ export function createViewer() {
     mixer = null;
     action = null;
     clips = [];
-    shadow.visible = false;
-    $("playback").hidden = true;
-    play(false);
-    $("poster").style.backgroundImage = v?.thumbnail ? "url(" + v.thumbnail + ")" : "none";
-    $("poster").hidden = false;
+  }
+  return async function load(v) {
+    dirty = true;
+    const ticket = ++request;
+    abort?.abort();
+    abort = new AbortController();
+    const keepView = Boolean(v?.preserve && group);
+    if (!keepView) {
+      clearModel();
+      shadow.visible = false;
+      $("playback").hidden = true;
+      play(false);
+      $("poster").style.backgroundImage = v?.thumbnail ? "url(" + v.thumbnail + ")" : "none";
+      $("poster").hidden = false;
+    }
     if (!v) {
       message.textContent = "Select an asset to preview";
       return;
     }
-    message.textContent = "Loading model…";
+    message.textContent = keepView ? "Updating outfit…" : "Loading model…";
     try {
-      const response = await fetch("/api/versions/" + v.id + "/model", { signal: abort.signal });
-      if (!response.ok) throw Error("Model unavailable");
+      const response = await fetch(v.url || "/api/versions/" + v.id + "/model", { ...v.options, signal: abort.signal });
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw Error(typeof error.detail === "string" ? error.detail : "Model unavailable");
+      }
       const bytes = await response.arrayBuffer();
       if (ticket !== request) return;
       const manager = new THREE.LoadingManager();
@@ -249,35 +266,56 @@ export function createViewer() {
         dispose(gltf.scene);
         return;
       }
+      const wasPlaying = keepView && playing;
+      const oldTime = keepView && action ? action.time : 0;
+      const priorTransform = keepView ? { scale: group.scale.clone(), position: group.position.clone() } : null;
+      if (keepView) clearModel();
       group = new THREE.Group();
       group.add(gltf.scene);
       scene.add(group);
       clips = gltf.animations;
       if (clips.length) {
         mixer = new THREE.AnimationMixer(group);
-        choose(0);
+        const options = clips.map((c, i) => {
+          const label = v.labels?.[i] || c.name || "Clip " + (i + 1);
+          return new Option(label, i);
+        });
+        if (v.workshop) options.unshift(new Option("Rest pose", -1));
+        $("clips").replaceChildren(...options);
+        choose(v.clip ?? 0);
+        if (action && keepView) {
+          action.time = oldTime % (action.getClip().duration || 1);
+          mixer.update(0);
+          play(wasPlaying);
+        }
       }
+      $("speed").value = String(v.speed ?? 1);
       const box = new THREE.Box3().setFromObject(group, true),
         center = box.getCenter(new THREE.Vector3()),
         size = box.getSize(new THREE.Vector3());
       const scale = 2.8 / (Math.max(size.x, size.y, size.z) || 1);
       group.scale.setScalar(scale);
       group.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
-      extent = size.multiplyScalar(scale);
+      if (priorTransform) {
+        group.scale.copy(priorTransform.scale);
+        group.position.copy(priorTransform.position);
+      } else extent = size.multiplyScalar(scale);
       shadow.scale.set(Math.max(0.6, extent.x * 1.38), Math.max(0.55, extent.z * 1.4), 1);
       shadow.visible = true;
       if (clips.length) {
-        $("clips").replaceChildren(...clips.map((c, i) => new Option(c.name || "Clip " + (i + 1), i)));
         $("playback").hidden = false;
       }
       captureShape();
       wireframe();
-      fit();
+      if (!keepView) fit();
       message.textContent = "";
       $("poster").hidden = true;
+      dirty = true;
+      return true;
     } catch (e) {
       if (ticket === request) {
         message.textContent = "Preview unavailable · " + e.message;
+        if (v.workshop) throw e;
       }
     }
   };

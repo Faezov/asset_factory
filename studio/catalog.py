@@ -14,6 +14,7 @@ from shared.assets import ASSET_FOLDERS, CATEGORIES, describe, discovered_id, gl
 
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS outfits (id TEXT PRIMARY KEY, name TEXT NOT NULL, outfit TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS assets (
  id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL
 );

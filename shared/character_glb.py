@@ -4,7 +4,6 @@ import json
 import struct
 from pathlib import Path
 
-from PIL import Image
 
 
 class Glb:
@@ -43,6 +42,7 @@ class Glb:
                           offset=accessor.get('byteOffset', 0), strides=(stride, dtype.itemsize))
 
     def img(self, index):
+        from PIL import Image
         data = self.view(self.doc['images'][index]['bufferView'])
         with Image.open(io.BytesIO(data)) as im:
             return im.convert('RGB')

@@ -1,3 +1,4 @@
+import { createWorkshop } from "./workshop.js";
 const $ = (id) => document.getElementById(id);
 const paths = {
   library:
@@ -54,6 +55,7 @@ let assets = [],
   log = "",
   target = "",
   viewer = null,
+  workshop,
   previewId,
   libraryKey = "",
   jobKey = "",
@@ -75,11 +77,23 @@ async function api(url, options) {
   return r.json();
 }
 function switchPage(next) {
+  if (page === "workshop" && next !== page) {
+    workshop.leave();
+    previewId = undefined;
+    viewer?.(null);
+  }
   page = next;
-  $("library-page").hidden = page !== "library";
+  const assembling = page === "workshop";
+  document.body.classList.toggle("workshop", assembling);
+  $("library-inspector").hidden = assembling;
+  $("workshop-inspector").hidden = !assembling;
+  $("create").hidden = assembling;
+  $("view-label").textContent = assembling ? "Outfit preview" : "Model preview";
+  if (assembling) workshop.open();
+  $("library-page").hidden = page !== "library" && !assembling;
   $("jobs-page").hidden = page !== "jobs";
   $("removed-page").hidden = page !== "removed";
-  $("heading").textContent = { library: "Asset library", jobs: "Job queue", removed: "Removed assets" }[page];
+  $("heading").textContent = { library: "Asset library", jobs: "Job queue", removed: "Removed assets", workshop: "Character Workshop" }[page];
   $("crumb").textContent = $("heading").textContent;
   document
     .querySelectorAll(".nav")
@@ -91,7 +105,7 @@ function switchPage(next) {
 function subtitle() {
   const count = jobs.filter((j) => j.state === "queued" || j.state === "running").length;
   $("subtitle").textContent =
-    page === "library"
+    page === "workshop" ? "Equip a character, preview its movement and save an outfit." : page === "library"
       ? fmt(assets.length) + " assets in your local workspace"
       : page === "removed"
         ? "Restore assets to the library or delete their GLBs from disk."
@@ -163,6 +177,7 @@ function renderCards() {
     .join("");
 }
 function renderInspector() {
+  if (page === "workshop") return;
   const a = asset(),
     v = vOf(a);
   if (!a) {
@@ -623,6 +638,7 @@ try {
     $("view-message").textContent = "WebGL unavailable · Static preview";
   };
 }
+workshop = createWorkshop(api, (v) => viewer?.(v), toast);
 try {
   await library();
 } catch (e) {

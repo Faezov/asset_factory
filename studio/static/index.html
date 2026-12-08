@@ -19,6 +19,7 @@
       <div class="rail-body">
         <div class="section-label">Workspace</div>
         <button class="nav active" data-page="library"><i data-icon="library"></i>Asset library</button>
+        <button class="nav" data-page="workshop" title="Character Workshop"><i data-icon="person"></i>Character Workshop</button>
         <button class="nav" data-page="jobs">
           <i data-icon="queue"></i>Job queue<span id="job-count" class="counter"></span>
         </button>
@@ -53,7 +54,7 @@
                 <div id="view-message" role="status"></div>
               </div>
               <div class="view-top">
-                <span class="view-label"><i data-icon="cube"></i>Model preview</span>
+                <span class="view-label"><i data-icon="cube"></i><span id="view-label">Model preview</span></span>
                 <div class="view-tools">
                   <button
                     class="tool on"
@@ -102,12 +103,29 @@
                   value="0"
                   step=".001"
                   aria-label="Animation time"
-                /><span id="clip-time"></span>
+                /><span id="clip-time"></span><select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
               </div>
             </section>
-            <aside class="inspector">
+            <aside class="inspector" id="library-inspector">
               <div class="section-label">Asset inspector</div>
               <div id="inspect"></div>
+            </aside>
+            <aside class="inspector" id="workshop-inspector" hidden>
+              <label class="field">Saved outfits<select id="outfit-list"><option value="">New outfit</option></select></label>
+              <label class="field">Character<select id="outfit-character"></select></label>
+              <fieldset class="outfit-slots">
+                <legend>Equipment slots</legend>
+                <label class="field">Torso<select id="outfit-torso"></select></label>
+                <label class="mask-option"><input type="checkbox" id="outfit-mask" disabled> Use fitted body mask</label>
+                <label class="field">Legs<select id="outfit-legs"></select></label>
+              </fieldset>
+              <label class="field">Outfit name<input id="outfit-name" maxlength="80" placeholder="e.g. Village scout"></label>
+              <button class="primary" id="outfit-save">Save outfit</button>
+              <div class="outfit-downloads">
+                <button class="secondary" id="outfit-export">Export GLB</button>
+                <button class="secondary" id="outfit-parts" title="Download the assembled GLB, original parts and outfit configuration">Outfit ZIP</button>
+              </div>
+              <p role="status" id="outfit-status"></p>
             </aside>
           </div>
           <div class="collection-head">

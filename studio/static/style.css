@@ -1169,3 +1169,19 @@ pre {
     width: 100%;
   }
 }
+
+body.workshop .collection-head, body.workshop #cards, body.workshop #empty { display: none; }
+body.workshop .preview-layout { grid-template-columns: minmax(0, 1fr) minmax(260px, 29%); }
+body.workshop .viewer-panel { min-height: 490px; }
+#workshop-inspector { gap: 3px; }
+#workshop-inspector .field { margin: 6px 0; }
+.outfit-slots { border: 0; border-block: 1px solid var(--border); padding: 10px 0; margin: 10px 0; }
+.outfit-slots legend { color: var(--ink); padding-right: 9px; font-weight: 600; }
+.mask-option { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+.mask-option input { accent-color: var(--accent); }
+#outfit-save { justify-content: center; margin-top: 4px; }
+.outfit-downloads { display: flex; gap: 6px; margin-top: 7px; }
+.outfit-downloads button { flex: 1; padding-inline: 4px; justify-content: center; }
+#outfit-status { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+#outfit-status[data-error="true"] { color: #ffba96; }
+@media (max-width:590px) { body.workshop .viewer-panel { min-height: 330px; } }

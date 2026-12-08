@@ -1,0 +1,39 @@
+{
+  "character_sha256": "ecd0f9ba489989a0f2c111bdacf201822a74cd483170fa2ed69555a571e9f8b4",
+  "fittings": [
+    {
+      "name": "Green trousers",
+      "slot": "legs",
+      "path": "experiments/equipment_green_trousers/template_1953ca7d81f1/trousers.glb",
+      "sha256": "f223296c8c9572f765b235861521848f6fa6009c0a0d902505780a52524e90e1"
+    },
+    {
+      "name": "Medieval trousers",
+      "slot": "legs",
+      "path": "experiments/equipment_trousers/release_candidate.glb",
+      "sha256": "e404cfbf96d14e7345f4101089c3b5fb3cc3e288fbc12ca34d8fa794ce4e8d83"
+    },
+    {
+      "name": "Leather vest",
+      "slot": "torso",
+      "path": "experiments/procedural_equipment/pass3/equipment/vest.glb",
+      "sha256": "72dcccd65090e58f906b78af59ca4f925ca81d79b70741b7e6a05f5be9e358d4"
+    },
+    {
+      "name": "Linen shirt \u00b7 refined",
+      "slot": "torso",
+      "path": "experiments/equipment/linen_shirt_refined/shirt/cage_65143a451042/shirt.glb",
+      "sha256": "546ee9937d0868f69b0b1a800bdc0d2684dd4ce75da3660ddca47ea9eec3065f",
+      "variant": "experiments/equipment/linen_shirt_refined/shirt/cage_65143a451042/pose_review/body_when_equipped.glb",
+      "manifest": "experiments/equipment/linen_shirt_refined/shirt/cage_65143a451042/pose_review/body_variant.json"
+    },
+    {
+      "name": "Belted shirt \u00b7 refined",
+      "slot": "torso",
+      "path": "experiments/equipment/belted_shirt_refined/shirt/cage_024ecb9ffb43/shirt.glb",
+      "sha256": "7e4a106aa864abc97aacae97b479bff3aa7bac1924a08f97f3b067452f15aa27",
+      "variant": "experiments/equipment/belted_shirt_refined/shirt/cage_024ecb9ffb43/pose_review/body_when_equipped.glb",
+      "manifest": "experiments/equipment/belted_shirt_refined/shirt/cage_024ecb9ffb43/pose_review/body_variant.json"
+    }
+  ]
+}

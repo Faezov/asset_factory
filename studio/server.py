@@ -17,6 +17,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from PIL import Image, ImageOps
 from shared.assets import CATEGORIES, glb_info
 from .catalog import Catalog
+from . import workshop
 
 HERE = Path(__file__).resolve().parent
 
@@ -99,6 +100,7 @@ def app_for(workspace):
                 pass
 
     app = FastAPI(title="Asset Factory", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app.include_router(workshop.router(c))
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"])
 
     @app.middleware("http")
