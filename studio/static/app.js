@@ -1,3 +1,4 @@
+import { createRefinement } from "./refinement.js";
 import { createWorkshop } from "./workshop.js";
 const $ = (id) => document.getElementById(id);
 const paths = {
@@ -56,6 +57,7 @@ let assets = [],
   target = "",
   viewer = null,
   workshop,
+  refinement,
   previewId,
   libraryKey = "",
   jobKey = "",
@@ -82,18 +84,21 @@ function switchPage(next) {
     previewId = undefined;
     viewer?.(null);
   }
+  if (page === "refinement" && next !== page) refinement.leave();
   page = next;
   const assembling = page === "workshop";
   document.body.classList.toggle("workshop", assembling);
   $("library-inspector").hidden = assembling;
   $("workshop-inspector").hidden = !assembling;
-  $("create").hidden = assembling;
+  $("refinement-page").hidden = page !== "refinement";
+  $("create").hidden = assembling || page === "refinement";
+  if (page === "refinement") refinement.open(assets, current);
   $("view-label").textContent = assembling ? "Outfit preview" : "Model preview";
   if (assembling) workshop.open();
   $("library-page").hidden = page !== "library" && !assembling;
   $("jobs-page").hidden = page !== "jobs";
   $("removed-page").hidden = page !== "removed";
-  $("heading").textContent = { library: "Asset library", jobs: "Job queue", removed: "Removed assets", workshop: "Character Workshop" }[page];
+  $("heading").textContent = { library: "Asset library", jobs: "Job queue", removed: "Removed assets", workshop: "Character Workshop", refinement: "Asset refinement" }[page];
   $("crumb").textContent = $("heading").textContent;
   document
     .querySelectorAll(".nav")
@@ -105,7 +110,7 @@ function switchPage(next) {
 function subtitle() {
   const count = jobs.filter((j) => j.state === "queued" || j.state === "running").length;
   $("subtitle").textContent =
-    page === "workshop" ? "Equip a character, preview its movement and save an outfit." : page === "library"
+    page === "refinement" ? "Compare versions with linked orbit, pan and zoom." : page === "workshop" ? "Equip a character, preview its movement and save an outfit." : page === "library"
       ? fmt(assets.length) + " assets in your local workspace"
       : page === "removed"
         ? "Restore assets to the library or delete their GLBs from disk."
@@ -365,6 +370,7 @@ async function library(force = false) {
     libraryKey = k;
     assets = data.assets;
     workshop?.reconcile(assets);
+    if (page === "refinement") refinement.refresh(assets);
     removed = data.removed;
     motions = data.motions || [];
     $("workspace-name").textContent = data.workspace;
@@ -639,6 +645,7 @@ try {
     $("view-message").textContent = "WebGL unavailable · Static preview";
   };
 }
+refinement = createRefinement(api, toast);
 workshop = createWorkshop(api, (v) => viewer?.(v), toast);
 try {
   await library();

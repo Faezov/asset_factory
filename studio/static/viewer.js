@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { outfitPreview } from "./outfit-preview.js";
-import { GLTFLoader } from "./vendor/three/loaders/GLTFLoader.js";
+import { parseModel, dispose } from "./models.js";
 import { OrbitControls } from "./vendor/three/controls/OrbitControls.js";
 import { RoomEnvironment } from "./vendor/three/environments/RoomEnvironment.js";
 
@@ -132,25 +132,6 @@ export function createViewer() {
     renderer.setSize(width, height, false);
     fit();
   }).observe(viewport);
-  function dispose(root) {
-    const resources = new Set(),
-      images = new Set();
-    root.traverse((o) => {
-      if (!o.isMesh) return;
-      resources.add(o.geometry);
-      if (o.skeleton) resources.add(o.skeleton);
-      for (const mat of [].concat(o.material)) {
-        resources.add(mat);
-        for (const val of Object.values(mat))
-          if (val?.isTexture) {
-            resources.add(val);
-            if (val.source?.data?.close) images.add(val.source.data);
-          }
-      }
-    });
-    resources.forEach((r) => r.dispose());
-    images.forEach((im) => im.close());
-  }
   function wireframe() {
     dirty = true;
     group?.traverse((o) => {
@@ -264,12 +245,7 @@ export function createViewer() {
       }
       const bytes = await response.arrayBuffer();
       if (ticket !== request) return;
-      const manager = new THREE.LoadingManager();
-      manager.setURLModifier((url) => {
-        if (/^(blob:|data:)/.test(url)) return url;
-        throw Error("External model resources are unsupported");
-      });
-      const gltf = await new GLTFLoader(manager).parseAsync(bytes, "");
+      const gltf = await parseModel(bytes);
       if (ticket !== request) {
         dispose(gltf.scene);
         return;

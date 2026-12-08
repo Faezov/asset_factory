@@ -20,6 +20,7 @@
         <div class="section-label">Workspace</div>
         <button class="nav active" data-page="library"><i data-icon="library"></i>Asset library</button>
         <button class="nav" data-page="workshop" title="Character Workshop"><i data-icon="person"></i>Character Workshop</button>
+        <button class="nav" data-page="refinement" title="Asset Refinement"><i data-icon="wire"></i>Asset refinement</button>
         <button class="nav" data-page="jobs">
           <i data-icon="queue"></i>Job queue<span id="job-count" class="counter"></span>
         </button>
@@ -150,6 +151,21 @@
           </div>
           <div id="cards" class="cards"></div>
           <p id="empty" class="empty" hidden>No matching assets.</p>
+        </section>
+        <section id="refinement-page" hidden>
+          <div class="ref-toolbar">
+            <label class="field">Asset<select id="ref-asset"></select></label>
+            <button class="secondary" id="ref-frame">Frame both views</button>
+          </div>
+          <div id="ref-stage" aria-label="Synchronized version comparison">
+            <div class="ref-captions"><span>Reference</span><span>Candidate</span></div>
+            <p id="ref-view-status" role="status"></p>
+          </div>
+          <div class="ref-versions">
+            <label class="field">Reference version<select id="ref-left"></select><small id="ref-left-info"></small></label>
+            <label class="field">Candidate version<select id="ref-right"></select><small id="ref-right-info"></small></label>
+          </div>
+          <p id="ref-status" role="status"></p>
         </section>
         <section id="jobs-page" hidden>
           <div id="jobs-list"></div>
