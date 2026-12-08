@@ -10,8 +10,14 @@ from shared.character_glb import Glb
 from shared.files import digest
 
 
-def material_info(model):
-    materials = model.doc.get("materials", [])
+def unassigned_primitives(doc):
+    return [p for mesh in doc["meshes"] for p in mesh["primitives"] if "material" not in p]
+
+
+def material_info(doc):
+    materials = doc.get("materials", [])
+    if unassigned_primitives(doc):
+        materials = [*materials, {"name": "Default material"}]
     return [dict(name=m.get("name") or f"Material {i+1}", **{
         key: m.get("pbrMetallicRoughness", {}).get(key, default)
         for key, default in (("baseColorFactor", [1, 1, 1, 1]), ("roughnessFactor", 1), ("metallicFactor", 1))
@@ -19,8 +25,14 @@ def material_info(model):
 
 
 def edit_material(model, options):
-    mats = model.doc.get("materials", [])
+    mats = model.doc.setdefault("materials", [])
     i = options["material"]
+    if i == len(mats):
+        primitives = unassigned_primitives(model.doc)
+        if primitives:
+            mats.append({"name": "Default material"})
+            for p in primitives:
+                p["material"] = i
     if not 0 <= i < len(mats):
         raise ValueError("Select an existing material")
     pbr = mats[i].setdefault("pbrMetallicRoughness", {})

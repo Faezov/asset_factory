@@ -22,7 +22,7 @@ def publication(job):
     return Path(FOLDERS[job["kind"]]) / job["asset"] / (job["id"] + ".glb")
 
 
-def glb_info(path):
+def glb_document(path):
     with path.open("rb") as stream:
         header = stream.read(20)
         if len(header) != 20:
@@ -37,6 +37,11 @@ def glb_info(path):
         doc = json.loads(stream.read(n))
         if not isinstance(doc, dict) or not isinstance(doc.get("meshes"), list):
             raise ValueError("Invalid GLB mesh inventory")
+    return doc
+
+
+def glb_info(path):
+    doc = glb_document(path)
     primitives = [p for m in doc.get("meshes", []) for p in m["primitives"]]
     triangles = 0
     for p in primitives:
@@ -52,7 +57,7 @@ def glb_info(path):
         skins=len(doc.get("skins", [])),
         materials=len(doc.get("materials", [])),
         clips=[a.get("name") or f"Clip {i + 1}" for i, a in enumerate(doc.get("animations", []))],
-        bytes=length,
+        bytes=path.stat().st_size,
     )
 
 

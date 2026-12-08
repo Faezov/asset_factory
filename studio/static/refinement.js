@@ -3,6 +3,7 @@ const field = key => document.getElementById("ref-" + key);
 export function createRefinement(api, toast, reload, openForm) {
   let assets = [], selected = "", left = "", right = "", active = false, compare, serial = 0, loaded = "", requested = "";
   let settingsKey, materials = [], defaults = {};
+  let framedAsset = "";
   const pending = new Map();
   const asset = () => assets.find(a => a.id === selected);
   const version = id => asset()?.versions.find(v => v.id === id);
@@ -19,7 +20,7 @@ export function createRefinement(api, toast, reload, openForm) {
       return;
     }
     const id = ++serial;
-    requested = key;
+    requested = key; loaded = "";
     field("view-status").textContent = asset() ? "Loading comparison…" : "Add a GLB to the library to compare versions.";
     if (!asset()) { compare?.clear(); loaded = ""; return; }
     try {
@@ -30,7 +31,7 @@ export function createRefinement(api, toast, reload, openForm) {
       }
       await Promise.all(versions.map((v,i) => compare.load(i,v)));
       if (id !== serial || !active) return;
-      if (frame || !loaded) compare.frame();
+      if (frame || framedAsset !== selected) { compare.frame(); framedAsset=selected; }
       loaded = key;
       field("approve").disabled = version(right).approved;
       field("view-status").textContent = "";
@@ -90,11 +91,12 @@ export function createRefinement(api, toast, reload, openForm) {
     field("triangles").value = v ? Math.max(1,Math.floor(v.triangles/2)) : "";
     field("optimize").disabled = !v || v.triangles<2;
     settingsKey=key; materials=[]; options("material",[],""); field("apply").disabled=true; showRecipe(null);
+    field("mask-note").hidden=true;
     if (!v) return;
     try {
       const data=await api("/api/refinement/"+v.id+"/settings");
       if (settingsKey!==key) return;
-      materials=data.materials; showRecipe(data.recipe);
+      materials=data.materials; showRecipe(data.recipe); field("mask-note").hidden=!data.has_mask;
       options("material",materials.map((m,i)=>[i,m.name]),"0"); factors();
     } catch(e) {if(settingsKey===key) field("status").textContent=e.message;}
   }
@@ -173,5 +175,5 @@ export function createRefinement(api, toast, reload, openForm) {
         field("status").textContent=job.error || job.stage; pending.delete(selected);
       }
     },
-    leave() {active=false; serial++; requested=loaded=""; compare?.clear();}};
+    leave() {active=false; serial++; requested=loaded=framedAsset=""; compare?.clear();}};
 }

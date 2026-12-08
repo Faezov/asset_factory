@@ -4,8 +4,7 @@ import shutil
 import uuid
 
 from pipelines.refine import material_info
-from shared.assets import CATEGORIES
-from shared.character_glb import Glb
+from shared.assets import CATEGORIES, glb_document
 from shared.files import digest
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
@@ -87,7 +86,7 @@ def queue_edit(c, key, stamp, edit):
         if edit["operation"] == "geometry" and edit["triangles"] >= json.loads(row["info"])["triangles"]:
             raise ValueError("Choose a target below the candidate triangle count")
         if edit["operation"] == "material":
-            if edit["material"] >= len(material_info(Glb(pinned))):
+            if edit["material"] >= len(material_info(glb_document(pinned))):
                 raise ValueError("Material is unavailable")
             if row["category"] == "Equipment" and c.file(source.with_suffix(".body.json")).is_file():
                 for suffix in (".body.json",".body.glb"):
@@ -127,7 +126,8 @@ def router(c):
     def settings(key: str):
         row, path = source_version(c, key)
         job = generation_recipe(c, row)
-        return {"materials": material_info(Glb(path)), "recipe": adjustable(job["params"]) if job else None}
+        return {"materials": material_info(glb_document(path)), "recipe": adjustable(job["params"]) if job else None,
+                "has_mask": row["category"] == "Equipment" and c.file(path.with_suffix(".body.json")).is_file()}
 
     @routes.post("/{key}/regenerate", status_code=201)
     def regenerate(key: str, request: Regenerate):

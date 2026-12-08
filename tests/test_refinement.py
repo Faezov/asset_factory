@@ -44,6 +44,7 @@ class RefinementTest(unittest.TestCase):
     def test_material_worker_publishes_new_version_with_same_payload(self):
         model = Glb(self.path)
         model.doc["materials"] = [{"pbrMetallicRoughness":{"baseColorFactor":[.2,.4,.6,.7]}}]
+        model.doc["meshes"][0]["primitives"][0]["material"] = 0
         source = self.path.with_name("painted.glb")
         model.save(source)
         self.c.scan()
@@ -59,6 +60,16 @@ class RefinementTest(unittest.TestCase):
         self.assertEqual(new.doc["materials"][0]["pbrMetallicRoughness"],
                          {"roughnessFactor":.25, "baseColorFactor":[1,0,0,.7]})
         self.assertEqual(source.read_bytes(), original)
+
+    def test_material_worker_can_tint_a_mesh_with_the_implicit_default_material(self):
+        self.assertEqual(self.routes["settings"](self.v["id"])["materials"][0]["name"], "Default material")
+        job = self.routes["material"](self.v["id"], MaterialEdit(stamp=self.v["stamp"], material=0, color="#0000ff"))
+        with (self.c.home / "worker.lock").open("a") as lock:
+            generate(self.c, self.c.job(job["id"]), lock)
+        model = Glb(self.c.file(self.c.assets()[0]["versions"][0]["path"]))
+        self.assertEqual(model.doc["meshes"][0]["primitives"][0]["material"], 0)
+        self.assertEqual(model.doc["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"], [0,0,1,1])
+        self.assertEqual(model.binary, Glb(self.path).binary)
 
     def test_geometry_preserves_shared_positions_and_other_binary_views(self):
         import struct
