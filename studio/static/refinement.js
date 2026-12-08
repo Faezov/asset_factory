@@ -1,6 +1,6 @@
 const field = key => document.getElementById("ref-" + key);
 
-export function createRefinement(api, toast) {
+export function createRefinement(api, toast, reload) {
   let assets = [], selected = "", left = "", right = "", active = false, compare, serial = 0, loaded = "";
   const asset = () => assets.find(a => a.id === selected);
   const version = id => asset()?.versions.find(v => v.id === id);
@@ -12,7 +12,7 @@ export function createRefinement(api, toast) {
   async function draw(frame = false) {
     const id = ++serial, versions = [version(left),version(right)];
     const key = versions.map(v => v ? v.id + ":" + (v.stamp || v.created) : "").join("/");
-    if (loaded === key) return;
+    if (loaded === key) { field("approve").disabled = !version(right) || version(right).approved; return; }
     field("view-status").textContent = asset() ? "Loading comparison…" : "Add a GLB to the library to compare versions.";
     if (!asset()) { compare?.clear(); loaded = ""; return; }
     try {
@@ -25,6 +25,7 @@ export function createRefinement(api, toast) {
       if (id !== serial || !active) return;
       if (frame || !loaded) compare.frame();
       loaded = key;
+      field("approve").disabled = version(right).approved;
       field("view-status").textContent = "";
     } catch(e) {
       if (id === serial && active) { loaded=""; field("view-status").textContent = "Comparison unavailable · " + e.message; }
@@ -38,7 +39,9 @@ export function createRefinement(api, toast) {
     if (previous !== selected || !version(right)) right = versions[0]?.id || "";
     if (previous !== selected || !version(left)) left = (versions[1] || versions[0])?.id || "";
     options("asset", assets.map(a=>[a.id,a.name]), selected);
-    const rows = versions.map(v=>[v.id,"Version " + v.number]);
+    const rows = versions.map(v=>[v.id,"Version " + v.number + (v.approved ? " · Approved" : "")]);
+    field("approve").textContent = version(right)?.approved ? "Candidate approved" : "Approve candidate";
+    field("approve").disabled = true;
     for (const [key,id] of [["left",left],["right",right]]) {
       options(key, rows, id);
       const v = version(id);
@@ -46,6 +49,16 @@ export function createRefinement(api, toast) {
     }
     draw(previous !== selected);
   }
+  field("approve").onclick = async () => {
+    const v = version(right);
+    if (!v) return;
+    field("approve").disabled = true;
+    try {
+      await api("/api/refinement/"+v.id+"/approve", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({stamp:v.stamp})});
+      await reload(); toast("Version " + v.number + " approved");
+    } catch (e) { field("status").textContent=e.message; field("approve").disabled=false; }
+  };
   field("asset").onchange = () => refresh(assets,field("asset").value);
   field("left").onchange = () => {left=field("left").value; refresh(assets);};
   field("right").onchange = () => {right=field("right").value; refresh(assets);};

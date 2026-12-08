@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS versions (
  info TEXT NOT NULL, present INTEGER NOT NULL DEFAULT 1, thumbnail TEXT NOT NULL DEFAULT 'pending',
  source_job TEXT, UNIQUE(asset,number)
 );
+CREATE TABLE IF NOT EXISTS preferred_versions (
+ asset TEXT PRIMARY KEY REFERENCES assets(id) ON DELETE CASCADE,
+ version TEXT NOT NULL REFERENCES versions(id) ON DELETE CASCADE, stamp INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS removed_assets (
  asset TEXT PRIMARY KEY REFERENCES assets(id), removed_at REAL NOT NULL
 );
@@ -135,8 +139,10 @@ class Catalog:
 
     def assets(self):
         with self.db() as db:
-            rows = db.execute("""SELECT a.name,a.category,v.*,json_extract(j.params,'$.body_mask') AS masked
+            rows = db.execute("""SELECT a.name,a.category,v.*,json_extract(j.params,'$.body_mask') AS masked,
+                               p.version IS NOT NULL AS approved
                                FROM assets a JOIN library_versions v ON v.asset=a.id LEFT JOIN jobs j ON j.id=v.source_job
+                               LEFT JOIN preferred_versions p ON p.asset=a.id AND p.version=v.id AND p.stamp=v.stamp
                                ORDER BY a.name COLLATE NOCASE,number DESC""").fetchall()
         groups = {}
         for row in rows:
@@ -148,6 +154,7 @@ class Catalog:
                 {k: r[k] for k in ("id", "number", "path", "created", "source_job")}
                 | json.loads(r["info"])
                 | {
+                    "stamp": str(r["stamp"]), "approved": bool(r["approved"]),
                     "body_mask": bool(r["masked"]),
                     "fit_preview": bool(r["source_job"] and (self.home / "jobs" / r["source_job"] / "preview.jpg").is_file()),
                     "thumbnail": f"/api/versions/{r['id']}/thumbnail?t={r['stamp']}"

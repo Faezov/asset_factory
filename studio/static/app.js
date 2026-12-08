@@ -62,7 +62,8 @@ let assets = [],
   libraryKey = "",
   jobKey = "",
   toastTimer;
-const vOf = (a) => a?.versions.find((v) => v.id === version) || a?.versions[0];
+const preferred = a => a?.versions.find(v => v.approved) || a?.versions[0];
+const vOf = (a) => a?.versions.find((v) => v.id === version) || preferred(a);
 const asset = () => assets.find((a) => a.id === current);
 function toast(t) {
   $("toast").textContent = t;
@@ -156,7 +157,7 @@ function renderCards() {
     : "Generate your first prop or add a GLB to the workspace.";
   $("cards").innerHTML = list
     .map((a) => {
-      const v = a.versions[0];
+      const v = preferred(a);
       return (
         '<div class="asset-tile"><button class="card ' +
         (a.id === current ? "selected" : "") +
@@ -219,7 +220,7 @@ function renderInspector() {
           ">v" +
           ver.number +
           " · " +
-          (ver.source_job ? "Generated" : "Discovered") +
+          (ver.source_job ? "Generated" : "Discovered") + (ver.approved ? " · Approved" : "") +
           "</option>",
       )
       .join("") +
@@ -251,7 +252,7 @@ function renderInspector() {
 }
 function choose(id) {
   current = id;
-  version = asset()?.versions[0].id;
+  version = preferred(asset())?.id;
   renderInspector();
   renderCards();
 }
@@ -645,7 +646,7 @@ try {
     $("view-message").textContent = "WebGL unavailable · Static preview";
   };
 }
-refinement = createRefinement(api, toast);
+refinement = createRefinement(api, toast, library);
 workshop = createWorkshop(api, (v) => viewer?.(v), toast);
 try {
   await library();
