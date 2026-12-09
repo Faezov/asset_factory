@@ -40,14 +40,35 @@ The Studio integration check used a separate workspace and copied releases. Chro
 
 Launch Studio with the command above and open **Asset refinement** in the sidebar. Pick an asset, a reference version on the left and a candidate on the right. Drag in either view to orbit, pan or zoom both models. **Frame both views** fits their combined bounds. Both views use the same lighting and display the imported pose.
 
-- **Save optimized version** targets a lower triangle count on the candidate. The CPU simplifier processes each material primitive on its original vertices. Retained vertices keep their UVs, normals, skin weights and morph data. The triangle budget is approximate. Shared vertex streams can limit file-size savings. The current path supports uncompressed, dense triangle geometry in embedded GLBs. It rejects assembled outfits with reversible index masks. An optimized garment needs a fresh body mask and a fit review.
+- **Save optimized version** targets a lower triangle count on the candidate. The CPU simplifier processes each material primitive on its original vertices. Retained vertices keep their UVs, normals, skin weights and morph data. The triangle budget is approximate. Shared vertex streams can limit file-size savings. The current path supports uncompressed, dense triangle geometry in embedded GLBs. It rejects assembled outfits with reversible index masks. For an optimized opaque shirt, select its body and torso versions in Character Workshop and choose **Generate body mask**. Review the fit with the mask toggled.
 - **Save material version** changes the chosen material's base-color tint, roughness or metallic factor. Tint multiplies the existing texture. Studio converts the color picker's sRGB channels to linear factors and retains alpha. Embedded texture payloads stay byte-identical. Material-only edits to a garment with a valid mask copy the masked body and update its manifest.
 - **Regenerate version** runs the original prop, character or equipment pipeline with its pinned source inputs. Change the controls available for that generator. Regeneration starts from the recorded inputs, including when reviewing an edited descendant. **Choose new inputs…** opens the existing build form for an imported asset or a replacement source. Environment assets support comparison, geometry and material edits. Studio has no environment generation form.
 - **Approve candidate** makes the reviewed version the library default, including after later builds or a restart. Every edit publishes a separate numbered GLB. The Job queue contains progress, errors and logs. Approval is tied to the file's modification stamp and expires when discovery sees a changed file.
 
 Geometry optimization uses NumPy and the installed `libmeshoptimizer` (including the Blender Snap copy on this workstation). Set `ASSET_FACTORY_MESHOPT` to its shared-library path for another installation. The browser smoke check used an isolated library. It compared the original 699,574-triangle UAZ-452 with a tinted 49,998-triangle version, approved it and verified that preference after publishing another version. The regeneration check verified the submitted seed and reused a staged GLB to exercise publication. [Local comparison screenshot](.asset-factory/qa/refinement-workshop.png)
 
-The 25,000-triangle male and 8,164-triangle green trousers passed Blender reimport and all 32 walking frames alongside the leather vest. Character optimization changes the GLB hash used for target-pinned equipment, body masks and additional prepared motions. The published verification covers the embedded walk and rig-compatible discovered garments. [Compatibility measurements, limits and reproduction commands](experiments/refinement_workshop/README.md)
+The 25,000-triangle male and 8,164-triangle green trousers passed Blender reimport and all 32 walking frames alongside the leather vest. Optimized bodies can use equipment with matching joints, hierarchy and rest pose, along with motions for the same skeleton. Each body mask remains specific to the exact body and shirt files. The published verification covers the embedded walk and rig-compatible discovered garments. [Compatibility measurements, limits and reproduction commands](experiments/refinement_workshop/README.md)
+
+## Animation Workshop
+
+Open **Animation Workshop** and choose a character version. Click a library clip to preview it. The viewport supports play, pause, scrubbing and speed. Change **In** and **Out** in seconds to preview a range. **Loop playback** repeats that range or stops at its end. **Save as new clip** stores the range, name and loop setting while retaining its source. Use the library checkboxes and **Export selected clips as GLB** to download the character with the selected animations in library order.
+
+**Import motion** accepts a workspace FBX, an uploaded FBX or an animated GLB. FBX import runs the existing Blender retargeter in a separate CPU process, maps matching bone names after namespace removal, and bakes the active action as in-place rotations. Each target joint needs a matching donor. GLB import accepts the same rest skeleton, including compatible mesh-optimized versions. For a multi-clip GLB, specify the zero-based source clip index. Translation, rotation and scale tracks support linear and step interpolation. Fractional trim boundaries use quaternion spherical interpolation for rotation and preserve step holds. The loop flag is stored in glTF animation extras. Set playback policy in engines that ignore these extras. Looping repeats the selected range and can reveal a seam between dissimilar end poses.
+
+Library clips are available immediately in **Character Workshop** for compatible characters and their removable equipment. Archive and restore manage imported or edited clips. Source files and embedded clips stay available. Saved outfits pin the selected external clip content so archiving another clip cannot change the motion they play.
+
+The isolated sample has the original and optimized characters, a fitted shirt, prepared motions and imported clips. Start it from the checkout:
+
+```bash
+~/miniconda3/envs/mia/bin/python -m studio --workspace .asset-factory/qa/animation-workshop
+```
+
+Chrome exported Walking, Idle and a trimmed 0.4-second Running cycle. Blender 5.3.1 reimported all three on one 22-joint armature and evaluated movement on each clip. To rerun the check on the preserved browser download:
+
+```bash
+blender -b --factory-startup --python-exit-code 1 \
+  -P experiments/animation_workshop/check_export.py -- .asset-factory/qa/animation-workshop/export.glb
+```
 
 ## Start here
 
@@ -283,7 +304,7 @@ During the source-layout migration, Blender reproduced the canonical 50k charact
 
 ## Character Workshop
 
-Open **Character Workshop** in Studio's sidebar. Choose a character and select a shirt or vest for the torso and trousers for the legs. **Unequipped** restores that slot. A verified opaque-shirt mask can be toggled while the animation plays. The viewer can switch between rest and embedded clips, pause, scrub and change speed. Save a named outfit to recall its asset versions, mask, clip and speed in the same workspace.
+Open **Character Workshop** in Studio's sidebar. Choose a character and select a shirt or vest for the torso and trousers for the legs. **Unequipped** restores that slot. A verified opaque-shirt mask can be toggled while the animation plays. For a newly optimized body or shirt, **Generate body mask** runs the existing guard-band, ray coverage, multi-view visibility and UV face mapping on the selected pair. The mask worker uses Blender and the existing MIA analysis environment (NumPy, SciPy and Numba). It checks rest, the embedded walk and three arm poses. The pair-specific variant and manifest are cached under `.asset-factory/masks/`. The 25k validation body and reduced linen shirt hid 2,105 triangles and exported both the full and filtered index streams. Other motions and camera angles still merit a visual check. The viewer can switch between rest and embedded clips, pause, scrub and change speed. Save a named outfit to recall its asset versions, mask, clip and speed in the same workspace.
 
 Workshop queries the active library. A saved configuration checks source hashes again before loading or exporting. The local demonstration workspace contains copies of validated fittings and a saved **Village scout** outfit. Launch it with:
 

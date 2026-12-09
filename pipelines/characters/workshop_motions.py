@@ -52,7 +52,8 @@ def bake(character, motion, destination):
     if len(times) < 2:
         raise ValueError('Motion contains fewer than two frames')
     animation = {'name': motion.stem.replace('_',' ').title(), 'channels': [], 'samplers': []}
-    model.doc = {'asset': {'version':'2.0'}, 'nodes':[{'name':nodes[i]['name']} for i in joints],
+    rig_key = skeleton_id(model.doc)
+    model.doc = {'asset': {'version':'2.0'}, 'extras': {'assetFactoryRig':rig_key}, 'nodes':[{'name':nodes[i]['name']} for i in joints],
                  'animations':[animation], 'buffers':[{}], 'bufferViews':[], 'accessors':[]}
     model.binary = b''
     def accessor(data, width, kind, **kwargs):

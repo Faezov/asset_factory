@@ -12,7 +12,9 @@ Blender 5.3.1 reimported both outfits with one 22-joint armature each. All three
 
 In the matched frame-15 renders, the trouser cuffs, waist and vest silhouette stayed aligned. Of 16,146 pixels covered by either silhouette at half opacity, 16,135 were shared (99.93% intersection over union). The mean absolute RGB channel difference over the shared area was 0.95 on a 0–255 scale. This is one view of one pose. A lower triangle count changes the surfaces between retained vertices. Fine folds and close-fitting layers still need visual inspection. [Walking comparison](../../.asset-factory/qa/refinement-compatibility/walking-comparison.png)
 
-## Compatibility limits
+## Compatibility limits at the time of this check
+
+Studio now resolves compatible rigs across mesh versions and can regenerate a mask for a selected body and torso. The following observations describe the earlier refinement checkpoint. [Current Workshop behavior](../../AGENTS.md#character-workshop)
 
 - The checked outfit used discovered, rig-compatible garments and the embedded walk. Studio-generated equipment pinned to a specific character hash requires that exact body. Optimizing a character produces a different hash. Optional prepared clips in `animations/workshop/<character-sha256>/` are also specific to that character file.
 - A material-only edit can retain a verified garment mask. Geometry optimization publishes the garment without a mask. A masked outfit containing reversible body indices must be optimized as individual parts. Recheck fit and produce a matching mask before using it on the new topology.

@@ -16,15 +16,20 @@ export function createAnimations(api, preview, setRange) {
     if (track) {
       el("name").value=track.name+" edit";
       el("start").value="0";
-      el("end").value=String(track.duration);
+      el("end").value=String(Number(track.duration.toFixed(6)));
       el("loop").checked=track.loop;
     }
     el("archive").hidden=track?.kind!=="Library";
     for (const btn of el("tracks").querySelectorAll("button")) btn.setAttribute("aria-current",String(btn.dataset.clip===chosen));
     buttons();
   }
+  function endTime() {
+    const duration=tracks.find(t=>t.id===chosen)?.duration;
+    const end=el("end").valueAsNumber;
+    return duration!==undefined && end===Number(duration.toFixed(6)) ? duration : end;
+  }
   function showRange() {
-    const start=el("start").valueAsNumber, end=el("end").valueAsNumber;
+    const start=el("start").valueAsNumber, end=endTime();
     const valid=setRange(start,end,el("loop").checked);
     el("save").disabled=!valid;
     status(valid ? "" : "Choose an in point before the out point, within the clip duration.");
@@ -105,7 +110,7 @@ export function createAnimations(api, preview, setRange) {
   }
   el("save").onclick=()=>change(async()=>{
     const r=await api("/api/animations/edit",json({character:el("character").value,clip:chosen,name:el("name").value,
-      start:el("start").valueAsNumber,end:el("end").valueAsNumber,loop:el("loop").checked}));return r.id;
+      start:el("start").valueAsNumber,end:endTime(),loop:el("loop").checked}));return r.id;
   });
   el("archive").onclick=()=>change(async()=>{await api("/api/animations/"+chosen+"/archive",{method:"POST"});});
   el("import").onsubmit=e=>{
