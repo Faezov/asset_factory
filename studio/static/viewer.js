@@ -79,6 +79,8 @@ export function createViewer() {
     mixer = null,
     clips = [],
     action = null,
+    loopFlags = [],
+    bounds = {start:0,end:0,loop:true},
     playing = false,
     request = 0,
     wire = false,
@@ -139,9 +141,25 @@ export function createViewer() {
     });
   }
   function play(on) {
+    if (on && action && action.time >= bounds.end) seek(bounds.start);
     playing = on;
     $("play").innerHTML = window.icon(on ? "pause" : "play");
     $("play").setAttribute("aria-label", on ? "Pause animation" : "Play animation");
+  }
+  function seek(time) {
+    if (!action) return;
+    action.time = time;
+    action.paused = true;
+    mixer.update(0);
+    dirty = true;
+  }
+  function setRange(start,end,loop) {
+    if (!action || !Number.isFinite(start) || !Number.isFinite(end) ||
+        start < 0 || end > action.getClip().duration + 1e-6 || start >= end) return false;
+    bounds = {start,end:Math.min(end,action.getClip().duration),loop};
+    if (action.time < start || action.time >= end) seek(start);
+    dirty = true;
+    return true;
   }
   function choose(i) {
     dirty = true;
@@ -156,7 +174,10 @@ export function createViewer() {
       return;
     }
     action = mixer.clipAction(clips[i]).reset().play();
-    mixer.update(0);
+    action.setLoop(THREE.LoopOnce,1);
+    action.clampWhenFinished = true;
+    bounds = {start:0, end:clips[i].duration, loop:loopFlags[i] ?? true};
+    seek(0);
     $("scrub").value = 0;
   }
   $("grid").onclick = () => {
@@ -179,8 +200,7 @@ export function createViewer() {
   $("scrub").oninput = (e) => {
     dirty = true;
     if (action) {
-      action.time = action.getClip().duration * +e.target.value;
-      mixer.update(0);
+      seek(bounds.start + (bounds.end-bounds.start) * +e.target.value);
     }
   };
   const clock = new THREE.Clock();
@@ -191,9 +211,15 @@ export function createViewer() {
     if (!dirty && !(playing && action)) return;
     dirty = false;
     if (mixer && action) {
-      if (playing) mixer.update(delta * Number($("speed").value));
-      const total = action.getClip().duration;
-      $("scrub").value = action.time / (total || 1);
+      if (playing) {
+        let time = action.time + delta * Number($("speed").value);
+        if (time >= bounds.end) {
+          if (bounds.loop && bounds.end > bounds.start) time = bounds.start + (time-bounds.start) % (bounds.end-bounds.start);
+          else { time=bounds.end; play(false); }
+        }
+        seek(time);
+      }
+      $("scrub").value = (action.time-bounds.start) / (bounds.end-bounds.start || 1);
       $("clip-time").textContent = action.time.toFixed(1) + "s";
     }
     renderer.render(scene, camera);
@@ -214,7 +240,7 @@ export function createViewer() {
     action = null;
     clips = [];
   }
-  return async function load(v) {
+  async function load(v) {
     dirty = true;
     const ticket = ++request;
     abort?.abort();
@@ -265,6 +291,7 @@ export function createViewer() {
       group.add(gltf.scene);
       scene.add(group);
       clips = gltf.animations;
+      loopFlags = (gltf.parser.json.animations || []).map(a => a.extras?.loop ?? true);
       if (clips.length) {
         mixer = new THREE.AnimationMixer(group);
         const options = clips.map((c, i) => {
@@ -306,8 +333,10 @@ export function createViewer() {
     } catch (e) {
       if (ticket === request) {
         message.textContent = "Preview unavailable · " + e.message;
-        if (v.workshop) throw e;
+        if (v.workshop || v.animation) throw e;
       }
     }
-  };
+  }
+  load.setRange=setRange;
+  return load;
 }

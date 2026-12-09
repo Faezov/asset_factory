@@ -20,6 +20,7 @@
         <div class="section-label">Workspace</div>
         <button class="nav active" data-page="library"><i data-icon="library"></i>Asset library</button>
         <button class="nav" data-page="workshop" title="Character Workshop"><i data-icon="person"></i>Character Workshop</button>
+        <button class="nav" data-page="animation"><i data-icon="play"></i>Animation Workshop</button>
         <button class="nav" data-page="refinement" title="Asset Refinement"><i data-icon="wire"></i>Asset refinement</button>
         <button class="nav" data-page="jobs">
           <i data-icon="queue"></i>Job queue<span id="job-count" class="counter"></span>
@@ -129,7 +130,37 @@
               </div>
               <p role="status" id="outfit-status"></p>
             </aside>
+            <aside class="inspector" id="animation-inspector" hidden>
+              <label class="field">Character version<select id="anim-character"></select></label>
+              <fieldset id="anim-editor" disabled><legend>Edit selected clip</legend>
+                <label class="field">New clip name<input id="anim-name" maxlength="80" required></label>
+                <div class="anim-times">
+                  <label class="field">In (seconds)<input id="anim-start" type="number" min="0" step="any" required></label>
+                  <label class="field">Out (seconds)<input id="anim-end" type="number" min="0" step="any" required></label>
+                </div>
+                <label class="mask-option"><input id="anim-loop" type="checkbox" checked> Loop playback</label>
+                <button class="primary" id="anim-save">Save as new clip</button>
+                <button class="secondary" id="anim-archive" hidden>Archive selected clip</button>
+              </fieldset>
+              <p id="anim-status" role="status"></p>
+            </aside>
           </div>
+          <section id="animation-library" hidden>
+            <div class="anim-sections">
+              <section><h2>Animation library</h2>
+                <div id="anim-tracks"></div>
+                <button class="primary" id="anim-export" disabled>Export selected clips as GLB</button>
+                <details id="anim-archive-list" hidden><summary>Archived clips</summary><div id="anim-archived"></div></details>
+              </section>
+              <form id="anim-import"><h2>Import motion</h2>
+                <label class="field">Motion source<select id="anim-source"></select></label>
+                <label class="field" id="anim-file-field">FBX or animated GLB<input id="anim-file" type="file" accept=".fbx,.glb" required></label>
+                <label class="field" id="anim-index-field" hidden>GLB clip index (starting at 0)<input id="anim-index" type="number" min="0" step="1" value="0"></label>
+                <label class="field">Library name<input id="anim-import-name" maxlength="80" required></label>
+                <button class="secondary" id="anim-submit">Import motion</button>
+              </form>
+            </div>
+          </section>
           <div class="collection-head">
             <div class="collection-title">
               <h2 id="collection-title">All assets</h2>

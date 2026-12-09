@@ -1,4 +1,5 @@
 import { createRefinement } from "./refinement.js";
+import { createAnimations } from "./animations.js";
 import { createWorkshop } from "./workshop.js";
 const $ = (id) => document.getElementById(id);
 const paths = {
@@ -57,6 +58,7 @@ let assets = [],
   target = "",
   viewer = null,
   workshop,
+  animation,
   refinement,
   previewId,
   libraryKey = "",
@@ -85,21 +87,25 @@ function switchPage(next) {
     previewId = undefined;
     viewer?.(null);
   }
+  if (page === "animation" && next !== page) { animation.leave(); previewId=undefined; viewer?.(null); }
   if (page === "refinement" && next !== page) refinement.leave();
   page = next;
-  const assembling = page === "workshop";
-  document.body.classList.toggle("workshop", assembling);
-  $("library-inspector").hidden = assembling;
+  const assembling = page === "workshop", animating = page === "animation";
+  document.body.classList.toggle("workshop", assembling || animating);
+  $("library-inspector").hidden = assembling || animating;
+  $("animation-inspector").hidden = !animating;
+  $("animation-library").hidden = !animating;
   $("workshop-inspector").hidden = !assembling;
   $("refinement-page").hidden = page !== "refinement";
-  $("create").hidden = assembling || page === "refinement";
+  $("create").hidden = assembling || animating || page === "refinement";
   if (page === "refinement") refinement.open(assets, current);
   $("view-label").textContent = assembling ? "Outfit preview" : "Model preview";
   if (assembling) workshop.open();
-  $("library-page").hidden = page !== "library" && !assembling;
+  if (animating) { $("view-label").textContent="Animation preview"; animation.open(assets); }
+  $("library-page").hidden = page !== "library" && !assembling && !animating;
   $("jobs-page").hidden = page !== "jobs";
   $("removed-page").hidden = page !== "removed";
-  $("heading").textContent = { library: "Asset library", jobs: "Job queue", removed: "Removed assets", workshop: "Character Workshop", refinement: "Asset refinement" }[page];
+  $("heading").textContent = { library: "Asset library", jobs: "Job queue", removed: "Removed assets", workshop: "Character Workshop", animation: "Animation Workshop", refinement: "Asset refinement" }[page];
   $("crumb").textContent = $("heading").textContent;
   document
     .querySelectorAll(".nav")
@@ -111,7 +117,7 @@ function switchPage(next) {
 function subtitle() {
   const count = jobs.filter((j) => j.state === "queued" || j.state === "running").length;
   $("subtitle").textContent =
-    page === "refinement" ? "Compare versions with linked orbit, pan and zoom." : page === "workshop" ? "Equip a character, preview its movement and save an outfit." : page === "library"
+    page === "animation" ? "Preview, edit and export motion clips for a character." : page === "refinement" ? "Compare versions with linked orbit, pan and zoom." : page === "workshop" ? "Equip a character, preview its movement and save an outfit." : page === "library"
       ? fmt(assets.length) + " assets in your local workspace"
       : page === "removed"
         ? "Restore assets to the library or delete their GLBs from disk."
@@ -183,7 +189,7 @@ function renderCards() {
     .join("");
 }
 function renderInspector() {
-  if (page === "workshop") return;
+  if (page === "workshop" || page === "animation") return;
   const a = asset(),
     v = vOf(a);
   if (!a) {
@@ -371,6 +377,7 @@ async function library(force = false) {
     libraryKey = k;
     assets = data.assets;
     workshop?.reconcile(assets);
+    animation?.reconcile(assets);
     if (page === "refinement") refinement.refresh(assets);
     removed = data.removed;
     motions = data.motions || [];
@@ -650,6 +657,7 @@ try {
   };
 }
 refinement = createRefinement(api, toast, library, openForm);
+animation = createAnimations(api, v=>viewer?.(v), (...args)=>viewer?.setRange?.(...args));
 workshop = createWorkshop(api, (v) => viewer?.(v), toast);
 try {
   await library();

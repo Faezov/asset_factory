@@ -1208,3 +1208,19 @@ body.workshop .viewer-panel { min-height: 490px; }
 #ref-recipe-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 8px; }
 #ref-recipe-fields input { width: 100%; }
 #ref-recipe-info { color: var(--muted); font-size: 12px; margin: 4px 0 8px; }
+
+#animation-inspector .field, #anim-import .field { margin: 6px 0 12px; }
+#animation-inspector fieldset { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
+#animation-inspector legend { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+#animation-inspector .mask-option { margin: 8px 0 16px; }
+#anim-status { font-size: 13px; color: var(--muted); }
+.anim-times, .anim-sections { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.anim-sections { margin-top: 18px; gap: 20px; }
+.anim-sections > * { padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+.anim-sections h2 { font-size: 18px; margin: 0 0 10px; }
+.anim-track { display: flex; align-items: center; gap: 12px; padding-block: 5px; }
+.anim-track button { text-align: left; flex: 1; padding: 6px; overflow-wrap: anywhere; }
+.anim-track button[aria-current=true] { color: var(--accent); background: var(--soft); border-radius: 4px; }
+.anim-track small { display: block; color: var(--muted); }
+#anim-export, #anim-archive-list { margin-top: 12px; }
+@media(max-width:760px) { .anim-sections { grid-template-columns: 1fr; } }
