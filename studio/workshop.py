@@ -110,7 +110,9 @@ def motion_files(c, character, entries):
     for folder in dict.fromkeys(folders):
         for p in sorted(folder.glob("*.glb")):
             clips.setdefault(p.stem, c.file(p))
-    return [clips[name] for name in sorted(clips)]
+    with c.db() as db:
+        rows = db.execute("SELECT path FROM motion_clips WHERE rig=? AND archived=0 ORDER BY rowid", (rig,)).fetchall()
+    return [clips[name] for name in sorted(clips)] + [c.file(r["path"]) for r in rows if c.file(r["path"]).is_file()]
 
 
 def resolve(c, state):
@@ -143,7 +145,12 @@ def resolve(c, state):
                 raise ValueError("Body mask does not match the selected body, shirt and variant")
         body = shirt["variant"]
     motions = motion_files(c, selected["character"], entries)
-    clips = selected["character"]["clips"] + [p.stem.replace("_", " ").title() for p in motions]
+    clips = selected["character"]["clips"] + motions
+    if state.pins.get("motion"):
+        found = next((i for i,p in enumerate(motions) if fingerprint(p)==state.pins["motion"]),None)
+        if found is None:
+            raise ValueError("The saved motion is unavailable or has changed")
+        state.clip = len(selected["character"]["clips"]) + found
     if state.clip >= len(clips):
         raise ValueError("The selected animation is unavailable")
     if state.clip >= len(selected["character"]["clips"]):
@@ -172,10 +179,12 @@ def router(c):
         def public(e):
             has_mask = chosen and e["slot"] == "torso" and masks.matching(c,e,body_hash,fingerprint(e["path"]))
             return {k: e[k] for k in ("id", "name", "slot")} | {"mask": bool(has_mask)}
-        return dict(characters=[public(e) for e in chars], character=chosen["id"] if chosen else None,
+        files = motion_files(c,chosen,entries) if chosen else []
+        return dict(motionPins=([None]*len(chosen["clips"])+[fingerprint(p) for p in files]) if chosen else [],
+                    characters=[public(e) for e in chars], character=chosen["id"] if chosen else None,
                     equipment=[public(e) for e in garments], saved=saved,
                     clips=(["Walking" if len(chosen["clips"]) == 1 and "walking" in chosen["path"].stem.lower() else name
-                            for name in chosen["clips"]] + [p.stem.replace("_"," ").title() for p in motion_files(c,chosen,entries)]) if chosen else [])
+                            for name in chosen["clips"]] + [Glb(p).doc["animations"][0]["name"] for p in files]) if chosen else [])
 
     @routes.post("/mask")
     def build_mask(state: Outfit):

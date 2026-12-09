@@ -70,7 +70,13 @@ def bake(character, motion, destination):
 
 
 if __name__ == '__main__':
-    character, *motions = [Path(p).resolve() for p in sys.argv[sys.argv.index('--')+1:]]
-    dest = workspace_path() / 'animations/rigs' / skeleton_id(rig_document(character))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("character",type=Path)
+    parser.add_argument("motions",nargs="+",type=Path)
+    parser.add_argument("--output-dir",type=Path)
+    args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
+    character, motions = args.character.resolve(), [p.resolve() for p in args.motions]
+    dest = args.output_dir or workspace_path() / 'animations/rigs' / skeleton_id(rig_document(character))
     for motion in motions:
         bake(character, motion, dest)

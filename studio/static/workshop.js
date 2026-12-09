@@ -77,6 +77,7 @@ export function createWorkshop(api, preview, toast) {
         select.value = key;
       }
       clip = saved?.outfit.clip ?? (data.clips.length ? 0 : -1);
+      if (pins.motion && data.motionPins.includes(pins.motion)) clip=data.motionPins.indexOf(pins.motion);
       speed = saved?.outfit.speed ?? 1;
       field("name").value = saved?.name || "";
       maskControl(saved?.outfit.mask);

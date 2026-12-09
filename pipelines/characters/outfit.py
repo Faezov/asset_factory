@@ -101,10 +101,28 @@ def add_piece(body, body_index, slot, source):
     doc["nodes"].append(node)
 
 
+def motion_targets(doc, skin):
+    """Allow tracks on named joints and their unambiguous armature ancestors."""
+    mapping = joint_map(doc, skin)
+    parents = {c:i for i,n in enumerate(doc["nodes"]) for c in n.get("children",[])}
+    nodes = set(mapping.values())
+    for joint in skin["joints"]:
+        while joint in parents and parents[joint] not in nodes:
+            joint = parents[joint]
+            nodes.add(joint)
+    for i in nodes:
+        name = doc["nodes"][i].get("name")
+        if name:
+            if name in mapping and mapping[name] != i:
+                raise ValueError("Ambiguous animation target: " + name)
+            mapping[name] = i
+    return mapping
+
+
 def assemble(character, parts, motions=()):
     body = Glb(character)
     body_index, node = skin_node(body.doc)
-    joints = joint_map(body.doc, body.doc["skins"][node["skin"]])
+    joints = motion_targets(body.doc, body.doc["skins"][node["skin"]])
     for slot, path in parts.items():
         add_piece(body, body_index, slot, Glb(path))
     for motion in motions:
